@@ -1,0 +1,124 @@
+/* =========================================================
+   Dudu Technology Ltd. — Shared Foundation (c1-tokens.css)
+   Wave 1 Design System Spec v1.0 standalone copy.
+   ========================================================= */
+:root {
+  /* 1. Brand Primitives (C1 Palette) */
+  --dt-navy: #102B48;
+  --dt-navy-deep: #0B1E33;
+  --dt-navy-hover: #1B3B5E;
+  --dt-cream: #F5F4F0;
+  --dt-white: #FFFFFF;
+  --dt-silver: #7F858C;
+  --dt-amber: #CC8B2D;
+  --dt-teal: #0C7580;
+
+  /* 2. Semantic Surfaces & Ink (Default: Theme-Corp / C1 Light) */
+  --bg: var(--dt-cream);
+  --surface: var(--dt-white);
+  --surface-soft: #ECEAE3;
+  --text: var(--dt-navy);
+  --text-muted: #5B6470;
+  --rule: #D4D7D8;
+  --rule-strong: #B9BEC2;
+  --shadow-sm: 0 1px 2px rgba(16, 43, 72, 0.06);
+
+  /* 3. Interactive & Status Semantics */
+  --accent: var(--dt-silver);
+  --accent-text: #5B6470;
+  --focus-ring: var(--dt-teal);
+  --btn-bg: var(--dt-navy);
+  --btn-fg: var(--dt-cream);
+  --btn-bg-hover: var(--dt-navy-hover);
+  --status-success: #0C7580;
+  --status-warning: #8A5A10;
+  --status-danger: #B4532A;
+
+  /* 4. Typography (Self-Hosted Uncut Sans + Native CJK Stack, Zero CDN) */
+  --font-sans: "Uncut Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --fs-eyebrow: 12px;
+  --fs-small: 14px;
+  --fs-body: 16px;
+  --lh-body: 1.65;
+
+  /* 5. Code Block Tokens (Unified across all sites) */
+  --code-bg: var(--dt-navy);
+  --code-fg: var(--dt-cream);
+  --code-muted: #B7BDC4;
+  --code-rule: rgba(245, 244, 240, 0.18);
+  --inline-code-bg: rgba(16, 43, 72, 0.06);
+
+  /* 6. Layout, Radius & Motion */
+  --container: 1120px;
+  --gutter: 24px;
+  --sect-pad: clamp(56px, 7vw, 96px);
+  --nav-h: 72px;
+  --radius-card: 10px;
+  --radius-btn: 8px;
+  --radius-code: 8px;
+  --radius-pill: 999px;
+  --dur: 180ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Backward-compatibility aliases */
+  --maxw: var(--container);
+  --section: var(--sect-pad);
+  --radius: var(--radius-card);
+  --r-card: var(--radius-card);
+  --r-btn: var(--radius-btn);
+  --r-code: var(--radius-code);
+  --r-pill: var(--radius-pill);
+  --ease: var(--ease-out);
+  --code-text: var(--code-fg);
+  --btn-primary-bg: var(--btn-bg);
+  --btn-primary-fg: var(--btn-fg);
+  --btn-fill: var(--btn-bg);
+  --btn-text: var(--btn-fg);
+  --focus: var(--focus-ring);
+}
+
+/* Global numeric alignment & accessible focus */
+.num, table td, .metric-value { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Dark Mode (Dual Declaration: prefers-color-scheme + explicit [data-theme="dark"]) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--dt-navy-deep);
+    --surface: var(--dt-navy);
+    --surface-soft: #163454;
+    --text: var(--dt-cream);
+    --text-muted: #B7BDC4;
+    --rule: #24405F;
+    --rule-strong: #35557A;
+    --shadow-sm: none;
+    --accent-text: #B7BDC4;
+    --btn-bg: var(--dt-cream);
+    --btn-fg: var(--dt-navy);
+    --btn-bg-hover: #FFFFFF;
+    --code-bg: #071628;
+    --code-rule: #24405F;
+    --inline-code-bg: rgba(245, 244, 240, 0.08);
+    --status-danger: #E39A76;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--dt-navy-deep);
+  --surface: var(--dt-navy);
+  --surface-soft: #163454;
+  --text: var(--dt-cream);
+  --text-muted: #B7BDC4;
+  --rule: #24405F;
+  --rule-strong: #35557A;
+  --shadow-sm: none;
+  --accent-text: #B7BDC4;
+  --btn-bg: var(--dt-cream);
+  --btn-fg: var(--dt-navy);
+  --btn-bg-hover: #FFFFFF;
+  --code-bg: #071628;
+  --code-rule: #24405F;
+  --inline-code-bg: rgba(245, 244, 240, 0.08);
+  --status-danger: #E39A76;
+}

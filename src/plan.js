@@ -11,7 +11,7 @@ export const TAX_ID = '94139082';
 // (CAPTCHA), see the PR notes.
 export const ADDRESS_ZH = '806002 高雄市前鎮區一心二路42號3樓';
 export const ADDRESS_EN = '3F., No. 42, Yixin 2nd Rd., Qianzhen Dist., Kaohsiung City 806002, Taiwan (R.O.C.)';
-export const EFFECTIVE_DATE = '2026-10-20';
+export const EFFECTIVE_DATE = '2026-12-22';
 
 export const PLAN = {
   proPrice: 'US$149',

@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { hydrateRoot, createRoot } from 'react-dom/client';
+import './styles/c1-tokens.css';
 import './index.css';
 import './prism/prism.css';
 import App from './App.jsx';

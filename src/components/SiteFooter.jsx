@@ -1,12 +1,18 @@
 import { useT, useLocale } from '../locale.js';
 import { pagePath } from '../i18n.js';
+import ecosystem from '../data/ecosystem.json';
 import { VettalonMark, CompanyMark } from './Marks.jsx';
 
-const COMPANY_URL = 'https://www.dudustudio.monster/';
+const COMPANY_URL = ecosystem.legalEntity.companyUrl;
 
 export default function SiteFooter() {
   const { footer } = useT();
   const locale = useLocale();
+  const year = new Date().getFullYear();
+  const endorsement = (locale === 'en' ? ecosystem.footerEndorsement.en : ecosystem.footerEndorsement.zh)
+    .replace('{year}', String(year));
+  const subsiteLine = locale === 'en' ? ecosystem.footerEndorsement.subsiteEn : ecosystem.footerEndorsement.subsiteZh;
+
   return (
     <footer className="footer">
       <div className="footer__in">
@@ -17,6 +23,7 @@ export default function SiteFooter() {
               <span>Vettalon</span>
             </a>
             <p>{footer.tagline}</p>
+            <p className="footer__subsite">{subsiteLine}</p>
           </div>
           <div className="footer__groups">
             {footer.groups.map((g) => (
@@ -39,7 +46,7 @@ export default function SiteFooter() {
             <CompanyMark size={32} />
             <span>{footer.company}</span>
           </a>
-          <span className="footer__copy">© {new Date().getFullYear()}</span>
+          <span className="footer__copy">{endorsement}</span>
         </div>
       </div>
     </footer>

@@ -17,9 +17,10 @@ import SiteFooter from './components/SiteFooter.jsx';
 import LegalPage from './components/LegalPage.jsx';
 import EvidencePage from './components/EvidencePage.jsx';
 import DownloadPage from './components/DownloadPage.jsx';
+import RulesPage from './components/RulesPage.jsx';
 
-// page: '' renders the landing page; 'terms' | 'privacy' | 'refund' render a
-// legal page inside the same shell (nav + footer).
+// page: '' renders the landing page; 'rules', 'download', 'evidence', or
+// 'terms' | 'privacy' | 'refund' | 'support' render inside the same shell.
 export default function App({ locale = 'zh', page = '' }) {
   useReveal();
   const [reviewState, dispatchReview] = useReducer(reviewReducer, initialReviewState);
@@ -34,6 +35,8 @@ export default function App({ locale = 'zh', page = '' }) {
         <main id="main-content" tabIndex={-1}>
           {page.startsWith('evidence') ? (
             <EvidencePage page={page} />
+          ) : page === 'rules' ? (
+            <RulesPage />
           ) : page === 'download' ? (
             <DownloadPage />
           ) : page ? (
