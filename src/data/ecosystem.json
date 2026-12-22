@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "legalEntity": {
+    "nameZh": "嘟嘟數位科技有限公司",
+    "nameEn": "Dudu Technology Ltd.",
+    "taxId": "94139082",
+    "addressZh": "806002 高雄市前鎮區一心二路42號3樓",
+    "addressEn": "3F., No. 42, Yixin 2nd Rd., Qianzhen Dist., Kaohsiung City 806002, Taiwan (R.O.C.)",
+    "jurisdictionZh": "臺灣高雄地方法院",
+    "jurisdictionEn": "Taiwan Kaohsiung District Court",
+    "legalEmail": "info@dudustudio.monster",
+    "companyUrl": "https://www.dudustudio.monster/"
+  },
+  "analytics": {
+    "provider": "plausible",
+    "domain": "vettalon.dudustudio.monster",
+    "scriptUrl": "https://plausible.io/js/script.tagged-events.js",
+    "cookieless": true,
+    "processorRegion": "EU"
+  },
+  "tracks": {
+    "devsec": {
+      "labelZh": "AI 系統與資安工具",
+      "labelEn": "AI Systems & Security",
+      "sites": [
+        {
+          "id": "vettalon",
+          "name": "Vettalon",
+          "url": "https://vettalon.dudustudio.monster/"
+        },
+        {
+          "id": "duduclaw",
+          "name": "DuDuClaw",
+          "url": "https://duduclaw.dudustudio.monster/"
+        },
+        {
+          "id": "duduclaw-os",
+          "name": "DuDuClaw-OS",
+          "url": "https://os.duduclaw.dudustudio.monster/",
+          "parentProduct": "duduclaw"
+        }
+      ]
+    }
+  },
+  "footerEndorsement": {
+    "zh": "© {year} 嘟嘟數位科技有限公司（Dudu Technology Ltd.）· 統一編號 94139082 · 保留所有權利。",
+    "en": "© {year} Dudu Technology Ltd. (嘟嘟數位科技有限公司) · Tax ID 94139082 · All rights reserved.",
+    "subsiteZh": "本產品由嘟嘟數位科技有限公司（Dudu Technology Ltd.）開發。",
+    "subsiteEn": "Developed by Dudu Technology Ltd. (嘟嘟數位科技有限公司)."
+  }
+}

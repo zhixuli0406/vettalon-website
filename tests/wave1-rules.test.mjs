@@ -1,0 +1,219 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { RULES, RULE_CATEGORIES, RULES_VERSION } from '../src/data/rules.js';
+import { AGENTS } from '../src/data/agents.js';
+import { TOOLCHAIN_DEMO } from '../src/data/toolchainDemo.js';
+import { RULES_LEGAL_NOTICE } from '../src/data/rulesLegal.js';
+import { legal } from '../src/legal.js';
+import { render } from '../dist-server/entry-server.js';
+
+test('tc-rules-4 encyclopedia contains all 33 deterministic rules across 5 categories', () => {
+  assert.equal(RULES_VERSION, 'tc-rules-4');
+  assert.equal(RULES.length, 33);
+  const byCategory = new Map();
+  const ids = new Set();
+  for (const rule of RULES) {
+    assert.ok(!ids.has(rule.id), `duplicate rule id ${rule.id}`);
+    ids.add(rule.id);
+    byCategory.set(rule.category, (byCategory.get(rule.category) || 0) + 1);
+    assert.ok(rule.name.zh && rule.name.en, rule.id);
+    assert.ok(rule.trigger.zh && rule.trigger.en, rule.id);
+    assert.ok(rule.remediation.zh && rule.remediation.en, rule.id);
+    assert.ok(rule.references.length >= 1, rule.id);
+  }
+  assert.equal(byCategory.get('ST'), 5);
+  assert.equal(byCategory.get('TC'), 14);
+  assert.equal(byCategory.get('MC'), 7);
+  assert.equal(byCategory.get('PN'), 4);
+  assert.equal(byCategory.get('CF'), 3);
+  assert.equal(RULE_CATEGORIES.reduce((sum, c) => sum + c.count, 0), 33);
+
+  const st005 = RULES.find((r) => r.id === 'ST005');
+  assert.ok(st005?.remediationCode?.includes('permissions'));
+  assert.ok(st005?.remediationCode?.includes('deny'));
+
+  for (const id of ['CF001', 'CF002', 'CF003']) {
+    const rule = RULES.find((r) => r.id === id);
+    assert.ok(rule?.agents.includes('shared'), `${id} must include shared agent`);
+  }
+});
+
+test('all 7 AI coding agent control planes are defined and rendered on homepage', () => {
+  assert.deepEqual(
+    AGENTS.map((a) => a.id),
+    ['claude', 'codex', 'cursor', 'windsurf', 'vscode', 'gemini', 'shared'],
+  );
+  const claude = AGENTS.find((a) => a.id === 'claude');
+  assert.ok(claude.files.some((f) => f.includes('~/.claude/CLAUDE.md')), 'claude must include ~/.claude/CLAUDE.md');
+  for (const agent of AGENTS) {
+    for (const fileEntry of agent.files) {
+      assert.doesNotMatch(fileEntry, /rules\/\*\*|instructions\/\*\*|clinerules\/\*\*/);
+    }
+  }
+  for (const locale of ['zh', 'en']) {
+    const html = render(locale, '');
+    assert.ok(html.includes('id="agents"'));
+    for (const agent of AGENTS) {
+      assert.ok(html.includes(`--agent ${agent.id}`), `${locale} missing ${agent.id}`);
+    }
+    assert.ok(html.includes('macOS &amp; Linux'));
+    assert.ok(html.includes('Open Source · Apache-2.0'));
+    assert.ok(html.includes('https://os.duduclaw.dudustudio.monster/'));
+    assert.doesNotMatch(html, /gigra|tonelab|@dudustudio(?!\.monster)|志宏|團膳/i);
+  }
+});
+
+test('prerendered /rules/ and /en/rules/ expose all 33 rule anchors, badge, and verbatim legal notice', async () => {
+  for (const [locale, file] of [['zh', 'dist/rules/index.html'], ['en', 'dist/en/rules/index.html']]) {
+    const html = await readFile(file, 'utf8');
+    for (const rule of RULES) {
+      assert.ok(html.includes(`id="${rule.id}"`), `${file} missing anchor ${rule.id}`);
+    }
+    assert.ok(html.includes('/badges/toolchain-audited.svg'));
+    const decodedHtml = html
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#x27;', "'")
+      .replaceAll('&amp;', '&');
+    assert.ok(decodedHtml.includes(RULES_LEGAL_NOTICE[locale].body), `${file} must contain full verbatim legal notice`);
+    const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    assert.ok(mainHtml.includes('<code class="inline-code mono">'), `${file} must render inline code spans`);
+    assert.ok(!mainHtml.includes('`'), `${file} must not expose raw markdown backticks inside <main>`);
+    assert.ok(html.includes('DefinedTermSet'));
+    assert.ok(html.includes(locale === 'en' ? 'og-en.png' : 'og-zh.png'));
+  }
+
+  const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+  assert.ok(sitemap.includes('https://vettalon.dudustudio.monster/rules/'));
+  assert.ok(sitemap.includes('https://vettalon.dudustudio.monster/en/rules/'));
+
+  const llms = await readFile('dist/llms-full.txt', 'utf8');
+  assert.ok(llms.includes('/rules/'));
+  assert.ok(llms.includes('/en/rules/'));
+  assert.ok(llms.includes('ST001'));
+  assert.ok(llms.includes('CF003'));
+});
+
+test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and cookieless Plausible', async () => {
+  assert.match(JSON.stringify(legal.zh.terms), /臺灣高雄地方法院/);
+  assert.doesNotMatch(JSON.stringify(legal.zh.terms), /臺北地方法院/);
+  assert.match(JSON.stringify(legal.en.terms), /Taiwan Kaohsiung District Court/);
+  assert.doesNotMatch(JSON.stringify(legal.en.terms), /Taipei District Court/);
+
+  assert.match(JSON.stringify(legal.zh.privacy), /api\.typesafe\.ai/);
+  assert.match(JSON.stringify(legal.en.privacy), /api\.typesafe\.ai/);
+  assert.match(JSON.stringify(legal.zh.privacy), /Polar Software, Inc\./);
+  assert.match(JSON.stringify(legal.en.privacy), /Polar Software, Inc\./);
+  assert.match(JSON.stringify(legal.zh.privacy), /SHA-256/);
+  assert.match(JSON.stringify(legal.en.privacy), /SHA-256/);
+  assert.match(JSON.stringify(legal.zh.privacy), /Plausible Analytics.*歐盟處理者.*plausible\.io/);
+  assert.match(JSON.stringify(legal.en.privacy), /Plausible Analytics, EU processor, endpoint `plausible\.io`/);
+
+  const nginx = await readFile('nginx.conf', 'utf8');
+  assert.ok(nginx.includes('https://plausible.io'));
+  assert.doesNotMatch(nginx, /googletagmanager|google-analytics|analytics\.google|fonts\.googleapis|fonts\.gstatic/i);
+
+  const indexHtml = await readFile('dist/index.html', 'utf8');
+  assert.ok(indexHtml.includes('data-domain="vettalon.dudustudio.monster"'));
+  assert.ok(indexHtml.includes('https://plausible.io/js/script.tagged-events.js'));
+  assert.ok(indexHtml.includes('content="#F1F3EE"'));
+  assert.ok(indexHtml.includes('content="#142126"'));
+  assert.ok(indexHtml.includes('<meta name="author" content="嘟嘟數位科技有限公司" />'));
+  assert.ok(indexHtml.includes('"postalCode":"806002"'));
+
+  const enIndexHtml = await readFile('dist/en/index.html', 'utf8');
+  assert.ok(enIndexHtml.includes('<meta name="author" content="Dudu Technology Ltd." />'));
+  assert.ok(enIndexHtml.includes('"@type":"Organization","name":"Dudu Technology Ltd."'));
+  assert.ok(enIndexHtml.includes('"postalCode":"806002"'));
+
+  for (const privacyFile of ['dist/privacy/index.html', 'dist/en/privacy/index.html']) {
+    const privacyHtml = await readFile(privacyFile, 'utf8');
+    const mainHtml = privacyHtml.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    assert.ok(mainHtml.includes('<code class="inline-code mono">'), `${privacyFile} must render inline code spans`);
+    assert.ok(!mainHtml.includes('`'), `${privacyFile} must not expose raw markdown backticks inside <main>`);
+  }
+
+  for (const asset of await readdir('dist/assets')) {
+    if (!asset.endsWith('.js')) continue;
+    const bundle = await readFile(`dist/assets/${asset}`, 'utf8');
+    assert.doesNotMatch(bundle, /futurecorp\.tw/i, `dist/assets/${asset} must not bundle unrelated resellerUrl`);
+  }
+});
+
+test('launch visual kit assets exist with exact dimensions and clean SVG badge', async () => {
+  for (const img of ['public/og-zh.png', 'public/og-en.png', 'public/og.png']) {
+    const png = await readFile(img);
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', img);
+    assert.equal(png.readUInt32BE(16), 1200, `${img} width`);
+    assert.equal(png.readUInt32BE(20), 630, `${img} height`);
+  }
+  const badge = await readFile('public/badges/toolchain-audited.svg', 'utf8');
+  assert.ok(badge.includes('height="20"'));
+  assert.ok(badge.includes('#142126'));
+  assert.ok(badge.includes('#0C7580'));
+  assert.ok(badge.includes('vettalon toolchain'));
+  assert.ok(badge.includes('audited · 33 rules'));
+
+  const demoSource = await readFile('src/data/toolchainDemo.js', 'utf8');
+  assert.ok(!demoSource.includes('TODO: replace with verbatim'), 'placeholder TODO must be removed after v0.10.0 live capture');
+  assert.equal(TOOLCHAIN_DEMO.isSynthetic, false);
+  assert.equal(TOOLCHAIN_DEMO.cliVersion, '0.10.0');
+  assert.ok(TOOLCHAIN_DEMO.verbatimStdout.en.includes('vettalon toolchain audit (rules tc-rules-4): 3 items, 9 findings'));
+  assert.ok(TOOLCHAIN_DEMO.verbatimStdout.en.includes('By severity: high 5, info 3, low 1'));
+  assert.ok(TOOLCHAIN_DEMO.verbatimStdout.zh.includes('嚴重度：high 5, info 3, low 1'));
+
+  const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
+  assert.ok(llmsFull.includes('CLI v0.10.0 boundary'));
+  assert.ok(llmsFull.includes('Desktop App 0.7.0 boundary'));
+  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core'));
+  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心'));
+  assert.ok(!llmsFull.includes('工具鏈稽核介面'));
+  assert.ok(!llmsFull.includes('toolchain audit UI'));
+});
+
+test('homepage JSON-LD separates Vettalon CLI 0.10.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
+  for (const file of ['dist/index.html', 'dist/en/index.html']) {
+    const html = await readFile(file, 'utf8');
+    const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(jsonLdRaw, `${file} must contain JSON-LD`);
+    const doc = JSON.parse(jsonLdRaw);
+    const apps = doc['@graph'].filter((node) => node['@type'] === 'SoftwareApplication');
+    assert.equal(apps.length, 2, `${file} must emit two distinct SoftwareApplication nodes`);
+
+    const cli = apps.find((node) => node.name === 'Vettalon CLI');
+    assert.ok(cli, `${file} missing Vettalon CLI node`);
+    assert.equal(cli.softwareVersion, '0.10.0');
+    assert.match(cli.license, /LICENSE-2\.0/);
+    assert.match(cli.operatingSystem, /macOS.*Linux/);
+    assert.match(cli.operatingSystem, /Windows not supported/);
+    assert.equal(cli.offers.length, 1);
+    assert.equal(cli.offers[0].price, '0');
+
+    const desktop = apps.find((node) => node.name === 'Vettalon Desktop (Pro / Team)');
+    assert.ok(desktop, `${file} missing Vettalon Desktop node`);
+    assert.equal(desktop.softwareVersion, '0.7.0');
+    assert.match(desktop.operatingSystem, /Apple Silicon/);
+    assert.match(desktop.operatingSystem, /Intel Macs not supported/);
+    assert.match(desktop.operatingSystem, /Windows/);
+    assert.ok(desktop.downloadUrl);
+    assert.equal(desktop.offers.length, 2);
+    assert.match(desktop.description, /30/);
+    assert.match(desktop.description, /tc-rules-4/);
+  }
+});
+
+test('prerendered homepage and llms indexes never claim the entire CLI binary is unconditionally 100% offline', async () => {
+  const overbroadPatterns = [
+    /100% Offline Rust Binary/i,
+    /100% 離線 Rust 單檔/,
+    /is a 100% offline Rust binary/i,
+    /Apache-2\.0 · 100% 離線免授權/,
+    /Apache-2\.0 · offline, no license check/,
+  ];
+  for (const file of ['dist/index.html', 'dist/en/index.html', 'dist/llms.txt', 'dist/llms-full.txt']) {
+    const content = await readFile(file, 'utf8');
+    for (const pattern of overbroadPatterns) {
+      assert.doesNotMatch(content, pattern, `${file} must scope 100% offline claims to toolchain audit/pin`);
+    }
+  }
+});

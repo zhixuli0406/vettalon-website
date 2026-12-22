@@ -1,6 +1,7 @@
 import { useLocale } from '../locale.js';
 import { legal, EFFECTIVE_DATE } from '../legal.js';
 import { pagePath } from '../i18n.js';
+import InlineCodeText from './InlineCodeText.jsx';
 
 export default function LegalPage({ page }) {
   const locale = useLocale();
@@ -16,7 +17,7 @@ export default function LegalPage({ page }) {
       {doc.sections.map((s) => (
         <section className="legal__sect" key={s.h}>
           <h2>{s.h}</h2>
-          {s.p.map((para) => <p key={para}>{para}</p>)}
+          {s.p.map((para) => <p key={para}><InlineCodeText text={para} /></p>)}
           {s.link && <p><a className="link" href={pagePath(locale, s.link.page)}>{s.link.label}</a></p>}
         </section>
       ))}

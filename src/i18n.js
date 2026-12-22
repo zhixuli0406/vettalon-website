@@ -3,10 +3,19 @@
 
 import { PLAN, LEGAL_NAME_EN, LEGAL_NAME_ZH, TAX_ID, ADDRESS_EN, ADDRESS_ZH } from './plan.js';
 import { DESKTOP_VERSION } from './downloads.js';
+import ecosystem from './data/ecosystem.json' with { type: 'json' };
 
 export const GITHUB = 'https://github.com/zhixuli0406/vettalon';
+export const GITHUB_RELEASES = 'https://github.com/zhixuli0406/vettalon/releases';
+export const GITHUB_ACTION = 'https://github.com/zhixuli0406/vettalon-action';
 export const SITE_URL = 'https://vettalon.dudustudio.monster';
-export const EMAIL = 'info@dudustudio.monster';
+export const EMAIL = ecosystem.legalEntity.legalEmail;
+
+const DEVSEC_SITES = ecosystem.tracks.devsec.sites.filter((site) => site.id !== 'vettalon');
+const VENDOR_LINKS = [
+  { t: ecosystem.legalEntity.nameEn, href: ecosystem.legalEntity.companyUrl },
+  ...DEVSEC_SITES.map((site) => ({ t: site.name, href: site.url })),
+];
 // Commercial / enterprise inquiries go to the vendor directly.
 export const CONTACT = 'mailto:' + EMAIL;
 // Hosted checkout (Polar, merchant of record). The license key is emailed by
@@ -36,11 +45,11 @@ export const LOCALE_META = {
 export const content = {
   zh: {
     meta: {
-      title: 'Vettalon｜安全 finding 的第二意見，附可重跑的紀錄',
+      title: 'Vettalon｜離線稽核 AI Agent 控制面後門與多模型安全覆核',
       description:
-        'Vettalon 替 AI 工具與掃描器產出的安全 finding 提供第二意見，並留下可重跑的紀錄：不同家族的模型逐筆反駁，留下證據等級與缺口，最後由人判定。0.5.0 對限定 Python 目標提供來源綁定重現與修補檢查。深掃會將選取的程式碼送到你設定的模型。',
+        'Vettalon 是開源 Rust 單檔資安稽核 CLI（Apache-2.0，macOS & Linux）：toolchain audit/pin 以 100% 離線、零 LLM 呼叫方式稽核 7 大 AI Coding Agent 控制面（33 條 tc-rules-4 規則），另提供可選雲端或本機模型之多模型程式碼覆核（--profile deep）與供應鏈獵捕（hunt）。',
       keywords:
-        'Vettalon, 程式碼安全稽核, SAST, 多模型, AI 資安, 供應鏈安全, 漏洞掃描, Dudu Technology Ltd., 嘟嘟數位科技有限公司',
+        'Vettalon, AI Agent 資安, Claude Code 安全, Cursor rules 後門, MCP 安全稽核, toolchain audit, SAST, 供應鏈安全, Dudu Technology Ltd., 嘟嘟數位科技有限公司',
     },
     nav: {
       links: [
@@ -120,41 +129,41 @@ export const content = {
       note: '逐案材料不能推估整庫召回、誤報率或自動發現能力。',
     },
     editions: {
-      tag: '版本與價格',
-      lead: '開源核心夠你在 CLI／CI 裡用。要給人看的報告和桌面 App，選 Pro 或 Team。',
+      tag: '版本與授權',
+      lead: `CLI v0.10.0（scan、hunt、toolchain audit/pin）全屬 Apache-2.0 開源核心且無授權檢核，其中 toolchain audit/pin 與預設本機靜態掃描 100% 離線；Pro 與 Team 提供現行桌面 App ${DESKTOP_VERSION}、本機儀表板與企業報告。`,
       cards: [
         {
-          name: 'vettalon（開源核心）',
-          type: 'Apache 2.0',
+          name: 'vettalon（開源核心 CLI v0.10.0）',
+          type: 'Open Source · Apache-2.0 · macOS & Linux（不含 Windows）',
           price: '免費',
-          priceNote: '開源授權，可商用',
-          desc: '開源命令列稽核器，提供靜態掃描、多模型覆核、供應鏈獵捕，以及限定 Python 目標的來源綁定重現與修補檢查。適合放進 CI 或設政策門檻。',
-          points: ['scan／hunt／reproduce／fix check／disclose', 'JSON／SARIF 與獨立驗證收據', '深掃時 AI 引擎全部不可用會標記 incomplete 並回傳 exit 4'],
+          priceNote: '開源授權，可商用，無授權連網檢核（含 scan / hunt / toolchain audit & pin）',
+          desc: 'Rust 單檔命令列稽核器（v0.10.0）：toolchain audit/pin（7 大 AI Agent、33 條 tc-rules-4 規則）與預設本機靜態掃描 100% 離線不連網；選用 --profile deep 會將選取程式碼送至你設定的雲端模型（或本機 Ollama），hunt 則會查詢公開套件登錄處與 OSV，另含限定 Python 目標的來源綁定重現與修補檢查。',
+          points: ['toolchain audit / pin：100% 離線（7 大 Agent · 33 條規則 · 零 LLM 呼叫）', 'scan（預設本機靜態離線；--profile deep 依設定連雲端模型或本機 Ollama）', 'hunt（查詢公開套件登錄處與 OSV）／reproduce／fix check／disclose', '僅支援 macOS 與 Linux（不含 Windows），JSON / SARIF 2.1.0 與獨立驗證收據，無授權檢核', '深掃時 AI 引擎全部不可用會標記 incomplete 並回傳 exit 4'],
           cta: '看 GitHub',
           href: GITHUB,
         },
         {
           name: 'Vettalon Pro',
-          type: '個人',
+          type: `個人 · 桌面 App ${DESKTOP_VERSION}`,
           price: P.proPrice,
           priceNote: `一次買斷，永久使用。含 ${P.updateMonths} 個月的功能更新與新版本，之後 Update Plan ${P.proRenewal}／年，不續也能繼續用。安全更新至少免費 ${P.supportYears} 年，不需要 Update Plan。`,
-          desc: '桌面 App、dashboard 與企業報告使用同一套稽核核心。你可以從 finding 畫面執行來源綁定重現或檢查候選修補，再把更新後的報告帶回介面審查。',
-          points: ['桌面 App＋本機 dashboard', '來源綁定 PoC／修補檢查，目前限支援的 Python 目標', '企業報告 PDF／Word／HTML', `單人授權，最多 ${P.proDevices} 台裝置`, `安全更新至少免費到購買日起第 ${P.supportYears} 年同月月底`, '桌面 App 支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac'],
+          desc: `桌面 App（現行版本 ${DESKTOP_VERSION}）、dashboard 與企業報告聚焦程式碼掃描與覆核交付；現行 ${DESKTOP_VERSION} 尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心，且啟用及每 30 天須連線驗證授權。你可以從 finding 畫面執行來源綁定重現或檢查候選修補，再把更新後的報告帶回介面審查。`,
+          points: [`桌面 App ${DESKTOP_VERSION}＋本機 dashboard（尚未內嵌 CLI v0.10.0 33 條工具鏈控制面核心）`, '來源綁定 PoC／修補檢查，目前限支援的 Python 目標', '企業報告 PDF／Word／HTML', `單人授權，最多 ${P.proDevices} 台裝置（啟用與每 30 天授權檢核）`, `安全更新至少免費到購買日起第 ${P.supportYears} 年同月月底`, '桌面 App 支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac'],
           cta: '購買 Pro',
           href: BUY_PRO,
         },
         {
           name: 'Vettalon Team',
-          type: '團隊',
+          type: `團隊 · 桌面 App ${DESKTOP_VERSION}`,
           price: P.teamPrice,
           priceNote: `年費，含 ${P.teamSeats} 席。`,
-          desc: `給資安或開發團隊。Pro 的全部功能，同一組織最多 ${P.teamSeats} 人使用，訂閱期間持續更新並有優先 email 支援。`,
-          points: ['Pro 全部功能', `最多 ${P.teamSeats} 位具名使用者`, '訂閱期間所有更新', '優先 email 支援', '桌面 App 不支援 Intel Mac'],
+          desc: `給資安或開發團隊。Pro 的全部功能（桌面 App 現行版本 ${DESKTOP_VERSION}，尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心），同一組織最多 ${P.teamSeats} 人使用，訂閱期間持續更新並有優先 email 支援。`,
+          points: ['Pro 全部功能（含每 30 天授權檢核）', `最多 ${P.teamSeats} 位具名使用者`, '訂閱期間所有更新', '優先 email 支援', '桌面 App 不支援 Intel Mac'],
           cta: '購買 Team',
           href: BUY_TEAM,
         },
       ],
-      note: `價格以美元計，未含稅，結帳時依所在地計算。付款完成後，授權金鑰會寄到你的 email，桌面 App 從下載頁安裝（Apple Silicon Mac、Windows、Linux；不支援 Intel Mac）。首次購買與續訂 ${P.refundDays} 天內可全額退款。台灣企業與政府採購可來信索取新台幣報價。`,
+      note: `版本邊界說明：開源 CLI v0.10.0 支援 macOS 與 Linux（不含 Windows，無授權檢核；toolchain audit/pin 與預設本機靜態掃描 100% 離線，--profile deep 依設定連雲端模型或本機 Ollama，hunt 查詢公開套件登錄處與 OSV）；付費桌面 App 目前為 ${DESKTOP_VERSION}（支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac；啟用與每 30 天授權檢核，尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心）。價格以美元計，未含稅，結帳時依所在地計算。付款完成後，授權金鑰會寄到你的 email，桌面 App 從下載頁安裝。首次購買與續訂 ${P.refundDays} 天內可全額退款。台灣企業與政府採購可來信索取新台幣報價。`,
       support: {
         rule: `每筆購買的安全更新至少免費到購買日起第 ${P.supportYears} 年同一個月的月底，不需要 Update Plan。Update Plan 只涵蓋新功能與新的主要版本。`,
         today: (end) => `今天購買，安全更新至少到 ${end}。`,
@@ -187,10 +196,10 @@ export const content = {
       ],
     },
     footer: {
-      tagline: '安全 finding 的第二意見，附可重跑的紀錄。由 Dudu Technology Ltd. 開發。',
+      tagline: '離線稽核 AI Coding Agent 控制面與多模型程式碼安全覆核。',
       groups: [
-        { title: '產品', links: [{ t: 'GitHub 原始碼', href: GITHUB }, { t: '證據牆', href: pagePath('zh', 'evidence') }, { t: '價格', href: pagePath('zh') + '#editions' }, { t: `下載桌面 App ${DESKTOP_VERSION}`, href: downloadPath('zh') }, { t: '企業版', href: CONTACT }] },
-        { title: '原廠', links: [{ t: 'Dudu Technology Ltd.', href: 'https://www.dudustudio.monster/' }, { t: 'DuDuClaw', href: 'https://duduclaw.dudustudio.monster/' }] },
+        { title: '產品', links: [{ t: '規則百科（33 條）', href: pagePath('zh', 'rules') }, { t: '證據牆', href: pagePath('zh', 'evidence') }, { t: 'GitHub 原始碼', href: GITHUB }, { t: '版本授權', href: pagePath('zh') + '#editions' }, { t: `下載桌面 App ${DESKTOP_VERSION}`, href: downloadPath('zh') }] },
+        { title: '原廠生態', links: VENDOR_LINKS },
         { title: '聯絡', links: [{ t: EMAIL, href: 'mailto:' + EMAIL }] },
         { title: '法律', links: [{ t: '服務條款', href: pagePath('zh', 'terms') }, { t: '隱私權政策', href: pagePath('zh', 'privacy') }, { t: '退款政策', href: pagePath('zh', 'refund') }, { t: '支援期與安全更新', href: pagePath('zh', 'support') }] },
       ],
@@ -200,11 +209,11 @@ export const content = {
 
   en: {
     meta: {
-      title: 'Vettalon | A second opinion on security findings',
+      title: 'Vettalon | Offline AI Agent Control-Plane Audit & Security Review',
       description:
-        'Vettalon gives a second opinion on security findings from AI tools and scanners, backed by records you can rerun: a model from a different vendor refutes each one, evidence levels and proof gaps stay visible, and a human makes the call. Version 0.5.0 adds source-bound reproduction and fix checks for supported Python targets. Deep scans send selected code to the models you configure.',
+        'Vettalon is an open-source Rust security audit CLI (Apache-2.0, macOS & Linux): toolchain audit/pin runs 100% offline with zero LLM calls across 7 AI coding agent control planes (33 tc-rules-4 rules), alongside optional cross-family code review (--profile deep) and supply-chain hunting (hunt).',
       keywords:
-        'Vettalon, code security audit, SAST, multi-model, AI security, supply chain security, vulnerability scanning, Dudu Technology Ltd.',
+        'Vettalon, AI coding agent security, Claude Code security, Cursor rules backdoor, MCP security audit, toolchain audit, SAST, supply chain security, Dudu Technology Ltd.',
     },
     nav: {
       links: [
@@ -284,41 +293,41 @@ export const content = {
       note: 'These case records do not establish whole-repository recall, false-positive rates, or automated discovery.',
     },
     editions: {
-      tag: 'Pricing',
-      lead: 'The open-source core is enough for CLI and CI. For reports people can read and a desktop app, pick Pro or Team.',
+      tag: 'Editions & licensing',
+      lead: `CLI v0.10.0 (scan, hunt, and toolchain audit/pin) is Apache-2.0 open source with no license check—toolchain audit/pin and default local static scans run 100% offline. Pro and Team provide the current desktop app (${DESKTOP_VERSION}), local dashboard, and enterprise reports.`,
       cards: [
         {
-          name: 'vettalon core',
-          type: 'Open source · Apache 2.0',
+          name: 'vettalon core (CLI v0.10.0)',
+          type: 'Open Source · Apache-2.0 · macOS & Linux (no Windows)',
           price: 'Free',
-          priceNote: 'Open-source license, commercial use allowed',
-          desc: 'The open-source command-line auditor includes static scanning, multi-model review, supply-chain hunting, and source-bound reproduction and fix checks for supported Python targets. Use it in CI or set policy gates.',
-          points: ['scan / hunt / reproduce / fix check / disclose', 'JSON / SARIF and separate verification receipts', 'Deep scans return exit 4 and incomplete when every AI engine is unavailable'],
+          priceNote: 'Open-source license, commercial use allowed, no license check (scan / hunt / toolchain audit & pin)',
+          desc: 'Single-binary Rust CLI auditor (v0.10.0): toolchain audit/pin (7 AI coding agents, 33 deterministic tc-rules-4 rules) and default local static scanning run 100% offline; optional --profile deep sends selected code to user-configured cloud models (or local Ollama), and hunt queries public package registries and OSV. Also includes source-bound reproduction and fix checks for supported Python targets.',
+          points: ['toolchain audit / pin: 100% offline (7 AI agents · 33 rules · zero LLM calls)', 'scan (default local static offline; --profile deep contacts configured cloud models or local Ollama)', 'hunt (queries public registries and OSV) / reproduce / fix check / disclose', 'macOS & Linux only (no Windows), JSON / SARIF 2.1.0, verification receipts, zero license check', 'Deep scans return exit 4 and incomplete when every AI engine is unavailable'],
           cta: 'View on GitHub',
           href: GITHUB,
         },
         {
           name: 'Vettalon Pro',
-          type: 'Individual',
+          type: `Individual · Desktop ${DESKTOP_VERSION}`,
           price: P.proPrice,
           priceNote: `One-time purchase, yours to keep. Includes ${P.updateMonths} months of feature updates and new versions; after that the Update Plan is ${P.proRenewal}/year, or keep using your version. Security updates stay free for at least ${P.supportYears} years, no Update Plan needed.`,
-          desc: 'The desktop app, dashboard, and enterprise reports use the same audit core. Run source-bound reproduction or check a candidate fix from a finding, then bring the updated report back into the interface for review.',
-          points: ['Desktop app + local dashboard', 'Source-bound PoC and fix checks for supported Python targets', 'Enterprise reports: PDF / Word / HTML', `One user, up to ${P.proDevices} devices`, `Free security updates until at least the end of the same month ${P.supportYears} years after purchase`, 'Desktop app runs on Apple Silicon Macs, Windows and Linux; Intel Macs are not supported'],
+          desc: `The desktop app (current release ${DESKTOP_VERSION}), local dashboard, and enterprise reports focus on code audit and review delivery; Desktop ${DESKTOP_VERSION} does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core, and checks its license online at activation and every 30 days. Run source-bound reproduction or check a candidate fix from a finding, then bring the updated report back into the interface for review.`,
+          points: [`Desktop app ${DESKTOP_VERSION} + local dashboard (CLI v0.10.0 33-rule toolchain control-plane core not yet bundled)`, 'Source-bound PoC and fix checks for supported Python targets', 'Enterprise reports: PDF / Word / HTML', `One user, up to ${P.proDevices} devices (online license check at activation and every 30 days)`, `Free security updates until at least the end of the same month ${P.supportYears} years after purchase`, 'Desktop app runs on Apple Silicon Macs, Windows and Linux; Intel Macs are not supported'],
           cta: 'Get Pro',
           href: BUY_PRO,
         },
         {
           name: 'Vettalon Team',
-          type: 'Team',
+          type: `Team · Desktop ${DESKTOP_VERSION}`,
           price: P.teamPrice,
           priceNote: `Per year, ${P.teamSeats} seats included.`,
-          desc: `For security and engineering teams. Everything in Pro for up to ${P.teamSeats} people in one organisation, with updates and priority email support for the whole term.`,
-          points: ['Everything in Pro', `Up to ${P.teamSeats} named users`, 'All updates during the term', 'Priority email support', 'Desktop app does not support Intel Macs'],
+          desc: `For security and engineering teams. Everything in Pro (current desktop release ${DESKTOP_VERSION}; does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core) for up to ${P.teamSeats} people in one organisation, with updates and priority email support for the whole term.`,
+          points: ['Everything in Pro (includes 30-day online license check)', `Up to ${P.teamSeats} named users`, 'All updates during the term', 'Priority email support', 'Desktop app does not support Intel Macs'],
           cta: 'Get Team',
           href: BUY_TEAM,
         },
       ],
-      note: `Prices in USD, excluding tax, which is calculated at checkout for your location. Your license key is emailed once payment completes; install the desktop app from the download page (Apple Silicon Macs, Windows, Linux; Intel Macs are not supported). Full refund within ${P.refundDays} days of a first purchase or renewal. Businesses and government agencies in Taiwan can request a TWD quote.`,
+      note: `Version boundary: open-source CLI v0.10.0 runs on macOS and Linux only (no Windows, no license check; toolchain audit/pin and default local static scans run 100% offline, --profile deep contacts user-configured cloud models or local Ollama, and hunt queries public package registries and OSV); the commercial desktop app is currently ${DESKTOP_VERSION} (Apple Silicon Macs, Windows, Linux; Intel Macs are not supported; online license check at activation and every 30 days; does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core). Prices in USD, excluding tax, which is calculated at checkout for your location. Your license key is emailed once payment completes; install the desktop app from the download page. Full refund within ${P.refundDays} days of a first purchase or renewal. Businesses and government agencies in Taiwan can request a TWD quote.`,
       support: {
         rule: `Security updates are free for every purchase until at least the end of the same calendar month ${P.supportYears} years after the purchase date, with no Update Plan needed. The Update Plan covers new features and new major versions only.`,
         today: (end) => `Buy today and security updates are free until at least ${end}.`,
@@ -351,10 +360,10 @@ export const content = {
       ],
     },
     footer: {
-      tagline: 'A second opinion on security findings. Built by Dudu Technology Ltd.',
+      tagline: 'Offline AI coding agent control-plane auditing and cross-family security review.',
       groups: [
-        { title: 'Product', links: [{ t: 'Source on GitHub', href: GITHUB }, { t: 'Evidence wall', href: pagePath('en', 'evidence') }, { t: 'Pricing', href: pagePath('en') + '#editions' }, { t: `Download desktop app ${DESKTOP_VERSION}`, href: downloadPath('en') }, { t: 'Enterprise', href: CONTACT }] },
-        { title: 'Vendor', links: [{ t: 'Dudu Technology Ltd.', href: 'https://www.dudustudio.monster/' }, { t: 'DuDuClaw', href: 'https://duduclaw.dudustudio.monster/' }] },
+        { title: 'Product', links: [{ t: 'Rules (33)', href: pagePath('en', 'rules') }, { t: 'Evidence wall', href: pagePath('en', 'evidence') }, { t: 'Source on GitHub', href: GITHUB }, { t: 'Editions', href: pagePath('en') + '#editions' }, { t: `Download desktop app ${DESKTOP_VERSION}`, href: downloadPath('en') }] },
+        { title: 'Ecosystem', links: VENDOR_LINKS },
         { title: 'Contact', links: [{ t: EMAIL, href: 'mailto:' + EMAIL }] },
         { title: 'Legal', links: [{ t: 'Terms of Service', href: pagePath('en', 'terms') }, { t: 'Privacy Policy', href: pagePath('en', 'privacy') }, { t: 'Refund Policy', href: pagePath('en', 'refund') }, { t: 'Support and security updates', href: pagePath('en', 'support') }] },
       ],

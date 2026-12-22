@@ -104,7 +104,7 @@ export const legal = {
         {
           h: '12. 準據法與管轄',
           p: [
-            '本條款以中華民國（台灣）法律為準據法。因本條款產生的爭議，雙方同意以臺灣臺北地方法院為第一審管轄法院；但適用法律賦予消費者向其住所地法院起訴的權利，不受影響。',
+            '本條款以中華民國（台灣）法律為準據法。因本條款產生的爭議，雙方同意以臺灣高雄地方法院為第一審管轄法院；但適用法律賦予消費者向其住所地法院起訴的權利，不受影響。',
           ],
         },
       ],
@@ -122,23 +122,21 @@ export const legal = {
           p: [
             'Vettalon 在你的電腦上執行，預設不連網，也不回傳使用統計或遙測資料。你的程式碼與掃描報告存在你自己的機器上，不會傳給我們。',
             '你啟用 AI 審查時，程式碼片段會從你的機器直接送到你設定的模型供應商，這部分受該供應商的隱私權政策規範。若你設定的模型全部在本機執行（例如 Ollama），程式碼就不會離開你的機器。',
-            '選配的 Jev 模組排序功能預設關閉。開啟後只會把 metadata（檔案路徑、大小、git 修改熱度）送到 TypeSafe 的服務，不含程式碼內容。',
+            '若您主動啟用選配之 `--rank jev` 模組排序功能（預設關閉），CLI 僅會將模組路徑、檔案大小、進入點與 git 熱度等結構中繼資料（metadata，不含原始碼內容）傳送至由 TypeSafe AI, Inc. 營運之 Jev API 端點（預設為 `https://api.typesafe.ai`）。該傳輸與處理適用 TypeSafe AI, Inc. 之隱私權政策與條款（請見 `https://typesafe.ai` 網站法務頁）。若未主動指定該選項，工具不會連線至該端點。',
             '供應鏈獵捕模式會連到套件登錄處（crates.io、npm、PyPI、Go proxy）與 OSV 漏洞資料庫（api.osv.dev），只送出相依套件的名稱與版本號。',
           ],
         },
         {
           h: '3. 購買與授權',
           p: [
-            '付款由我們的線上經銷商（Merchant of Record）處理，信用卡等付款資料由經銷商直接蒐集，我們看不到完整卡號。',
-            '經銷商會提供我們以下資料：姓名、email、帳單國家、公司名稱（若有填寫）、訂單內容與授權資訊。我們用這些資料寄送授權金鑰、提供客服、處理退款，以及依法記帳。',
+            'Vettalon 付費方案（如 Pro／Team 商業授權）之線上結帳、收款、收據開立與各國稅務申報（含加值稅／銷售稅），係委由第三方登錄商兼授權線上經銷商 Polar Software, Inc.（Polar）擔任 Merchant of Record 辦理。結帳過程之付款憑證與帳單資訊由 Polar 直接蒐集與處理，並同時適用 Polar 買家條款（`https://polar.sh/legal/buyer-terms`）與隱私權政策（`https://polar.sh/legal/privacy`）。嘟嘟數位科技有限公司（Dudu Technology Ltd.）不會接觸或儲存您的完整信用卡號，僅自 Polar 接收核發授權、技術支援與帳務對帳所需之必要資訊（如購買人姓名、電子郵件、訂單編號與授權狀態）。',
             '啟用授權時，以及之後每 30 天一次，App 會把授權金鑰、一組裝置識別值與 App 版本號送到經銷商的授權服務，用來核對授權是否有效與已啟用的裝置數。裝置識別值是把作業系統的電腦識別碼加上本產品專用前綴後做單向雜湊（SHA-256）得到的值，無法還原成原本的識別碼或硬體資訊，也不包含你的程式碼或檔案內容；讀不到電腦識別碼時，改用安裝時隨機產生的值。',
           ],
         },
         {
           h: '4. 官網',
           p: [
-            '本官網不使用 cookie，也沒有載入第三方分析或廣告追蹤程式。',
-            '網站主機（Google Cloud）會留存標準存取紀錄，例如 IP 位址、時間、瀏覽器資訊與請求的網址，用於資安防護與維運排錯。',
+            '本網站不使用 Cookie，亦不載入跨站廣告追蹤程式。為了解頁面瀏覽狀況與改善內容品質，我們使用注重隱私的無 Cookie 流量統計服務（Plausible Analytics，歐盟處理者，端點 `plausible.io`），僅統計去識別化之彙總指標（如造訪頁面、來源網域、裝置類型與國家／地區），不建立個人訪客檔案，亦不跨站追蹤您的瀏覽行為。網站主機（Google Cloud）另依資安防護與維運需求留存標準伺服器存取紀錄，通常保存不超過 30 天。',
           ],
         },
         {
@@ -361,7 +359,7 @@ export const legal = {
         {
           h: '12. Governing law and jurisdiction',
           p: [
-            'These terms are governed by the laws of the Republic of China (Taiwan). The Taiwan Taipei District Court has jurisdiction as the court of first instance, without affecting any right a consumer has under applicable law to bring proceedings in their home courts.',
+            'These terms are governed by the laws of the Republic of China (Taiwan). The Taiwan Kaohsiung District Court has jurisdiction as the court of first instance, without affecting any right a consumer has under applicable law to bring proceedings in their home courts.',
           ],
         },
       ],
@@ -379,23 +377,21 @@ export const legal = {
           p: [
             "Vettalon runs on your computer, makes no network connections by default, and sends no usage statistics or telemetry. Your code and scan reports stay on your machine and are never sent to us.",
             "When you enable AI review, code snippets go straight from your machine to the model provider you configure, under that provider's privacy policy. If every model you configure runs locally (for example Ollama), your code stays on your machine.",
-            'The optional Jev module ranker is off by default. When enabled, it sends only metadata (file paths, sizes, git change hotspots) to the TypeSafe service, never code content.',
+            "If you explicitly opt in to the optional `--rank jev` module-ranking feature (disabled by default), the CLI sends only structural metadata (such as module paths, file sizes, entry points and git activity, without source code contents) to the Jev API endpoint operated by TypeSafe AI, Inc. (default `https://api.typesafe.ai`). That processing is governed by TypeSafe AI, Inc.'s privacy policy and legal terms (available on `https://typesafe.ai`). No request is made to this endpoint unless you opt in.",
             'Supply-chain hunting connects to package registries (crates.io, npm, PyPI, the Go proxy) and the OSV vulnerability database (api.osv.dev), sending only dependency names and versions.',
           ],
         },
         {
           h: '3. Purchases and licensing',
           p: [
-            'Payments are processed by our online reseller (the Merchant of Record). The reseller collects card and other payment details directly; we never see your full card number.',
-            'The reseller shares with us your name, email, billing country, company name (if provided), order details and license information. We use these to deliver your license key, provide support, handle refunds and keep legally required accounting records.',
+            "Online checkout, payment processing, invoicing, and applicable sales tax or VAT collection for paid Vettalon plans (such as Pro and Team commercial licences) are handled by our Merchant of Record and authorised online reseller, Polar Software, Inc. (Polar). Payment details and billing records submitted at checkout are collected and processed directly by Polar and are subject to Polar's Checkout Buyer Terms (`https://polar.sh/legal/buyer-terms`) and Privacy Policy (`https://polar.sh/legal/privacy`). Dudu Technology Ltd. does not receive or store your full payment card details and receives only the order information necessary for licence fulfilment, support, and accounting (such as purchaser name, email address, order ID, and licence status).",
             "When you activate a license, and then once every 30 days, the app sends the license key, a device identifier and the app version to the reseller's licensing service to check that the license is valid and how many devices are activated. The device identifier is a one-way SHA-256 hash of the operating system's computer identifier under a product-specific prefix; it cannot be turned back into that identifier or any hardware detail, and it contains none of your code or file contents. Where no computer identifier can be read, a value generated randomly at install time is used instead.",
           ],
         },
         {
           h: '4. This website',
           p: [
-            'This website sets no cookies and loads no third-party analytics or advertising trackers.',
-            'Our hosting provider (Google Cloud) keeps standard access logs, such as IP address, time, browser details and the requested URL, for security and troubleshooting.',
+            'This website does not use cookies and loads no cross-site advertising trackers. To understand page visits and improve site content, we use privacy-friendly, cookieless web analytics (Plausible Analytics, EU processor, endpoint `plausible.io`), which records only aggregated, non-personal metrics (such as page URL, referrer, device type and country) without building personal profiles or tracking you across sites. Our hosting provider (Google Cloud) keeps standard server access logs for security and troubleshooting, normally for no longer than 30 days.',
           ],
         },
         {
