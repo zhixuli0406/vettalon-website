@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, Copy, Link2, Search } from 'lucide-react';
 import { useLocale } from '../locale.js';
 import { GITHUB, GITHUB_ACTION, SITE_URL, pagePath } from '../i18n.js';
 import { AGENTS } from '../data/agents.js';
-import { RULES, RULE_CATEGORIES, RULES_VERSION, SEVERITY_META, SEVERITY_ORDER } from '../data/rules.js';
+import { RULES, RULE_CATEGORIES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION, SEVERITY_META, SEVERITY_ORDER } from '../data/rules.js';
 import { RULES_LEGAL_NOTICE } from '../data/rulesLegal.js';
 import { trackEvent } from '../analytics.js';
 import InlineCodeText from './InlineCodeText.jsx';
@@ -101,7 +101,7 @@ export default function RulesPage() {
 
   const badgeSvgUrl = `${SITE_URL}/badges/toolchain-audited.svg`;
   const rulesCanonicalUrl = `${SITE_URL}${pagePath(locale, 'rules')}`;
-  const badgeMarkdown = `[![vettalon toolchain audited · 33 rules](${badgeSvgUrl})](${rulesCanonicalUrl})`;
+  const badgeMarkdown = `[![vettalon toolchain audited · 35 rules](${badgeSvgUrl})](${rulesCanonicalUrl})`;
 
   const handleCopy = async (key, text, eventName, props) => {
     try {
@@ -122,20 +122,20 @@ export default function RulesPage() {
       <header className="rules-head">
         <p className="eyebrow mono">
           {en
-            ? `Open Source · Apache-2.0 · ${RULES_VERSION} · 33 Deterministic Rules · macOS & Linux`
-            : `Open Source · Apache-2.0 · ${RULES_VERSION} · 33 條確定性規則 · macOS & Linux`}
+            ? `Open Source · Apache-2.0 · CLI v0.11.0 · ${RULES_CATALOG_VERSION} · ${RULES.length} Rules · macOS & Linux`
+            : `Open Source · Apache-2.0 · CLI v0.11.0 · ${RULES_CATALOG_VERSION} · ${RULES.length} 條規則 · macOS & Linux`}
         </p>
         <h1 className="rules-head__title">
           {en
-            ? 'AI Coding Agent Control-Plane Rules Encyclopedia'
-            : 'AI Coding Agent 控制面 33 條規則百科'}
+            ? 'AI Agent Control-Plane & Dependency Rules Encyclopedia'
+            : 'AI Agent 控制面與依賴 40 條規則百科'}
         </h1>
         <p className="rules-head__lead">
           <InlineCodeText
             text={
               en
-                ? 'Every static rule executed offline by `vettalon toolchain audit` across Claude Code, Codex CLI, Cursor, Windsurf, VS Code / Copilot / Cline, Gemini CLI, and shared `AGENTS.md` files. Zero LLM calls, fail-closed limits, and SARIF 2.1.0 output.'
-                : '完整收錄 `vettalon toolchain audit`（tc-rules-4）於本機離線執行的全部 33 條確定性規則，涵蓋 Claude Code、Codex CLI、Cursor、Windsurf、VS Code／Copilot／Cline、Gemini CLI 與共享 `AGENTS.md`。零 LLM 呼叫、fail-closed 防護並原生輸出 SARIF 2.1.0。'
+                ? 'Complete reference for CLI `v0.11.0`: 35 control-plane rules in `vettalon toolchain audit` (`tc-rules-5`) across 7 AI coding agents and shared `AGENTS.md`, plus 5 Slopsquatting and phantom-dependency rules in `vettalon deps-check .` (`dc-rules-1`). Both run 100% offline with zero LLM calls by default and support `--format sarif` for SARIF 2.1.0 output; `DC004`, `DC005`, and `MC008` are opt-in via `--online` for public registry checks.'
+                : '完整收錄 CLI `v0.11.0` 全部 40 條規則：涵蓋 `vettalon toolchain audit`（`tc-rules-5`，35 條）檢查 7 大 AI Coding Agent 控制面與共享 `AGENTS.md`，以及 `vettalon deps-check .`（`dc-rules-1`，5 條）防禦 Slopsquatting 與幽靈依賴。兩者預設皆 100% 本機離線、零 LLM 呼叫，並支援 `--format sarif` 輸出 SARIF 2.1.0；僅於明確加上 `--online` 時才啟用 `DC004`、`DC005` 與 `MC008` 公開登錄處查詢。'
             }
           />
         </p>
@@ -163,9 +163,32 @@ export default function RulesPage() {
             <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>
+
+        <div className="rules-quick">
+          <div className="copy-bar">
+            <code className="mono">vettalon deps-check .</code>
+            <button
+              type="button"
+              className="copy-bar__btn"
+              onClick={() => handleCopy('deps-cmd', 'vettalon deps-check .')}
+            >
+              {copiedId === 'deps-cmd' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>{copiedId === 'deps-cmd' ? (en ? 'Copied' : '已複製') : (en ? 'Copy command' : '複製指令')}</span>
+            </button>
+          </div>
+          <p className="rules-badge__ci-note">
+            <InlineCodeText
+              text={
+                en
+                  ? '100% offline by default; add `--online` to enable `DC004` and `DC005`.'
+                  : '預設 100% 離線；加 `--online` 才啟用 `DC004` 與 `DC005`。'
+              }
+            />
+          </p>
+        </div>
       </header>
 
-      <section className="rules-filters" aria-label={en ? 'Filter 33 rules' : '篩選 33 條規則'}>
+      <section className="rules-filters" aria-label={en ? `Filter ${RULES.length} rules` : `篩選 ${RULES.length} 條規則`}>
         <div className="rules-search">
           <Search size={18} aria-hidden="true" />
           <label className="sr-only" htmlFor="rules-search-input">
@@ -178,8 +201,8 @@ export default function RulesPage() {
             onChange={(e) => updateFilters({ query: e.target.value })}
             placeholder={
               en
-                ? 'Search by ID (ST001, TC014, MC007), CVE, CWE, or file name...'
-                : '搜尋規則編號（ST001、TC014、MC007）、CVE、CWE 或檔名…'
+                ? 'Search by ID (ST001, TC015, MC008, DC001), CVE, CWE, or file name...'
+                : '搜尋規則編號（ST001、TC015、MC008、DC001）、CVE、CWE 或檔名…'
             }
           />
         </div>
@@ -249,8 +272,8 @@ export default function RulesPage() {
         <div className="rules-status-bar" aria-live="polite">
           <p className="mono">
             {en
-              ? `Showing ${filteredRules.length} of ${RULES.length} rules (${RULES_VERSION})`
-              : `顯示 ${filteredRules.length} / ${RULES.length} 條規則（${RULES_VERSION}）`}
+              ? `Showing ${filteredRules.length} of ${RULES.length} rules (${RULES_VERSION} + ${DEPS_RULES_VERSION})`
+              : `顯示 ${filteredRules.length} / ${RULES.length} 條規則（${RULES_VERSION} + ${DEPS_RULES_VERSION}）`}
           </p>
           {hasActiveFilter && (
             <button type="button" className="rules-reset" onClick={resetFilters}>
@@ -264,7 +287,7 @@ export default function RulesPage() {
         <div className="rules-empty">
           <p>{en ? 'No rules match the current filter criteria.' : '沒有符合目前篩選條件的規則。'}</p>
           <button type="button" className="btn btn--secondary btn--sm" onClick={resetFilters}>
-            {en ? 'Show all 33 rules' : '顯示全部 33 條規則'}
+            {en ? `Show all ${RULES.length} rules` : `顯示全部 ${RULES.length} 條規則`}
           </button>
         </div>
       ) : (
@@ -280,6 +303,9 @@ export default function RulesPage() {
                     {rule.severity.toUpperCase()}
                   </span>
                   <span className="rule-card__cat mono">{rule.category}</span>
+                  {rule.optInOnline && (
+                    <span className="rule-card__cat mono">opt-in --online</span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -347,8 +373,8 @@ export default function RulesPage() {
             <InlineCodeText
               text={
                 en
-                  ? 'After running `vettalon toolchain audit --scope project` cleanly on your repository, embed this flat SVG badge to link contributors directly to the 33-rule specification.'
-                  : '當你的專案通過 `vettalon toolchain audit --scope project` 稽核後，可在 README 嵌入以下扁平銳角 SVG 徽章，讓協作者一鍵核對 33 條規則規格。'
+                  ? 'After running `vettalon toolchain audit --scope project` cleanly on your repository, embed this flat SVG badge to link contributors directly to the `tc-rules-5` (35 rules) specification.'
+                  : '當你的專案通過 `vettalon toolchain audit --scope project` 稽核後，可在 README 嵌入以下扁平銳角 SVG 徽章，讓協作者一鍵核對 `tc-rules-5`（35 條）規則規格。'
               }
             />
           </p>
@@ -357,7 +383,7 @@ export default function RulesPage() {
         <div className="rules-badge__preview">
           <img
             src="/badges/toolchain-audited.svg"
-            alt="vettalon toolchain audited · 33 rules"
+            alt="vettalon toolchain audited · 35 rules"
             width="264"
             height="20"
           />
@@ -379,11 +405,11 @@ export default function RulesPage() {
         <p className="rules-badge__ci-note">
           {en ? (
             <>
-              CI status note: <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> currently runs <code className="mono">vettalon scan</code>. Native <code className="mono">mode: toolchain</code> support is planned for v0.10.1 / <code className="mono">vettalon-action v1.1.0</code>; until then, invoke <code className="mono">vettalon toolchain audit --scope project</code> directly in CI (macOS &amp; Linux runners).
+              CI status note: <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> (<code className="mono">v1.1.0</code>) supports native <code className="mono">mode: toolchain</code> on macOS &amp; Linux runners. Native <code className="mono">deps-check</code> Action mode is not yet added to <code className="mono">vettalon-action</code>—install the CLI in CI and run <code className="mono">vettalon deps-check . --format sarif</code>.
             </>
           ) : (
             <>
-              CI 整合說明：現行 <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> 執行 <code className="mono">vettalon scan</code>；原生 <code className="mono">mode: toolchain</code> 屬 v0.10.1／<code className="mono">vettalon-action v1.1.0</code> 規劃項目。現行 CI 可直接於 macOS／Linux runner 執行 <code className="mono">vettalon toolchain audit --scope project</code>。
+              CI 整合說明：<a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a>（<code className="mono">v1.1.0</code>）已正式上線支援原生 <code className="mono">mode: toolchain</code>（macOS／Linux runner）；<code className="mono">deps-check</code> 原生 Action mode 尚未加入 <code className="mono">vettalon-action</code>，於 CI 中請安裝 CLI 後執行 <code className="mono">vettalon deps-check . --format sarif</code>。
             </>
           )}
         </p>

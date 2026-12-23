@@ -11,9 +11,11 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOOLCHAIN_DEMO } from '../src/data/toolchainDemo.js';
+import { RULES } from '../src/data/rules.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const badgeOut = join(root, 'public/badges/toolchain-audited.svg');
+const TOOLCHAIN_RULE_COUNT = RULES.filter((rule) => rule.category !== 'DC').length;
 
 function esc(value) {
   return String(value)
@@ -24,15 +26,16 @@ function esc(value) {
 }
 
 function buildReadmeBadgeSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="264" height="20" role="img" aria-label="vettalon toolchain: audited · 33 rules">
-  <title>vettalon toolchain: audited · 33 rules</title>
+  const rightLabel = `audited · ${TOOLCHAIN_RULE_COUNT} rules`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="264" height="20" role="img" aria-label="vettalon toolchain: ${rightLabel}">
+  <title>vettalon toolchain: ${rightLabel}</title>
   <g shape-rendering="crispEdges">
     <rect width="136" height="20" fill="#142126"/>
     <rect x="136" width="128" height="20" fill="#0C7580"/>
   </g>
   <g fill="#FFFFFF" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="11" font-weight="600">
     <text x="68" y="14">vettalon toolchain</text>
-    <text x="200" y="14">audited · 33 rules</text>
+    <text x="200" y="14">${rightLabel}</text>
   </g>
 </svg>
 `;

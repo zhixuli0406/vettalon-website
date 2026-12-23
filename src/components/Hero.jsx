@@ -6,6 +6,7 @@ import { DESKTOP_VERSION } from '../downloads.js';
 import { TOOLCHAIN_DEMO } from '../data/toolchainDemo.js';
 import { trackEvent } from '../analytics.js';
 import AgentMatrix from './AgentMatrix.jsx';
+import InlineCodeText from './InlineCodeText.jsx';
 import PrismView from './PrismView.jsx';
 import ReviewDemo from './ReviewDemo.jsx';
 
@@ -14,19 +15,17 @@ const copy = {
     badge: 'Offline Toolchain Audit · Rust CLI · Apache-2.0 · Zero LLM Calls',
     title: '在開啟陌生專案前，',
     line: '10 秒離線稽核 AI Agent 控制面後門。',
-    lead: '一條本機離線命令，檢查 7 大 AI Coding Agent 的 hooks、MCP 伺服器、API 端點覆寫、規則檔後門與 permissions.deny 缺口；需要深度程式碼審查時，再交由多模型交叉覆核。',
+    lead: '一條本機離線命令，檢查 7 大 AI Coding Agent 的 hooks、MCP 伺服器、API 端點覆寫、規則檔後門與 `permissions.deny` 缺口，並以 `deps-check` 離線防禦 Slopsquatting 與幽靈依賴；需要深度程式碼審查時，再交由多模型交叉覆核。',
     facts: [
       { value: '7', label: 'AI Agents' },
-      { value: '33', label: '確定性規則 (tc-rules-4)' },
+      { value: '40', label: '規則 (tc-rules-5 35 + dc-rules-1 5)' },
       { value: 'macOS & Linux', label: 'CLI 支援平台（不含 Windows）' },
     ],
-    installLabel: '安裝與執行開源 CLI v0.10.0（Apache-2.0 · 免授權檢核；toolchain audit 100% 離線）',
+    installLabel: '安裝與執行開源 CLI v0.11.0（Apache-2.0 · 免授權檢核；toolchain audit 與 deps-check 預設 100% 離線）',
     releasesLabel: 'GitHub Releases（.sha256 / Cosign）',
-    rulesLabel: '瀏覽 33 條規則百科',
+    rulesLabel: '瀏覽 40 條規則百科',
     sourceLabel: 'GitHub 原始碼',
     reportLabel: '看真實輸出',
-    ciNotePrefix: 'GitHub Actions 說明：現行 ',
-    ciNoteMid: ' 執行 vettalon scan；mode: toolchain 屬 v0.10.1／vettalon-action v1.1.0 規劃，現行 CI 可直接呼叫 CLI。',
     terminalTitle: 'vettalon 0.10.0 實機輸出（tc-rules-4）',
     rawToggle: '展開完整 vettalon 0.10.0 逐字 stdout',
     refsTitle: '公開 CVE 與研究依據',
@@ -39,19 +38,17 @@ const copy = {
     badge: 'Offline Toolchain Audit · Rust CLI · Apache-2.0 · Zero LLM Calls',
     title: 'Audit AI coding agent configs',
     line: 'before you open an untrusted repo.',
-    lead: 'One local offline pass audits hooks, MCP servers, API endpoint overrides, rules-file backdoors, and missing permissions.deny controls across seven AI coding agent ecosystems—backed by cross-family code review when you need deep audits.',
+    lead: 'One local offline pass audits hooks, MCP servers, API endpoint overrides, rules-file backdoors, and missing `permissions.deny` controls across seven AI coding agent ecosystems—plus offline `deps-check` Slopsquatting defense and cross-family code review when you need deep audits.',
     facts: [
       { value: '7', label: 'AI Agents' },
-      { value: '33', label: 'Deterministic Rules (tc-rules-4)' },
+      { value: '40', label: 'Rules (tc-rules-5 35 + dc-rules-1 5)' },
       { value: 'macOS & Linux', label: 'CLI Platforms (no Windows)' },
     ],
-    installLabel: 'Install & run open-source CLI v0.10.0 (Apache-2.0 · no license check; toolchain audit 100% offline)',
+    installLabel: 'Install & run open-source CLI v0.11.0 (Apache-2.0 · no license check; toolchain audit & deps-check 100% offline by default)',
     releasesLabel: 'GitHub Releases (.sha256 / Cosign)',
-    rulesLabel: 'Browse 33 Rules Encyclopedia',
+    rulesLabel: 'Browse 40 Rules Encyclopedia',
     sourceLabel: 'GitHub Source',
     reportLabel: 'Read real output',
-    ciNotePrefix: 'CI note: current ',
-    ciNoteMid: ' runs vettalon scan; native mode: toolchain is planned for v0.10.1 / vettalon-action v1.1.0. Run the CLI directly on macOS/Linux runners today.',
     terminalTitle: 'vettalon 0.10.0 live output (tc-rules-4)',
     rawToggle: 'Inspect full verbatim vettalon 0.10.0 stdout',
     refsTitle: 'Public CVEs & Research Basis',
@@ -93,7 +90,9 @@ export default function Hero() {
               {t.title}
               <span>{t.line}</span>
             </h1>
-            <p className="hero__lead">{t.lead}</p>
+            <p className="hero__lead">
+              <InlineCodeText text={t.lead} />
+            </p>
 
             <ul className="hero__facts" aria-label={en ? 'Verified facts' : '核心事實'}>
               {t.facts.map((fact) => (
@@ -164,16 +163,39 @@ export default function Hero() {
               </div>
 
               <p className="hero__note">
-                {t.ciNotePrefix}
-                <a
-                  href={GITHUB_ACTION}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('outbound_action', { source: 'hero' })}
-                >
-                  vettalon-action@v1
-                </a>
-                {t.ciNoteMid}
+                {en ? (
+                  <>
+                    CI note:{' '}
+                    <a
+                      href={GITHUB_ACTION}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('outbound_action', { source: 'hero' })}
+                    >
+                      vettalon-action@v1
+                    </a>{' '}
+                    (<code className="inline-code mono">v1.1.0</code>) supports native{' '}
+                    <code className="inline-code mono">mode: toolchain</code>; native{' '}
+                    <code className="inline-code mono">deps-check</code> Action mode is not yet added—install the CLI in CI and run{' '}
+                    <code className="inline-code mono">vettalon deps-check . --format sarif</code> (macOS &amp; Linux runners).
+                  </>
+                ) : (
+                  <>
+                    GitHub Actions 說明：
+                    <a
+                      href={GITHUB_ACTION}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('outbound_action', { source: 'hero' })}
+                    >
+                      vettalon-action@v1
+                    </a>
+                    （<code className="inline-code mono">v1.1.0</code>）已正式上線支援原生{' '}
+                    <code className="inline-code mono">mode: toolchain</code>；
+                    <code className="inline-code mono">deps-check</code> 原生 Action mode 尚未加入，CI 請安裝 CLI 後執行{' '}
+                    <code className="inline-code mono">vettalon deps-check . --format sarif</code>（macOS／Linux runner）。
+                  </>
+                )}
               </p>
             </div>
           </div>

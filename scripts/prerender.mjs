@@ -14,13 +14,13 @@ const dist = join(root, 'dist');
 
 const { content, LOCALE_META, SITE_URL, GITHUB, BUY_PRO, BUY_TEAM, downloadPath, pagePath } = await import(join(root, 'src/i18n.js'));
 const { legal, LEGAL_PAGES, LEGAL_NAME_EN, LEGAL_NAME_ZH } = await import(join(root, 'src/legal.js'));
-const { PLAN } = await import(join(root, 'src/plan.js'));
+const { PLAN, TAX_ID } = await import(join(root, 'src/plan.js'));
 const { cases } = await import(join(root, 'src/evidence/cases.js'));
 const { homepageEvidence } = await import(join(root, 'src/evidence/homepage.js'));
 const { render } = await import(join(root, 'dist-server/entry-server.js'));
 const { downloadCopy } = await import(join(root, 'src/download-copy.js'));
 const { DESKTOP_VERSION } = await import(join(root, 'src/downloads.js'));
-const { RULES, RULES_VERSION } = await import(join(root, 'src/data/rules.js'));
+const { RULES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION } = await import(join(root, 'src/data/rules.js'));
 const { AGENTS } = await import(join(root, 'src/data/agents.js'));
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -32,6 +32,7 @@ function orgFor(locale) {
     name: isEn ? LEGAL_NAME_EN : LEGAL_NAME_ZH,
     legalName: LEGAL_NAME_EN,
     alternateName: isEn ? LEGAL_NAME_ZH : LEGAL_NAME_EN,
+    taxID: TAX_ID,
     url: 'https://www.dudustudio.monster/',
     email: 'info@dudustudio.monster',
     address: {
@@ -51,11 +52,11 @@ function cliApp(locale) {
     name: 'Vettalon CLI',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'macOS, Linux (Windows not supported)',
-    softwareVersion: '0.10.0',
+    softwareVersion: '0.11.0',
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
     description: isEn
-      ? 'Open-source Apache-2.0 Rust CLI (macOS & Linux only, no license check). toolchain audit/pin runs 100% offline across 7 AI coding agent control planes and 33 deterministic tc-rules-4 rules with zero LLM calls; optional --profile deep sends selected code to user-configured models (or local Ollama) and hunt queries public registries and OSV.'
-      : '開源 Apache-2.0 Rust 命令列工具（僅支援 macOS 與 Linux，不含 Windows，無授權檢核）。toolchain audit/pin 提供 100% 離線、零 LLM 呼叫之 7 大 AI Agent 控制面 33 條 tc-rules-4 規則稽核；選用 --profile deep 會依設定連至雲端模型（或本機 Ollama），hunt 會查詢公開套件登錄處與 OSV。',
+      ? 'Open-source Apache-2.0 Rust CLI (macOS & Linux only, no license check). toolchain audit/pin (7 AI coding agent control planes, 35 tc-rules-5 rules) and deps-check (5 dc-rules-1 Slopsquatting and phantom-dependency rules) run 100% offline with zero LLM calls by default; DC004, DC005, and MC008 are opt-in --online public registry checks; optional --profile deep sends selected code to user-configured models (or local Ollama) and hunt queries public registries and OSV.'
+      : '開源 Apache-2.0 Rust 命令列工具（僅支援 macOS 與 Linux，不含 Windows，無授權檢核）。toolchain audit/pin（7 大 AI Agent 控制面、35 條 tc-rules-5 規則）與 deps-check（5 條 dc-rules-1 Slopsquatting 與幽靈依賴規則）預設 100% 離線、零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online 公開登錄處查詢；選用 --profile deep 會依設定連至雲端模型（或本機 Ollama），hunt 會查詢公開套件登錄處與 OSV。',
     url: SITE_URL + LOCALE_META[locale].path,
     softwareHelp: GITHUB,
     offers: [
@@ -75,8 +76,8 @@ function desktopApp(locale) {
     operatingSystem: 'macOS 11+ (Apple Silicon only; Intel Macs not supported), Windows 10/11 (x64), Linux (x86_64)',
     softwareVersion: DESKTOP_VERSION,
     description: isEn
-      ? `Commercial desktop app (${DESKTOP_VERSION}), local dashboard, and enterprise reports for code audit and review. Requires online license verification at activation and every 30 days. Desktop ${DESKTOP_VERSION} does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core.`
-      : `商業版桌面 App（現行版本 ${DESKTOP_VERSION}）、本機儀表板與企業報告。啟用與每 30 天須連網核對授權；現行 Desktop ${DESKTOP_VERSION} 尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心。`,
+      ? `Commercial desktop app (${DESKTOP_VERSION}), local dashboard, and enterprise reports for code audit and review. Requires online license verification at activation and every 30 days. Desktop ${DESKTOP_VERSION} does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core.`
+      : `商業版桌面 App（現行版本 ${DESKTOP_VERSION}）、本機儀表板與企業報告。啟用與每 30 天須連網核對授權；現行 Desktop ${DESKTOP_VERSION} 尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心。`,
     url: SITE_URL + downloadPath(locale),
     softwareHelp: GITHUB,
     downloadUrl: SITE_URL + downloadPath(locale),
@@ -117,7 +118,7 @@ function jsonLd(locale, page) {
           name: m.title,
           description: m.description,
           url: SITE_URL + pagePath(locale, page),
-          version: RULES_VERSION,
+          version: RULES_CATALOG_VERSION,
           inLanguage: lang,
           publisher: org,
           hasDefinedTerm: RULES.map((rule) => ({
@@ -145,12 +146,12 @@ function metaFor(locale, page) {
   if (page === 'rules') {
     return locale === 'en'
       ? {
-          title: '33 AI Coding Agent Security Rules (tc-rules-4) | Vettalon',
-          description: 'Complete reference for all 33 deterministic offline rules (ST001-ST005, TC001-TC014, MC001-MC007, PN001-PN004, CF001-CF003) auditing 7 AI coding agent ecosystems.',
+          title: '40 AI Coding Agent & Dependency Security Rules (tc-rules-5 + dc-rules-1) | Vettalon',
+          description: 'Complete reference for all 40 rules in Vettalon CLI v0.11.0: 35 toolchain audit rules (tc-rules-5: ST001-ST005, TC001-TC015, MC001-MC008, PN001-PN004, CF001-CF003) across 7 AI coding agents and 5 deps-check rules (dc-rules-1: DC001-DC005). 100% offline by default; DC004, DC005, and MC008 are opt-in --online.',
         }
       : {
-          title: '33 條 AI Coding Agent 控制面規則百科（tc-rules-4）｜Vettalon',
-          description: '完整收錄 Vettalon toolchain audit 全部 33 條離線確定性規則（ST001–ST005、TC001–TC014、MC001–MC007、PN001–PN004、CF001–CF003），涵蓋 7 大 AI Agent 與修復指引。',
+          title: '40 條 AI Agent 控制面與依賴防禦規則百科（tc-rules-5 + dc-rules-1）｜Vettalon',
+          description: '完整收錄 Vettalon CLI v0.11.0 全部 40 條規則：toolchain audit 35 條（tc-rules-5：ST001–ST005、TC001–TC015、MC001–MC008、PN001–PN004、CF001–CF003）與 deps-check 5 條（dc-rules-1：DC001–DC005）。預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online。',
         };
   }
   if (page.startsWith('evidence')) {
@@ -261,18 +262,24 @@ await writeFile(join(dist, 'robots.txt'), robots);
 function llms(locale) {
   const c = content[locale];
   const L = (zh, en) => (locale === 'en' ? en : zh);
+  const tcRules = RULES.filter((r) => r.category !== 'DC');
+  const dcRules = RULES.filter((r) => r.category === 'DC');
   return (
     `# Vettalon\n\n` +
     `> ${c.meta.description}\n\n` +
     `${L('官網', 'Site')}: ${SITE_URL}/${locale === 'en' ? 'en/' : ''}\n` +
-    `${L('規則百科（33 條）', 'Rules encyclopedia (33 rules)')}: ${SITE_URL}${pagePath(locale, 'rules')}\n` +
+    `${L('規則百科（40 條）', 'Rules encyclopedia (40 rules)')}: ${SITE_URL}${pagePath(locale, 'rules')}\n` +
     `${L('原始碼', 'Source')}: ${GITHUB}\n` +
     `${L('桌面 App 下載', 'Desktop app download')}: ${SITE_URL}${downloadPath(locale)} (${downloadCopy[locale].metaDescription})\n\n` +
-    `## ${L('7 大 AI Agent 控制面與 33 條離線規則', '7 AI Agent Control Planes & 33 Offline Rules')} (${RULES_VERSION})\n` +
-    `${L('CLI v0.10.0 邊界', 'CLI v0.10.0 boundary')}: ${L('Apache-2.0 開源、macOS & Linux（不含 Windows）、toolchain audit/pin 與預設本機靜態掃描 100% 離線不連網且無授權檢核（--profile deep 依設定連雲端模型或本機 Ollama；hunt 查詢公開套件登錄處與 OSV）', 'Open Source Apache-2.0, macOS & Linux only (no Windows); toolchain audit/pin (33 control-plane rules) and default local static scan run 100% offline with zero license check (--profile deep contacts user-configured cloud models or local Ollama; hunt queries public registries and OSV)')}\n` +
-    `${L(`桌面 App ${DESKTOP_VERSION} 邊界`, `Desktop App ${DESKTOP_VERSION} boundary`)}: ${L('Apple Silicon Mac / Windows / Linux（不支援 Intel Mac）、啟用及每 30 天授權檢核、尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心', 'Apple Silicon Mac / Windows / Linux (no Intel Macs), online license check at activation and every 30 days, does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core')}\n` +
-    `${L('涵蓋 Agent', 'Covered agents')}: ${AGENTS.map((a) => `${a.id} (${a.kinds.join('/')})`).join(', ')}\n` +
-    RULES.map((r) => `- ${r.id} [${r.severity.toUpperCase()}]: ${locale === 'en' ? r.name.en : r.name.zh} (${SITE_URL}${pagePath(locale, 'rules')}#${r.id})`).join('\n') +
+    `## ${L('7 大 AI Agent 控制面與依賴防禦 40 條規則', '7 AI Agent Control Planes & Dependency Defense — 40 Rules')} (${RULES_CATALOG_VERSION})\n` +
+    `${L('CLI v0.11.0 邊界', 'CLI v0.11.0 boundary')}: ${L('Apache-2.0 開源、macOS & Linux（不含 Windows）、無授權檢核；toolchain audit/pin（35 條 tc-rules-5，含 TC015、MC008 與 MC002 npm/PyPI 擴展）、vettalon deps-check .（5 條 dc-rules-1）與預設本機靜態掃描預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online 查詢公開登錄處；--profile deep 依設定連雲端模型或本機 Ollama；hunt 查詢公開套件登錄處與 OSV', 'Open Source Apache-2.0, macOS & Linux only (no Windows), zero license check; toolchain audit/pin (35 tc-rules-5 rules including TC015, MC008, and MC002 npm/PyPI launchers), vettalon deps-check . (5 dc-rules-1 rules), and default local static scan run 100% offline with zero LLM calls by default; DC004, DC005, and MC008 are opt-in --online public registry checks; --profile deep contacts user-configured cloud models or local Ollama; hunt queries public registries and OSV')}\n` +
+    `${L('GitHub Actions 狀態', 'GitHub Actions status')}: ${L('vettalon-action v1.1.0（@v1）已正式上線支援 mode: toolchain；deps-check 原生 Action mode 尚未加入 vettalon-action，CI 須安裝 CLI 後執行 vettalon deps-check . --format sarif', 'vettalon-action v1.1.0 (@v1) supports native mode: toolchain; native deps-check Action mode is not yet in vettalon-action—install the CLI in CI and run vettalon deps-check . --format sarif')}\n` +
+    `${L(`桌面 App ${DESKTOP_VERSION} 邊界`, `Desktop App ${DESKTOP_VERSION} boundary`)}: ${L('Apple Silicon Mac / Windows / Linux（不支援 Intel Mac）、啟用及每 30 天授權檢核、尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心', 'Apple Silicon Mac / Windows / Linux (no Intel Macs), online license check at activation and every 30 days, does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core')}\n` +
+    `${L('涵蓋 Agent', 'Covered agents')}: ${AGENTS.map((a) => `${a.id} (${a.kinds.join('/')})`).join(', ')}\n\n` +
+    `### ${L(`控制面規則（${RULES_VERSION}，${tcRules.length} 條）`, `Control-Plane Rules (${RULES_VERSION}, ${tcRules.length} rules)`)}\n` +
+    tcRules.map((r) => `- ${r.id} [${r.severity.toUpperCase()}${r.optInOnline ? ' · opt-in --online' : ''}]: ${locale === 'en' ? r.name.en : r.name.zh} (${SITE_URL}${pagePath(locale, 'rules')}#${r.id})`).join('\n') +
+    `\n\n### ${L(`Slopsquatting 與幽靈依賴防禦規則（${DEPS_RULES_VERSION}，${dcRules.length} 條 · vettalon deps-check .）`, `Slopsquatting & Phantom Dependency Rules (${DEPS_RULES_VERSION}, ${dcRules.length} rules · vettalon deps-check .)`)}\n` +
+    dcRules.map((r) => `- ${r.id} [${r.severity.toUpperCase()}${r.optInOnline ? ' · opt-in --online' : ''}]: ${locale === 'en' ? r.name.en : r.name.zh} (${SITE_URL}${pagePath(locale, 'rules')}#${r.id})`).join('\n') +
     `\n\n## ${L('核心能力', 'Capabilities')}\n` +
     c.product.cards.map((x) => `- ${x.name}: ${x.desc}`).join('\n') +
     `\n\n## ${L('價格', 'Pricing')}\n` +

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, ArrowUpRight } from 'lucide-react';
 import { useT, useLocale } from '../locale.js';
-import { GITHUB } from '../i18n.js';
+import { BUY_PRO, BUY_TEAM, GITHUB } from '../i18n.js';
 import { formatSupportEnd, supportEndFor } from '../support.js';
 import { trackEvent } from '../analytics.js';
 
@@ -35,6 +35,13 @@ export default function Editions() {
         {editions.cards.map((c, i) => {
           const badge = badges[i] ?? badges[1];
           const isOss = c.href === GITHUB;
+          const handleCtaClick = isOss
+            ? () => trackEvent('outbound_github', { source: 'editions' })
+            : c.href === BUY_PRO
+              ? () => trackEvent('cta_pro_click', { source: 'editions', locale })
+              : c.href === BUY_TEAM
+                ? () => trackEvent('cta_team_click', { source: 'editions', locale })
+                : undefined;
           return (
             <article className="edition" key={c.name}>
               <div className="edition__identity">
@@ -58,7 +65,7 @@ export default function Editions() {
                 href={c.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={isOss ? () => trackEvent('outbound_github', { source: 'editions' }) : undefined}
+                onClick={handleCtaClick}
               >
                 {c.cta}
                 <ArrowUpRight size={17} aria-hidden="true" />

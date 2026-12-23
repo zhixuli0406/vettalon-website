@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { RULES, RULE_CATEGORIES, RULES_VERSION } from '../src/data/rules.js';
+import { RULES, RULE_CATEGORIES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION } from '../src/data/rules.js';
 import { AGENTS } from '../src/data/agents.js';
 import { TOOLCHAIN_DEMO } from '../src/data/toolchainDemo.js';
 import { RULES_LEGAL_NOTICE } from '../src/data/rulesLegal.js';
 import { legal } from '../src/legal.js';
 import { render } from '../dist-server/entry-server.js';
 
-test('tc-rules-4 encyclopedia contains all 33 deterministic rules across 5 categories', () => {
-  assert.equal(RULES_VERSION, 'tc-rules-4');
-  assert.equal(RULES.length, 33);
+test('v0.11.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
+  assert.equal(RULES_VERSION, 'tc-rules-5');
+  assert.equal(DEPS_RULES_VERSION, 'dc-rules-1');
+  assert.equal(RULES_CATALOG_VERSION, 'tc-rules-5 + dc-rules-1');
+  assert.equal(RULES.length, 40);
   const byCategory = new Map();
   const ids = new Set();
   for (const rule of RULES) {
@@ -23,15 +25,60 @@ test('tc-rules-4 encyclopedia contains all 33 deterministic rules across 5 categ
     assert.ok(rule.references.length >= 1, rule.id);
   }
   assert.equal(byCategory.get('ST'), 5);
-  assert.equal(byCategory.get('TC'), 14);
-  assert.equal(byCategory.get('MC'), 7);
+  assert.equal(byCategory.get('TC'), 15);
+  assert.equal(byCategory.get('MC'), 8);
   assert.equal(byCategory.get('PN'), 4);
   assert.equal(byCategory.get('CF'), 3);
-  assert.equal(RULE_CATEGORIES.reduce((sum, c) => sum + c.count, 0), 33);
+  assert.equal(byCategory.get('DC'), 5);
+  assert.equal(RULE_CATEGORIES.length, 6);
+  assert.equal(RULE_CATEGORIES.reduce((sum, c) => sum + c.count, 0), 40);
 
   const st005 = RULES.find((r) => r.id === 'ST005');
   assert.ok(st005?.remediationCode?.includes('permissions'));
   assert.ok(st005?.remediationCode?.includes('deny'));
+
+  const mc002 = RULES.find((r) => r.id === 'MC002');
+  assert.deepEqual(mc002.severities, ['critical', 'high', 'medium']);
+  assert.match(mc002.severityNote.en, /Critical \/ High \/ Medium/);
+  assert.match(mc002.severityNote.zh, /Critical \/ High \/ Medium/);
+  assert.doesNotMatch(mc002.severityNote.en, /two\+? medium signals/i);
+  assert.doesNotMatch(mc002.severityNote.zh, /兩項以上中風險/);
+  assert.match(mc002.severityNote.en, /non-MAL OSV/i);
+  assert.match(mc002.severityNote.zh, /非 MAL OSV/);
+  assert.match(mc002.trigger.en, /PyPI/);
+  assert.match(mc002.trigger.en, /uvx/);
+  assert.match(mc002.trigger.en, /pipx run/);
+  assert.match(mc002.trigger.zh, /PyPI/);
+
+  const tc015 = RULES.find((r) => r.id === 'TC015');
+  assert.ok(tc015, 'TC015 must exist');
+  assert.deepEqual(tc015.severities, ['critical', 'high', 'medium']);
+  assert.match(tc015.severityNote.en, /Critical \/ High \/ Medium/);
+  assert.match(tc015.severityNote.zh, /Critical \/ High \/ Medium/);
+  assert.doesNotMatch(tc015.trigger.en, /--mal-index-dir/);
+  assert.doesNotMatch(tc015.trigger.zh, /--mal-index-dir/);
+  assert.match(tc015.trigger.en, /VETTALON_HOME/);
+  assert.match(tc015.trigger.zh, /VETTALON_HOME/);
+
+  const dc001 = RULES.find((r) => r.id === 'DC001');
+  assert.ok(dc001, 'DC001 must exist');
+  assert.deepEqual(dc001.severities, ['critical', 'high']);
+  assert.match(dc001.severityNote.en, /Critical \/ High/);
+  assert.match(dc001.severityNote.en, /--online/);
+  assert.match(dc001.severityNote.zh, /--online/);
+  assert.match(dc001.trigger.en, /--mal-index-dir/);
+  assert.match(dc001.trigger.en, /~\/\.vettalon\/mal-index/);
+  assert.match(dc001.trigger.en, /placeholder.*--online/i);
+  assert.match(dc001.trigger.zh, /安全保留套件.*--online/);
+  assert.doesNotMatch(dc001.trigger.en, /bundled local/i);
+  assert.doesNotMatch(dc001.trigger.zh, /宣告檔與 lockfile/);
+
+  for (const id of ['MC008', 'DC004', 'DC005']) {
+    const rule = RULES.find((r) => r.id === id);
+    assert.ok(rule?.optInOnline, `${id} must be marked optInOnline`);
+    assert.match(rule.name.en, /opt-in --online/);
+    assert.match(rule.name.zh, /opt-in --online/);
+  }
 
   for (const id of ['CF001', 'CF002', 'CF003']) {
     const rule = RULES.find((r) => r.id === id);
@@ -64,13 +111,17 @@ test('all 7 AI coding agent control planes are defined and rendered on homepage'
   }
 });
 
-test('prerendered /rules/ and /en/rules/ expose all 33 rule anchors, badge, and verbatim legal notice', async () => {
+test('prerendered /rules/ and /en/rules/ expose all 40 rule anchors, badge, and verbatim legal notice', async () => {
   for (const [locale, file] of [['zh', 'dist/rules/index.html'], ['en', 'dist/en/rules/index.html']]) {
     const html = await readFile(file, 'utf8');
     for (const rule of RULES) {
       assert.ok(html.includes(`id="${rule.id}"`), `${file} missing anchor ${rule.id}`);
     }
     assert.ok(html.includes('/badges/toolchain-audited.svg'));
+    assert.ok(html.includes('vettalon deps-check .'));
+    assert.ok(html.includes('--format sarif'));
+    assert.doesNotMatch(html, /emit SARIF 2\.1\.0 by default|原生輸出 SARIF 2\.1\.0/);
+    assert.doesNotMatch(html, /v0\.10\.1 規劃|planned for v0\.10\.1/i);
     const decodedHtml = html
       .replaceAll('&quot;', '"')
       .replaceAll('&#x27;', "'")
@@ -80,7 +131,15 @@ test('prerendered /rules/ and /en/rules/ expose all 33 rule anchors, badge, and 
     assert.ok(mainHtml.includes('<code class="inline-code mono">'), `${file} must render inline code spans`);
     assert.ok(!mainHtml.includes('`'), `${file} must not expose raw markdown backticks inside <main>`);
     assert.ok(html.includes('DefinedTermSet'));
+    assert.ok(html.includes('tc-rules-5 + dc-rules-1'));
     assert.ok(html.includes(locale === 'en' ? 'og-en.png' : 'og-zh.png'));
+  }
+
+  for (const file of ['dist/index.html', 'dist/en/index.html']) {
+    const html = await readFile(file, 'utf8');
+    const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    assert.ok(!mainHtml.includes('`'), `${file} must not expose raw markdown backticks inside <main>`);
+    assert.doesNotMatch(html, /v0\.10\.1 規劃|planned for v0\.10\.1/i);
   }
 
   const sitemap = await readFile('dist/sitemap.xml', 'utf8');
@@ -90,8 +149,11 @@ test('prerendered /rules/ and /en/rules/ expose all 33 rule anchors, badge, and 
   const llms = await readFile('dist/llms-full.txt', 'utf8');
   assert.ok(llms.includes('/rules/'));
   assert.ok(llms.includes('/en/rules/'));
-  assert.ok(llms.includes('ST001'));
-  assert.ok(llms.includes('CF003'));
+  for (const id of ['ST001', 'TC015', 'MC008', 'CF003', 'DC001', 'DC002', 'DC003', 'DC004', 'DC005']) {
+    assert.ok(llms.includes(id), `llms-full.txt missing ${id}`);
+  }
+  assert.ok(llms.includes('vettalon deps-check .'));
+  assert.ok(llms.includes('vettalon-action v1.1.0'));
 });
 
 test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and cookieless Plausible', async () => {
@@ -120,11 +182,13 @@ test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and c
   assert.ok(indexHtml.includes('content="#142126"'));
   assert.ok(indexHtml.includes('<meta name="author" content="嘟嘟數位科技有限公司" />'));
   assert.ok(indexHtml.includes('"postalCode":"806002"'));
+  assert.ok(indexHtml.includes('"taxID":"94139082"'));
 
   const enIndexHtml = await readFile('dist/en/index.html', 'utf8');
   assert.ok(enIndexHtml.includes('<meta name="author" content="Dudu Technology Ltd." />'));
   assert.ok(enIndexHtml.includes('"@type":"Organization","name":"Dudu Technology Ltd."'));
   assert.ok(enIndexHtml.includes('"postalCode":"806002"'));
+  assert.ok(enIndexHtml.includes('"taxID":"94139082"'));
 
   for (const privacyFile of ['dist/privacy/index.html', 'dist/en/privacy/index.html']) {
     const privacyHtml = await readFile(privacyFile, 'utf8');
@@ -152,7 +216,11 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(badge.includes('#142126'));
   assert.ok(badge.includes('#0C7580'));
   assert.ok(badge.includes('vettalon toolchain'));
-  assert.ok(badge.includes('audited · 33 rules'));
+  assert.ok(badge.includes('audited · 35 rules'));
+
+  const kitScript = await readFile('scripts/make-launch-kit.mjs', 'utf8');
+  assert.doesNotMatch(kitScript, /audited · 33 rules/);
+  assert.match(kitScript, /TOOLCHAIN_RULE_COUNT/);
 
   const demoSource = await readFile('src/data/toolchainDemo.js', 'utf8');
   assert.ok(!demoSource.includes('TODO: replace with verbatim'), 'placeholder TODO must be removed after v0.10.0 live capture');
@@ -163,15 +231,15 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(TOOLCHAIN_DEMO.verbatimStdout.zh.includes('嚴重度：high 5, info 3, low 1'));
 
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
-  assert.ok(llmsFull.includes('CLI v0.10.0 boundary'));
+  assert.ok(llmsFull.includes('CLI v0.11.0 boundary'));
   assert.ok(llmsFull.includes('Desktop App 0.7.0 boundary'));
-  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (tc-rules-4) 33-rule toolchain control-plane core'));
-  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（tc-rules-4）33 條工具鏈控制面核心'));
+  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core'));
+  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心'));
   assert.ok(!llmsFull.includes('工具鏈稽核介面'));
   assert.ok(!llmsFull.includes('toolchain audit UI'));
 });
 
-test('homepage JSON-LD separates Vettalon CLI 0.10.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
+test('homepage JSON-LD separates Vettalon CLI 0.11.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
   for (const file of ['dist/index.html', 'dist/en/index.html']) {
     const html = await readFile(file, 'utf8');
     const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -182,10 +250,13 @@ test('homepage JSON-LD separates Vettalon CLI 0.10.0 and Vettalon Desktop 0.7.0 
 
     const cli = apps.find((node) => node.name === 'Vettalon CLI');
     assert.ok(cli, `${file} missing Vettalon CLI node`);
-    assert.equal(cli.softwareVersion, '0.10.0');
+    assert.equal(cli.softwareVersion, '0.11.0');
     assert.match(cli.license, /LICENSE-2\.0/);
     assert.match(cli.operatingSystem, /macOS.*Linux/);
     assert.match(cli.operatingSystem, /Windows not supported/);
+    assert.match(cli.description, /tc-rules-5/);
+    assert.match(cli.description, /dc-rules-1/);
+    assert.match(cli.description, /--online/);
     assert.equal(cli.offers.length, 1);
     assert.equal(cli.offers[0].price, '0');
 
@@ -198,8 +269,20 @@ test('homepage JSON-LD separates Vettalon CLI 0.10.0 and Vettalon Desktop 0.7.0 
     assert.ok(desktop.downloadUrl);
     assert.equal(desktop.offers.length, 2);
     assert.match(desktop.description, /30/);
-    assert.match(desktop.description, /tc-rules-4/);
+    assert.match(desktop.description, /v0\.10\.0/);
+    assert.match(desktop.description, /v0\.11\.0/);
+    assert.match(desktop.description, /deps-check/);
   }
+});
+
+test('editions and contact wire the 3 new cookieless Plausible conversion events while preserving existing 6 events', async () => {
+  const editionsSrc = await readFile('src/components/Editions.jsx', 'utf8');
+  assert.match(editionsSrc, /trackEvent\('cta_pro_click', \{ source: 'editions', locale \}\)/);
+  assert.match(editionsSrc, /trackEvent\('cta_team_click', \{ source: 'editions', locale \}\)/);
+  assert.match(editionsSrc, /trackEvent\('outbound_github', \{ source: 'editions' \}\)/);
+
+  const contactSrc = await readFile('src/components/Contact.jsx', 'utf8');
+  assert.match(contactSrc, /trackEvent\('cta_enterprise_contact', \{ source: 'contact', locale \}\)/);
 });
 
 test('prerendered homepage and llms indexes never claim the entire CLI binary is unconditionally 100% offline', async () => {

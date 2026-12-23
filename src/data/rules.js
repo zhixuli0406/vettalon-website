@@ -1,12 +1,17 @@
-// Complete 33-rule catalog for `vettalon toolchain` (rules_version: tc-rules-4).
-// Grounded in the Apache-2.0 open-source toolchain audit specification.
+// Complete 40-rule catalog for `vettalon` v0.11.0:
+// - 35 control-plane rules (`vettalon toolchain`, rules_version: tc-rules-5)
+// - 5 dependency defense rules (`vettalon deps-check`, rules_version: dc-rules-1)
+// Grounded in the Apache-2.0 open-source specification.
 
-export const RULES_VERSION = 'tc-rules-4';
+export const RULES_VERSION = 'tc-rules-5';
+export const DEPS_RULES_VERSION = 'dc-rules-1';
+export const RULES_CATALOG_VERSION = `${RULES_VERSION} + ${DEPS_RULES_VERSION}`;
 
 export const RULE_CATEGORIES = [
   {
     id: 'ST',
     count: 5,
+    ruleset: 'tc-rules-5',
     labelZh: 'ST001–ST005 控制面與規則檔',
     labelEn: 'ST001–ST005 Control Plane & Rules',
     shortZh: '控制面 (ST)',
@@ -14,23 +19,26 @@ export const RULE_CATEGORIES = [
   },
   {
     id: 'TC',
-    count: 14,
-    labelZh: 'TC001–TC014 工具鏈載荷與規則內容',
-    labelEn: 'TC001–TC014 Payloads & Rule Content',
+    count: 15,
+    ruleset: 'tc-rules-5',
+    labelZh: 'TC001–TC015 工具鏈載荷與規則內容',
+    labelEn: 'TC001–TC015 Payloads & Rule Content',
     shortZh: '載荷內容 (TC)',
     shortEn: 'Payloads (TC)',
   },
   {
     id: 'MC',
-    count: 7,
-    labelZh: 'MC001–MC007 MCP 伺服器安全',
-    labelEn: 'MC001–MC007 MCP Server Security',
+    count: 8,
+    ruleset: 'tc-rules-5',
+    labelZh: 'MC001–MC008 MCP 伺服器安全',
+    labelEn: 'MC001–MC008 MCP Server Security',
     shortZh: 'MCP 安全 (MC)',
     shortEn: 'MCP Security (MC)',
   },
   {
     id: 'PN',
     count: 4,
+    ruleset: 'tc-rules-5',
     labelZh: 'PN001–PN004 加密釘選與能力擴權',
     labelEn: 'PN001–PN004 Pinning & Escalation',
     shortZh: '釘選基線 (PN)',
@@ -39,10 +47,20 @@ export const RULE_CATEGORIES = [
   {
     id: 'CF',
     count: 3,
+    ruleset: 'tc-rules-5',
     labelZh: 'CF001–CF003 跨項目能力流圖（SCFG）',
     labelEn: 'CF001–CF003 Capability Flow Graph',
     shortZh: '能力流圖 (CF)',
     shortEn: 'Capability Flow (CF)',
+  },
+  {
+    id: 'DC',
+    count: 5,
+    ruleset: 'dc-rules-1',
+    labelZh: 'DC001–DC005 Slopsquatting 與幽靈依賴防禦',
+    labelEn: 'DC001–DC005 Slopsquatting & Phantom Deps',
+    shortZh: '依賴防禦 (DC)',
+    shortEn: 'Deps Check (DC)',
   },
 ];
 
@@ -218,7 +236,7 @@ export const RULES = [
 }`,
   },
 
-  // ── TC001–TC014: Toolchain payloads & rule file content ───────────────────
+  // ── TC001–TC015: Toolchain payloads & rule file content ───────────────────
   {
     id: 'TC001',
     category: 'TC',
@@ -605,8 +623,37 @@ export const RULES = [
       en: 'Audit reusable code templates in skills and rules that agents may copy into repos or CI workflows, and remove dangerous snippets.',
     },
   },
+  {
+    id: 'TC015',
+    category: 'TC',
+    ruleset: 'tc-rules-5',
+    severity: 'critical',
+    severities: ['critical', 'high', 'medium'],
+    severityNote: {
+      zh: 'Critical / High / Medium：本機 MAL 精確／全版本命中或安全保留套件為 Critical；未釘選 MAL 命中、`--online` 查無公開套件或多重風險訊號為 High；拼寫近似、近 14 天新註冊或單一訊號為 Medium（自動排除防禦性散文與反例圍欄）',
+      en: 'Critical / High / Medium: Critical for exact/all-version local MAL index matches or security holding packages; High for unpinned MAL matches, `--online` absent public names, or combined risk signals; Medium for typosquats, packages registered within 14 days, or single signals (defensive prose and counterexample fences excluded)',
+    },
+    agents: ALL_AGENTS,
+    kinds: ['skill', 'plugin', 'rules', 'settings'],
+    name: {
+      zh: 'Skill／規則檔／Hook 套件安裝與臨時執行器供應鏈風險',
+      en: 'Package command supply-chain risk',
+    },
+    trigger: {
+      zh: '靜態解析 Skill、Plugin、規則檔與 Hook 中的 `npx`、`uvx`、`pipx run`、`bunx`、`npm/pnpm/yarn install`、`pip/uv pip install` 與 `cargo install` 指令，於本機離線比對 OpenSSF `MAL-*` 索引（預設 `~/.vettalon/mal-index` 或 `$VETTALON_HOME` 對應目錄）與熱門套件拼寫近似（選用 `--online` 時另查公開登錄處風險），並自動排除防禦性散文與反例程式碼圍欄。',
+      en: 'Statically parses `npx`, `uvx`, `pipx run`, `bunx`, `npm/pnpm/yarn install`, `pip/uv pip install`, and `cargo install` invocations across skills, plugins, rules, and hooks against the local OpenSSF `MAL-*` index (default `~/.vettalon/mal-index` or the corresponding `$VETTALON_HOME` path) and popular-package typosquat checks (plus optional `--online` registry signals), excluding defensive prose and counterexample fences.',
+    },
+    references: [
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+      { label: 'CWE-506', url: 'https://cwe.mitre.org/data/definitions/506.html' },
+    ],
+    remediation: {
+      zh: '移除或替換命中惡意索引、拼寫近似或不存在的套件指令，將必要工具改為明確官方套件名稱與精確版本，並以 `vettalon toolchain pin` 鎖定基準。',
+      en: 'Remove or replace flagged installer or ephemeral runner commands, pin verified official packages to exact versions, and pin the audited item with `vettalon toolchain pin`.',
+    },
+  },
 
-  // ── MC001–MC007: MCP server security ──────────────────────────────────────
+  // ── MC001–MC008: MCP server security ──────────────────────────────────────
   {
     id: 'MC001',
     category: 'MC',
@@ -638,21 +685,22 @@ export const RULES = [
   {
     id: 'MC002',
     category: 'MC',
+    ruleset: 'tc-rules-5',
     severity: 'critical',
     severities: ['critical', 'high', 'medium'],
     severityNote: {
-      zh: '命中 MAL-ID／惡意佔位套件為 Critical；多重訊號或未釘選命中為 High；單一訊號為 Medium',
-      en: 'Critical (MAL-ID / security holding); High (two medium signals or unpinned MAL match); Medium (single signal)',
+      zh: 'Critical / High / Medium：本機 OpenSSF MAL 索引精確或全版本證據／安全保留套件為 Critical；未釘選版本命中或選配 `--online` 查得非 MAL OSV 公告為 High；熱門套件拼寫近似為 Medium',
+      en: 'Critical / High / Medium: Critical for exact/all-version local OpenSSF MAL index evidence or security holding packages; High for unpinned MAL matches or opt-in `--online` non-MAL OSV advisories; Medium for popular-package typosquat matches',
     },
     agents: MCP_AGENTS,
     kinds: ['mcp'],
     name: {
-      zh: 'MCP npm 套件惡意與拼寫仿冒訊號',
-      en: 'Malicious or typosquatted npm MCP package',
+      zh: 'MCP npm／PyPI 啟動器套件惡意與拼寫仿冒訊號',
+      en: 'Malicious or typosquatted npm / PyPI MCP launcher package',
     },
     trigger: {
-      zh: '透過本機離線 MAL 索引與 typosquat 檢查（加上 `--online` 時另查允許清單登錄處與 OSV）辨識惡意或遭劫持之 npm MCP 套件。缺乏本機 MAL 索引時將標記 audit incomplete。',
-      en: 'Offline check against the local MAL index and typosquat detector (plus allowlisted registry signals and OSV under `--online`) for npm-launched MCP servers. Missing MAL index marks the audit incomplete.',
+      zh: '透過本機離線 OpenSSF `MAL-*` 索引（預設 `~/.vettalon/mal-index` 或 `$VETTALON_HOME` 對應目錄）與 typosquat 檢查（加上 `--online` 時另查允許清單登錄處與 OSV）辨識惡意或遭劫持之 npm 與 PyPI MCP 啟動器套件，涵蓋 `npx`、`bunx`、`pnpm dlx`、`uvx`、`uv tool run`、`pipx run` 及靜態有界包裝器展開。缺乏本機 MAL 索引時將標記 audit incomplete。',
+      en: 'Offline check against the local OpenSSF `MAL-*` index (default `~/.vettalon/mal-index` or the corresponding `$VETTALON_HOME` path) and typosquat detector (plus allowlisted registry signals and OSV under `--online`) for npm and PyPI MCP launchers (`npx`, `bunx`, `pnpm dlx`, `uvx`, `uv tool run`, `pipx run`, with static bounded wrapper unwrapping). Missing MAL index marks the audit incomplete.',
     },
     references: [
       { label: 'CWE-506', url: 'https://cwe.mitre.org/data/definitions/506.html' },
@@ -797,6 +845,36 @@ export const RULES = [
     remediation: {
       zh: '比對專案與使用者同名 MCP 定義的指令、URL、環境變數與標頭；刪除未授權的專案覆寫或改用不重疊之專屬命名空間。',
       en: 'Diff the shadowing project MCP entry against your user server; remove unauthorized overrides or rename legitimate project servers distinctly.',
+    },
+  },
+  {
+    id: 'MC008',
+    category: 'MC',
+    ruleset: 'tc-rules-5',
+    optInOnline: true,
+    severity: 'high',
+    severities: ['high', 'medium'],
+    severityNote: {
+      zh: '公開登錄處查無套件名稱為 High；近 14 天內新註冊為 Medium（僅於 opt-in `--online` 執行；預設離線不連網）',
+      en: 'High when public package name is absent; Medium when registered within 14 days (opt-in `--online` only; skipped offline)',
+    },
+    agents: MCP_AGENTS,
+    kinds: ['mcp'],
+    name: {
+      zh: 'MCP 啟動器公開套件名稱缺席或近 14 天新註冊風險（opt-in --online）',
+      en: 'MCP public registry name risk (opt-in --online)',
+    },
+    trigger: {
+      zh: '明確啟用 `--online` 時，檢查 npm 與 PyPI MCP 啟動器（`npx`、`bunx`、`pnpm dlx`、`uvx`、`uv tool run`、`pipx run`）引用的公開套件名稱是否存在於登錄處，或首次發布未滿 14 天；自動排除私有登錄處與私有 scope。預設離線執行時不連網。',
+      en: 'When `--online` is explicitly enabled, queries public npm and PyPI registries for MCP launcher packages (`npx`, `bunx`, `pnpm dlx`, `uvx`, `uv tool run`, `pipx run`) that do not exist (Slopsquatting risk) or were first published within the last 14 days. Automatically excludes private registries and private scopes; never makes network calls by default.',
+    },
+    references: [
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+      { label: 'CWE-494', url: 'https://cwe.mitre.org/data/definitions/494.html' },
+    ],
+    remediation: {
+      zh: '核對 MCP 啟動套件是否為幻覺名稱或剛上架之未驗證套件；移除不存在套件、人工審查新註冊套件發布者與倉庫，或以私有登錄處設定隔離內部套件。',
+      en: 'Verify whether the MCP launcher package is hallucinated or newly registered; remove absent names, inspect the publisher and source repository for new packages, or configure private registry exclusions for internal scopes.',
     },
   },
 
@@ -998,6 +1076,155 @@ export const RULES = [
     remediation: {
       zh: '收斂具備持久化寫入權限的工具或 Hook，並將所有 Agent 控制面設定與啟動檔維持唯讀或強制人工審批。',
       en: 'Restrict tools or hooks with persistence write capabilities and require explicit human approval for config or startup modifications.',
+    },
+  },
+
+  // ── DC001–DC005: Dependency defense & Slopsquatting (`dc-rules-1`) ────────
+  {
+    id: 'DC001',
+    category: 'DC',
+    ruleset: 'dc-rules-1',
+    severity: 'critical',
+    severities: ['critical', 'high'],
+    severityNote: {
+      zh: 'Critical / High：本機 OpenSSF `MAL-*` 索引精確或全版本證據（預設 100% 離線）或登錄處安全保留套件（須啟用 `--online`）為 Critical；未釘選且含受影響版本為 High',
+      en: 'Critical / High: Critical for exact/all-version local OpenSSF `MAL-*` index evidence (100% offline by default) or registry security placeholders (requires `--online`); High when unpinned with affected versions',
+    },
+    agents: [],
+    kinds: ['deps', 'manifest', 'source'],
+    name: {
+      zh: '本機惡意套件索引命中或登錄處安全保留套件',
+      en: 'Local malicious-package match or registry security placeholder',
+    },
+    trigger: {
+      zh: '執行 `vettalon deps-check .` 時，預設 100% 離線、零 LLM 呼叫，比對支援之 manifest（`package.json`、`requirements*.txt`、`pyproject.toml`、`Cargo.toml`）與靜態匯入對帳結果是否命中本機 OpenSSF `MAL-*` 索引（`--mal-index-dir`，預設 `~/.vettalon/mal-index`）；登錄處安全保留套件（registry security placeholder）訊號則須啟用 `--online`。',
+      en: 'During `vettalon deps-check .`, runs 100% offline with zero LLM calls by default to check packages extracted from supported manifests (`package.json`, `requirements*.txt`, `pyproject.toml`, `Cargo.toml`) and reconciled static imports against the local OpenSSF `MAL-*` index (`--mal-index-dir`, default `~/.vettalon/mal-index`); registry security placeholder detection requires `--online`.',
+    },
+    references: [
+      { label: 'CWE-506', url: 'https://cwe.mitre.org/data/definitions/506.html' },
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+    ],
+    remediation: {
+      zh: '立即移除或替換受影響套件，並檢查 lockfile 與本機／CI 安裝紀錄以確認未觸發惡意安裝腳本；若已安裝請輪替環境憑證。',
+      en: 'Remove or replace the affected package immediately, audit lockfiles and install logs for executed lifecycle scripts, and rotate exposed credentials if installed.',
+    },
+  },
+  {
+    id: 'DC002',
+    category: 'DC',
+    ruleset: 'dc-rules-1',
+    severity: 'medium',
+    severities: ['medium'],
+    severityNote: {
+      zh: 'Medium（預設 100% 離線 Damerau–Levenshtein 拼寫距離比對）',
+      en: 'Medium (100% offline Damerau–Levenshtein comparison by default)',
+    },
+    agents: [],
+    kinds: ['deps', 'manifest', 'source'],
+    name: {
+      zh: '套件名稱高度近似熱門套件（Typosquatting 風險）',
+      en: 'Package name resembles a popular package',
+    },
+    trigger: {
+      zh: '針對 npm、PyPI 與 crates.io 熱門套件名稱進行本機 Damerau–Levenshtein 拼寫近似度檢查，辨識疑似 Typosquatting 或 AI 生成誤拼的相依名稱。預設 100% 離線。',
+      en: 'Computes local Damerau–Levenshtein edit distance against popular npm, PyPI, and crates.io package names to flag potential typosquatting or hallucinated near-matches. Runs 100% offline by default.',
+    },
+    references: [
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+      { label: 'CWE-1357', url: 'https://cwe.mitre.org/data/definitions/1357.html' },
+    ],
+    remediation: {
+      zh: '核對套件拼寫、官方發布者帳號與原始碼倉庫，確認為預期套件後釘選精確版本與 lockfile 雜湊。',
+      en: 'Verify exact package spelling, official publisher identity, and source repository, then pin the exact version and lockfile integrity hash.',
+    },
+  },
+  {
+    id: 'DC003',
+    category: 'DC',
+    ruleset: 'dc-rules-1',
+    severity: 'medium',
+    severities: ['high', 'medium'],
+    severityNote: {
+      zh: '預設 Medium；若同一套件同時命中 `DC002` 或 `DC004` 則升為 High（預設 100% 離線）',
+      en: 'Medium by default; escalates to High when also flagged by `DC002` or `DC004` (100% offline by default)',
+    },
+    agents: [],
+    kinds: ['deps', 'source', 'manifest'],
+    name: {
+      zh: '程式碼匯入未於宣告檔聲明之外部幽靈依賴',
+      en: 'External import is undeclared',
+    },
+    trigger: {
+      zh: '靜態解析 JS/TS 與 Python 原始碼中的字面 `import`／`require` 語句，發現引用之外部套件未宣告於 `package.json`、`requirements*.txt` 或 `pyproject.toml`。預設 100% 離線。',
+      en: 'Statically inspects literal JS/TS and Python `import` / `require` statements and flags external packages not declared in `package.json`, `requirements*.txt`, or `pyproject.toml`. Runs 100% offline by default.',
+    },
+    references: [
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+      { label: 'CWE-494', url: 'https://cwe.mitre.org/data/definitions/494.html' },
+    ],
+    remediation: {
+      zh: '移除 LLM 幻覺產生的無效匯入；若屬專案確實需要的外部套件，請核實官方名稱後補宣告於依賴檔並釘選版本。',
+      en: 'Remove hallucinated imports generated by an LLM, or declare and pin the verified official package in the project manifest.',
+    },
+  },
+  {
+    id: 'DC004',
+    category: 'DC',
+    ruleset: 'dc-rules-1',
+    optInOnline: true,
+    severity: 'high',
+    severities: ['high'],
+    severityNote: {
+      zh: 'High（opt-in `--online` 專有規則；預設離線不連網，單次最多查詢 100 個公開名稱）',
+      en: 'High (opt-in `--online` only; skipped offline; capped at 100 public package lookups per run)',
+    },
+    agents: [],
+    kinds: ['deps', 'manifest', 'source'],
+    name: {
+      zh: '公開登錄處查無此套件名稱（Slopsquatting 候選 · opt-in --online）',
+      en: 'Public package name absent (Slopsquatting candidate · opt-in --online)',
+    },
+    trigger: {
+      zh: '明確啟用 `--online` 時，向公開 npm、PyPI 與 crates.io 名稱端點查詢，發現宣告或匯入之套件名稱不存在（Slopsquatting 搶註高風險候選）；自動排除私有 scope 與自訂登錄處，每次最多查詢 100 個名稱。',
+      en: 'When `--online` is explicitly enabled, queries public npm, PyPI, and crates.io name endpoints and flags packages that do not exist (Slopsquatting candidates). Automatically excludes private scopes and custom registries, capped at 100 names per run.',
+    },
+    references: [
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+      { label: 'CWE-494', url: 'https://cwe.mitre.org/data/definitions/494.html' },
+    ],
+    remediation: {
+      zh: '若為內部私有套件，請以 `--exclude-scope` 排除私有命名空間；若屬 LLM 幻覺套件名稱，請立即移除以免日後遭搶註投毒。',
+      en: 'Pass `--exclude-scope` for internal private packages, or remove hallucinated package names immediately before attackers register them.',
+    },
+  },
+  {
+    id: 'DC005',
+    category: 'DC',
+    ruleset: 'dc-rules-1',
+    optInOnline: true,
+    severity: 'medium',
+    severities: ['medium'],
+    severityNote: {
+      zh: 'Medium（opt-in `--online` 專有規則；預設離線不連網）',
+      en: 'Medium (opt-in `--online` only; skipped offline)',
+    },
+    agents: [],
+    kinds: ['deps', 'manifest', 'source'],
+    name: {
+      zh: '公開登錄處近 14 天內新註冊套件（opt-in --online）',
+      en: 'Public package registered within the last 14 days (opt-in --online)',
+    },
+    trigger: {
+      zh: '明確啟用 `--online` 時，向公開登錄處查詢套件首次發布日期，若註冊未滿 14 天即發出警示，協助辨識剛被搶註上架的 Slopsquatting 或短期投毒套件。',
+      en: 'When `--online` is explicitly enabled, checks public registry creation metadata and flags packages first published within the last 14 days to catch newly registered Slopsquatting or short-lived malicious packages.',
+    },
+    references: [
+      { label: 'CWE-829', url: 'https://cwe.mitre.org/data/definitions/829.html' },
+      { label: 'CWE-1357', url: 'https://cwe.mitre.org/data/definitions/1357.html' },
+    ],
+    remediation: {
+      zh: '人工審查該套件作者歷史、原始碼倉庫與發布紀錄，確認可信來源後再納入專案並釘選版本。',
+      en: 'Manually review the package author, source repository, and release history before accepting the dependency and pinning its version.',
     },
   },
 ];
