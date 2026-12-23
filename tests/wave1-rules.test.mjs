@@ -174,15 +174,37 @@ test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and c
   const nginx = await readFile('nginx.conf', 'utf8');
   assert.ok(nginx.includes('https://plausible.io'));
   assert.doesNotMatch(nginx, /googletagmanager|google-analytics|analytics\.google|fonts\.googleapis|fonts\.gstatic/i);
+  const scriptSrcMatch = nginx.match(/script-src\s+([^;]+);/);
+  assert.ok(scriptSrcMatch, 'nginx.conf CSP must declare script-src');
+  assert.ok(scriptSrcMatch[1].includes("'self'"), 'script-src must allow self');
+  assert.ok(scriptSrcMatch[1].includes('https://plausible.io'), 'script-src must allow https://plausible.io');
+  assert.ok(!scriptSrcMatch[1].includes('unsafe-inline'), 'script-src must not allow unsafe-inline');
+  assert.match(nginx, /connect-src\s+'self'\s+https:\/\/plausible\.io;/);
 
   const indexHtml = await readFile('dist/index.html', 'utf8');
-  assert.ok(indexHtml.includes('data-domain="vettalon.dudustudio.monster"'));
-  assert.ok(indexHtml.includes('https://plausible.io/js/script.tagged-events.js'));
+  assert.ok(indexHtml.includes('<script async src="https://plausible.io/js/pa-Ape6RH7u9Bid2pxTKFbqj.js"></script>'));
+  assert.ok(indexHtml.includes('<script src="/plausible-init.js"></script>'));
+  assert.ok(!indexHtml.includes('script.tagged-events.js'));
+  assert.ok(!indexHtml.includes('data-domain='));
   assert.ok(indexHtml.includes('content="#F1F3EE"'));
   assert.ok(indexHtml.includes('content="#142126"'));
   assert.ok(indexHtml.includes('<meta name="author" content="嘟嘟數位科技有限公司" />'));
   assert.ok(indexHtml.includes('"postalCode":"806002"'));
   assert.ok(indexHtml.includes('"taxID":"94139082"'));
+
+  const plausibleInitJs = await readFile('dist/plausible-init.js', 'utf8');
+  assert.ok(plausibleInitJs.includes('window.plausible.init'));
+  assert.ok(plausibleInitJs.includes('window.plausible.init()'));
+
+  const ecosystem = JSON.parse(await readFile('src/data/ecosystem.json', 'utf8'));
+  assert.equal(ecosystem.analytics.scriptUrl, 'https://plausible.io/js/pa-Ape6RH7u9Bid2pxTKFbqj.js');
+
+  for (const prerenderedFile of ['dist/en/index.html', 'dist/rules/index.html', 'dist/en/rules/index.html']) {
+    const html = await readFile(prerenderedFile, 'utf8');
+    assert.ok(html.includes('<script async src="https://plausible.io/js/pa-Ape6RH7u9Bid2pxTKFbqj.js"></script>'), `${prerenderedFile} missing Plausible v2 script`);
+    assert.ok(html.includes('<script src="/plausible-init.js"></script>'), `${prerenderedFile} missing /plausible-init.js`);
+    assert.ok(!html.includes('script.tagged-events.js'), `${prerenderedFile} still references legacy Plausible script`);
+  }
 
   const enIndexHtml = await readFile('dist/en/index.html', 'utf8');
   assert.ok(enIndexHtml.includes('<meta name="author" content="Dudu Technology Ltd." />'));
@@ -283,6 +305,19 @@ test('editions and contact wire the 3 new cookieless Plausible conversion events
 
   const contactSrc = await readFile('src/components/Contact.jsx', 'utf8');
   assert.match(contactSrc, /trackEvent\('cta_enterprise_contact', \{ source: 'contact', locale \}\)/);
+
+  const heroSrc = await readFile('src/components/Hero.jsx', 'utf8');
+  assert.match(heroSrc, /'cli_copy_install'/);
+  assert.match(heroSrc, /'cli_copy_audit'/);
+  assert.match(heroSrc, /trackEvent\('outbound_releases', \{ source: 'hero' \}\)/);
+  assert.match(heroSrc, /trackEvent\('outbound_github', \{ source: 'hero' \}\)/);
+  assert.match(heroSrc, /trackEvent\('outbound_action', \{ source: 'hero' \}\)/);
+
+  const rulesSrc = await readFile('src/components/RulesPage.jsx', 'utf8');
+  assert.match(rulesSrc, /'cli_copy_audit'/);
+  assert.match(rulesSrc, /'badge_copy_markdown'/);
+  assert.match(rulesSrc, /trackEvent\('outbound_github', \{ source: 'rules_header' \}\)/);
+  assert.match(rulesSrc, /trackEvent\('outbound_action', \{ source: 'rules_badge' \}\)/);
 });
 
 test('prerendered homepage and llms indexes never claim the entire CLI binary is unconditionally 100% offline', async () => {
