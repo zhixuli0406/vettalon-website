@@ -18,9 +18,11 @@ import LegalPage from './components/LegalPage.jsx';
 import EvidencePage from './components/EvidencePage.jsx';
 import DownloadPage from './components/DownloadPage.jsx';
 import RulesPage from './components/RulesPage.jsx';
+import BlogIndexPage from './components/BlogIndexPage.jsx';
+import BlogArticlePage from './components/BlogArticlePage.jsx';
 
-// page: '' renders the landing page; 'rules', 'download', 'evidence', or
-// 'terms' | 'privacy' | 'refund' | 'support' render inside the same shell.
+// page: '' renders the landing page; 'rules', 'blog', 'blog/<slug>', 'download',
+// 'evidence', or 'terms' | 'privacy' | 'refund' | 'support' render inside the same shell.
 export default function App({ locale = 'zh', page = '' }) {
   useReveal();
   const [reviewState, dispatchReview] = useReducer(reviewReducer, initialReviewState);
@@ -35,6 +37,10 @@ export default function App({ locale = 'zh', page = '' }) {
         <main id="main-content" tabIndex={-1}>
           {page.startsWith('evidence') ? (
             <EvidencePage page={page} />
+          ) : page === 'blog' ? (
+            <BlogIndexPage />
+          ) : page.startsWith('blog/') ? (
+            <BlogArticlePage slug={page.slice('blog/'.length)} />
           ) : page === 'rules' ? (
             <RulesPage />
           ) : page === 'download' ? (

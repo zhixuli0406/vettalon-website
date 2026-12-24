@@ -66,10 +66,17 @@ export default function Nav() {
         </button>
         <nav id="site-menu" className="nav__links" aria-label={en ? 'Main' : '主選單'}>
           <a href={pagePath(locale, 'rules')} onClick={close} aria-current={page === 'rules' ? 'page' : undefined}>
-            {en ? 'Rules (40)' : '規則百科'}
+            {en ? 'Rules' : '規則百科'}
           </a>
           <a href={pagePath(locale, 'evidence')} onClick={close} aria-current={page.startsWith('evidence') ? 'page' : undefined}>
             {en ? 'Evidence' : '證據牆'}
+          </a>
+          <a
+            href={pagePath(locale, 'blog')}
+            onClick={close}
+            aria-current={page === 'blog' || page.startsWith('blog/') ? 'page' : undefined}
+          >
+            {en ? 'Blog' : '技術文章'}
           </a>
           <a href={home + '#review'} onClick={close}>
             {en ? 'Review' : '覆核流程'}

@@ -198,7 +198,7 @@ export const content = {
     footer: {
       tagline: '離線稽核 AI Coding Agent 控制面與多模型程式碼安全覆核。',
       groups: [
-        { title: '產品', links: [{ t: '規則百科（40 條）', href: pagePath('zh', 'rules') }, { t: '證據牆', href: pagePath('zh', 'evidence') }, { t: 'GitHub 原始碼', href: GITHUB }, { t: '版本授權', href: pagePath('zh') + '#editions' }, { t: `下載桌面 App ${DESKTOP_VERSION}`, href: downloadPath('zh') }] },
+        { title: '產品', links: [{ t: '規則百科（40 條）', href: pagePath('zh', 'rules') }, { t: '證據牆', href: pagePath('zh', 'evidence') }, { t: '技術文章', href: pagePath('zh', 'blog') }, { t: 'GitHub 原始碼', href: GITHUB }, { t: '版本授權', href: pagePath('zh') + '#editions' }, { t: `下載桌面 App ${DESKTOP_VERSION}`, href: downloadPath('zh') }] },
         { title: '原廠生態', links: VENDOR_LINKS },
         { title: '聯絡', links: [{ t: EMAIL, href: 'mailto:' + EMAIL }] },
         { title: '法律', links: [{ t: '服務條款', href: pagePath('zh', 'terms') }, { t: '隱私權政策', href: pagePath('zh', 'privacy') }, { t: '退款政策', href: pagePath('zh', 'refund') }, { t: '支援期與安全更新', href: pagePath('zh', 'support') }] },
@@ -362,7 +362,7 @@ export const content = {
     footer: {
       tagline: 'Offline AI coding agent control-plane auditing and cross-family security review.',
       groups: [
-        { title: 'Product', links: [{ t: 'Rules (40)', href: pagePath('en', 'rules') }, { t: 'Evidence wall', href: pagePath('en', 'evidence') }, { t: 'Source on GitHub', href: GITHUB }, { t: 'Editions', href: pagePath('en') + '#editions' }, { t: `Download desktop app ${DESKTOP_VERSION}`, href: downloadPath('en') }] },
+        { title: 'Product', links: [{ t: 'Rules (40)', href: pagePath('en', 'rules') }, { t: 'Evidence wall', href: pagePath('en', 'evidence') }, { t: 'Blog', href: pagePath('en', 'blog') }, { t: 'Source on GitHub', href: GITHUB }, { t: 'Editions', href: pagePath('en') + '#editions' }, { t: `Download desktop app ${DESKTOP_VERSION}`, href: downloadPath('en') }] },
         { title: 'Ecosystem', links: VENDOR_LINKS },
         { title: 'Contact', links: [{ t: EMAIL, href: 'mailto:' + EMAIL }] },
         { title: 'Legal', links: [{ t: 'Terms of Service', href: pagePath('en', 'terms') }, { t: 'Privacy Policy', href: pagePath('en', 'privacy') }, { t: 'Refund Policy', href: pagePath('en', 'refund') }, { t: 'Support and security updates', href: pagePath('en', 'support') }] },

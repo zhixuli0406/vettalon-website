@@ -6,6 +6,7 @@ import { initialReviewState, reviewReducer, reviewCopy } from '../src/review-dem
 import { render } from '../dist-server/entry-server.js';
 import { content, BUY_PRO, BUY_TEAM } from '../src/i18n.js';
 import { cases } from '../src/evidence/cases.js';
+import { BLOG_POSTS } from '../src/data/blogPosts.js';
 import { homepageEvidence } from '../src/evidence/homepage.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -103,8 +104,8 @@ test('all generated pages resolve original-color PNG logo and favicon files', as
     return (await Promise.all(entries.map((entry) => entry.isDirectory() ? htmlFiles(`${folder}/${entry.name}`) : entry.name.endsWith('.html') ? [`${folder}/${entry.name}`] : []))).flat();
   }
   const files = await htmlFiles(`${root}/dist`);
-  // 2 locales x (home, rules, download, 4 legal pages, evidence wall + one page per case)
-  assert.equal(files.length, 14 + 2 * (1 + cases.length));
+  // 2 locales x (home, rules, blog index + posts, download, 4 legal pages, evidence wall + one page per case)
+  assert.equal(files.length, 14 + 2 * (1 + BLOG_POSTS.length) + 2 * (1 + cases.length));
   for (const file of files) {
     const html = await readFile(file, 'utf8');
     for (const asset of ['/brand/vettalon-mark.png', '/brand/company-mark.png', '/favicon.ico', '/favicon-32.png', '/favicon-48.png', '/apple-touch-icon.png']) {

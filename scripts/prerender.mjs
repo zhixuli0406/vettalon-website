@@ -22,6 +22,7 @@ const { downloadCopy } = await import(join(root, 'src/download-copy.js'));
 const { DESKTOP_VERSION } = await import(join(root, 'src/downloads.js'));
 const { RULES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION } = await import(join(root, 'src/data/rules.js'));
 const { AGENTS } = await import(join(root, 'src/data/agents.js'));
+const { BLOG_INDEX_META, BLOG_OG_VERSION, BLOG_POSTS, getBlogPost } = await import(join(root, 'src/data/blogPosts.js'));
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -132,6 +133,60 @@ function jsonLd(locale, page) {
       ],
     });
   }
+  if (page === 'blog') {
+    const m = metaFor(locale, page);
+    const url = SITE_URL + pagePath(locale, page);
+    const publisher = { ...orgFor(locale), name: LEGAL_NAME_EN };
+    return serializeJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        org,
+        {
+          '@type': ['Blog', 'CollectionPage'],
+          '@id': url,
+          name: m.title,
+          description: m.description,
+          url,
+          inLanguage: lang,
+          publisher,
+          blogPost: BLOG_POSTS.map((post) => ({
+            '@type': 'TechArticle',
+            headline: (post[locale] ?? post.zh).plainTitle,
+            description: (post[locale] ?? post.zh).description,
+            datePublished: post.publishedAt,
+            dateModified: post.updatedAt,
+            url: SITE_URL + pagePath(locale, `blog/${post.slug}`),
+            image: `${SITE_URL}${post.og[locale]}`,
+            inLanguage: lang,
+          })),
+        },
+      ],
+    });
+  }
+  if (page.startsWith('blog/')) {
+    const slug = page.slice('blog/'.length);
+    const post = getBlogPost(slug);
+    const item = post[locale] ?? post.zh;
+    const url = SITE_URL + pagePath(locale, page);
+    const publisher = { ...orgFor(locale), name: LEGAL_NAME_EN };
+    return serializeJsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: item.plainTitle,
+      description: item.description,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      inLanguage: lang,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      image: `${SITE_URL}${post.og[locale]}`,
+      author: {
+        '@type': 'Person',
+        name: 'Louis Li',
+        url: 'https://github.com/zhixuli0406',
+      },
+      publisher,
+    });
+  }
   if (page === 'download') return serializeJsonLd({ '@context': 'https://schema.org', '@graph': [org, { '@type': 'WebPage', name: downloadCopy[locale].title, url: SITE_URL + pagePath(locale, page), inLanguage: lang, publisher: org }, desktopApp(locale)] });
   const graph = page
     ? [org, { '@type': 'WebPage', name: legal[locale][page].title, url: SITE_URL + pagePath(locale, page), inLanguage: lang, publisher: org }]
@@ -158,6 +213,18 @@ function metaFor(locale, page) {
     const item = cases.find(c => page === 'evidence/' + c.id);
     return { title: (item ? item.package + ' · ' + (item.cve ?? item.ghsa) + ' | ' : '') + (locale === 'en' ? 'Evidence wall | Vettalon' : '證據牆｜Vettalon'), description: item ? item.summary[locale] : (locale === 'en' ? 'Public case evidence with sources, methods, and verification limits.' : '公開逐案證據，附來源、測試方法與驗證限制。') };
   }
+  if (page === 'blog') {
+    const bm = BLOG_INDEX_META[locale] ?? BLOG_INDEX_META.zh;
+    return { title: bm.metaTitle, description: bm.metaDescription };
+  }
+  if (page.startsWith('blog/')) {
+    const post = getBlogPost(page.slice('blog/'.length));
+    const item = post[locale] ?? post.zh;
+    return {
+      title: item.plainTitle + (locale === 'en' ? ' | Vettalon Blog' : '｜Vettalon 技術文章'),
+      description: item.description,
+    };
+  }
   if (page === 'download') return { title: downloadCopy[locale].title + (locale === 'en' ? ' | ' : '｜') + 'Vettalon', description: downloadCopy[locale].metaDescription };
   const doc = legal[locale][page];
   return { title: doc.title + (locale === 'en' ? ' | ' : '｜') + 'Vettalon', description: doc.metaDescription };
@@ -170,7 +237,23 @@ function headFor(locale, page) {
   const url = SITE_URL + pagePath(locale, page);
   const altZh = SITE_URL + pagePath('zh', page);
   const altEn = SITE_URL + pagePath('en', page);
-  const ogImage = `${SITE_URL}/${locale === 'en' ? 'og-en.png' : 'og-zh.png'}?v=v010`;
+  const isBlogArticle = page.startsWith('blog/');
+  const blogPost = isBlogArticle ? getBlogPost(page.slice('blog/'.length)) : null;
+  const ogType = isBlogArticle ? 'article' : 'website';
+  const ogImage =
+    page === 'blog'
+      ? `${SITE_URL}/og/blog/index-${locale}.png?v=${BLOG_OG_VERSION}`
+      : isBlogArticle && blogPost
+        ? `${SITE_URL}${blogPost.og[locale]}`
+        : `${SITE_URL}/${locale === 'en' ? 'og-en.png' : 'og-zh.png'}?v=v010`;
+  const articleMeta =
+    isBlogArticle && blogPost
+      ? [
+          `<meta property="article:published_time" content="${blogPost.publishedAt}" />`,
+          `<meta property="article:modified_time" content="${blogPost.updatedAt}" />`,
+          `<meta property="article:section" content="${esc(blogPost.category[locale])}" />`,
+        ]
+      : [];
   return [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
@@ -181,7 +264,8 @@ function headFor(locale, page) {
     `<link rel="alternate" hreflang="zh-Hant" href="${altZh}" />`,
     `<link rel="alternate" hreflang="en" href="${altEn}" />`,
     `<link rel="alternate" hreflang="x-default" href="${altZh}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${ogType}" />`,
+    ...articleMeta,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
@@ -200,7 +284,16 @@ function headFor(locale, page) {
 
 const template = await readFile(join(dist, 'index.html'), 'utf8');
 
-const PAGES = ['', 'rules', 'download', ...LEGAL_PAGES, 'evidence', ...cases.map(c => 'evidence/' + c.id)];
+const PAGES = [
+  '',
+  'rules',
+  'blog',
+  ...BLOG_POSTS.map((p) => 'blog/' + p.slug),
+  'download',
+  ...LEGAL_PAGES,
+  'evidence',
+  ...cases.map((c) => 'evidence/' + c.id),
+];
 
 async function writePage(locale, page) {
   const lm = LOCALE_META[locale];
@@ -242,7 +335,7 @@ const sitemap =
         `    <xhtml:link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}${pagePath('zh', u.page)}" />\n` +
         `    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${pagePath('en', u.page)}" />\n` +
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${pagePath('zh', u.page)}" />\n` +
-        `    <changefreq>monthly</changefreq>\n    <priority>${!u.page ? '1.0' : u.page === 'rules' ? '0.9' : u.page.startsWith('evidence') ? '0.7' : '0.3'}</priority>\n  </url>`,
+        `    <changefreq>monthly</changefreq>\n    <priority>${!u.page ? '1.0' : u.page === 'rules' ? '0.9' : u.page === 'blog' || u.page.startsWith('blog/') ? '0.8' : u.page.startsWith('evidence') ? '0.7' : '0.3'}</priority>\n  </url>`,
     )
     .join('\n') +
   `\n</urlset>\n`;
@@ -269,6 +362,7 @@ function llms(locale) {
     `> ${c.meta.description}\n\n` +
     `${L('官網', 'Site')}: ${SITE_URL}/${locale === 'en' ? 'en/' : ''}\n` +
     `${L('規則百科（40 條）', 'Rules encyclopedia (40 rules)')}: ${SITE_URL}${pagePath(locale, 'rules')}\n` +
+    `${L('技術文章', 'Technical blog')}: ${SITE_URL}${pagePath(locale, 'blog')}\n` +
     `${L('原始碼', 'Source')}: ${GITHUB}\n` +
     `${L('桌面 App 下載', 'Desktop app download')}: ${SITE_URL}${downloadPath(locale)} (${downloadCopy[locale].metaDescription})\n\n` +
     `## ${L('7 大 AI Agent 控制面與依賴防禦 40 條規則', '7 AI Agent Control Planes & Dependency Defense — 40 Rules')} (${RULES_CATALOG_VERSION})\n` +
@@ -289,6 +383,12 @@ function llms(locale) {
     `${L('隱私權政策', 'Privacy')}: ${SITE_URL}${pagePath(locale, 'privacy')} · ` +
     `${L('退款政策', 'Refunds')}: ${SITE_URL}${pagePath(locale, 'refund')} · ` +
     `${L('支援期與安全更新', 'Support and security updates')}: ${SITE_URL}${pagePath(locale, 'support')}` +
+    `\n\n## ${L('技術文章', 'Technical Blog')}\n` +
+    `${L('列表頁', 'Blog index')}: ${SITE_URL}${pagePath(locale, 'blog')}\n` +
+    BLOG_POSTS.map((post) => {
+      const item = post[locale] ?? post.zh;
+      return `- ${item.plainTitle} (${post.publishedAt}): ${item.description} — ${SITE_URL}${pagePath(locale, `blog/${post.slug}`)}`;
+    }).join('\n') +
     `\n\n## ${L('案例證據', 'Case evidence')}\n` +
     homepageEvidence(cases, c.benchmarks.items).items.map((x) => `- ${x.v} ${x.k}: ${x.d}`).join('\n') +
     `\n\n## FAQ\n` +
