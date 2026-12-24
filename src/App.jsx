@@ -9,6 +9,7 @@ import Hero from './components/Hero.jsx';
 import Report from './components/Report.jsx';
 import Product from './components/Product.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
+import OpenCoreTable from './components/OpenCoreTable.jsx';
 import Benchmarks from './components/Benchmarks.jsx';
 import Editions from './components/Editions.jsx';
 import Faq from './components/Faq.jsx';
@@ -54,6 +55,7 @@ export default function App({ locale = 'zh', page = '' }) {
               <Benchmarks />
               <Product />
               <HowItWorks />
+              <OpenCoreTable />
               <Editions />
               <Faq />
               <Contact />

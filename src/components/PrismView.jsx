@@ -35,7 +35,7 @@ export default function PrismView() {
       setReady(false); setNotice(t.fallback);
     };
     const start = async () => {
-      if (importing || cancelled) return;
+      if (importing || cancelled || reduce.matches) return;
       importing = true;
       try {
         const { mountPrism } = await import('../prism/scene.js');
@@ -47,11 +47,22 @@ export default function PrismView() {
       }
     };
     const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) start();
+      if (entry.isIntersecting && !reduce.matches) start();
     }, { rootMargin: '200px' }) : null;
-    const observe = () => observer ? observer.observe(target) : start();
+    const observe = () => {
+      if (reduce.matches) return;
+      if (observer) observer.observe(target); else start();
+    };
     const idle = window.requestIdleCallback ? window.requestIdleCallback(observe, { timeout: 1400 }) : window.setTimeout(observe, 200);
-    const onReduce = () => scene.current?.setReduced(reduce.matches);
+    const onReduce = () => {
+      if (reduce.matches) {
+        scene.current?.setReduced(true);
+      } else if (scene.current) {
+        scene.current.setReduced(false);
+      } else {
+        start();
+      }
+    };
     const onDark = () => scene.current?.setDark(dark.matches);
     reduce.addEventListener('change', onReduce); dark.addEventListener('change', onDark);
     return () => {

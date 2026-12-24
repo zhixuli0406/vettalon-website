@@ -6,7 +6,7 @@ export const TOOLCHAIN_DEMO = {
   isSynthetic: false,
   cliVersion: '0.10.0',
   rulesVersion: 'tc-rules-4',
-  installCommand: 'npm install -g vettalon',
+  installCommand: 'npm i -g vettalon@0.13.0',
   auditCommand: 'vettalon toolchain audit --scope project',
   header: 'vettalon toolchain audit --scope project  # v0.10.0 · tc-rules-4 · offline',
   items: [

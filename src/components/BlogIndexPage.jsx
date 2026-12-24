@@ -12,7 +12,6 @@ export default function BlogIndexPage() {
   return (
     <section className="blog-index" aria-labelledby="blog-index-title">
       <header className="blog-index__head">
-        <p className="eyebrow mono">{meta.eyebrow}</p>
         <h1 id="blog-index-title" className="blog-index__title">
           {meta.title}
         </h1>

@@ -123,7 +123,7 @@ export function FeaturedAmmonia({ item, locale }) {
   const fixedPassed = checks.filter(check => check.fixed === 'ok').length;
   const detail = pagePath(locale, `evidence/${item.id}`);
   return <section className="evidence__featured" aria-labelledby="evidence-featured-title">
-    <div className="evidence__featured-head"><p className="eyebrow">{t.eyebrow}</p><h2 id="evidence-featured-title">{t.title}</h2><p>{t.intro}</p></div>
+    <div className="evidence__featured-head"><h2 id="evidence-featured-title">{t.title}</h2><p>{t.intro}</p></div>
     <ol className="evidence__featured-steps">
       <li><span className="evidence__featured-number" aria-hidden="true">01</span><h3>{t.candidate}</h3><p>{t.candidateText}</p><a href={item.origin.artifactPath}>{t.candidateLink}<ArrowUpRight size={15} aria-hidden="true" /></a></li>
       <li><span className="evidence__featured-number" aria-hidden="true">02</span><h3>{t.report}</h3><p>{t.reportText}</p><div className="evidence__featured-links"><ExternalLink href={item.fixUrl}>{t.reportLink}</ExternalLink><ExternalLink href={item.upstreamCreditUrl}>{t.creditLink}</ExternalLink></div></li>
@@ -196,8 +196,8 @@ export default function EvidencePage({ page }) {
   if (id) return <article className="evidence evidence--detail wrap">
     <a className="evidence__back" href={pagePath(locale,'evidence')}><ArrowLeft size={16} />{t.back}</a>
     {!item ? <><h1>{t.missing}</h1><p>{t.missingHelp}</p></> : <>
-      <p className="eyebrow">{item.package} / {item.cve ?? item.ghsa}</p>
       <h1>{item.title[locale]}</h1>
+      <p className="evidence__id mono">{item.package} / {item.cve ?? item.ghsa}</p>
       <div className="evidence__badges"><span>{t[item.type]}</span><span>{t[item.status]}</span><span>{item.ecosystem}</span></div>
       <p className="evidence__lead">{item.summary[locale]}</p>
       <EvidenceLadder item={item} locale={locale} />
@@ -224,7 +224,7 @@ export default function EvidencePage({ page }) {
   </article>;
   const results = selectCases(cases,filters);
   return <div className="evidence wrap">
-    <header className="evidence__head"><p className="eyebrow">{t.kicker}</p><h1>{t.title}<span aria-hidden="true"> /</span></h1><p className="evidence__lead">{t.lead}</p></header>
+    <header className="evidence__head"><h1>{t.title}<span aria-hidden="true"> /</span></h1><p className="evidence__lead">{t.lead}</p></header>
     <p className="evidence__policy">{policyText(locale, cases)}</p>
     <FeaturedAmmonia item={results.find(c => c.id === 'ammonia-ghsa-x43w-36pp-96g3')} locale={locale} />
     <form className="evidence__filters" role="search" onSubmit={e => e.preventDefault()}>

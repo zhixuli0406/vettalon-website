@@ -36,7 +36,7 @@ function Suggestion({ env, t }) {
   if (env.os === 'mac') {
     return (
       <div className="download__suggest">
-        <p className="eyebrow">{t.detected.mac}</p>
+        <p className="download__detected">{t.detected.mac}</p>
         <FileButton fileKey="mac" label={t.downloadFor.mac} primary />
         <p className="download__meta">{t.platforms.mac.req.slice(0, 2).join(' · ')} · {size('mac')}</p>
         {!env.arch && <p className="download__hint">{t.macUnknownArch}</p>}
@@ -46,7 +46,7 @@ function Suggestion({ env, t }) {
   if (env.os === 'windows') {
     return (
       <div className="download__suggest">
-        <p className="eyebrow">{t.detected.windows}</p>
+        <p className="download__detected">{t.detected.windows}</p>
         <FileButton fileKey="windows" label={t.downloadFor.windows} primary />
         <p className="download__meta">{t.platforms.windows.req[0]} · {size('windows')}</p>
       </div>
@@ -55,7 +55,7 @@ function Suggestion({ env, t }) {
   if (env.os === 'linux') {
     return (
       <div className="download__suggest">
-        <p className="eyebrow">{t.detected.linux}</p>
+        <p className="download__detected">{t.detected.linux}</p>
         <div className="download__pair">
           <FileButton fileKey="deb" label={t.downloadFor.deb} primary />
           <FileButton fileKey="appimage" label={t.downloadFor.appimage} />
@@ -83,7 +83,6 @@ export default function DownloadPage() {
   return (
     <article className="download">
       <header className="download__head">
-        <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="download__title">{t.title}</h1>
         <p className="download__lead">{t.lead} <span className="download__version mono">{t.version(DESKTOP_VERSION)}</span></p>
         <Suggestion env={env} t={t} />
@@ -106,7 +105,7 @@ export default function DownloadPage() {
                 <div className="download__files">
                   {p.files.map(({ key, label }) => (
                     <div className="download__file" key={key}>
-                      <FileButton fileKey={key} label={label} primary={current === os} />
+                      <FileButton key={`${key}-${current === os ? 'primary' : 'secondary'}`} fileKey={key} label={label} primary={current === os} />
                       <p className="download__meta mono">{FILES[key].name} · {formatSize(FILES[key].bytes)}</p>
                       <details className="download__sha">
                         <summary>{t.sha}</summary>

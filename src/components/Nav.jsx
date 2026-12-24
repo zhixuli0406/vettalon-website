@@ -16,19 +16,24 @@ export default function Nav() {
   const locale = useLocale();
   const page = usePage();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [locationSuffix, setLocationSuffix] = useState('');
   const toggleRef = useRef(null);
 
   useEffect(() => {
     const sync = () => setLocationSuffix(window.location.search + window.location.hash);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     sync();
+    onScroll();
     window.addEventListener('popstate', sync);
     window.addEventListener('hashchange', sync);
     window.addEventListener('vettalon:filters', sync);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('popstate', sync);
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('vettalon:filters', sync);
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
 
@@ -47,7 +52,7 @@ export default function Nav() {
   const preserveQuery = page.startsWith('evidence') || page === 'rules';
 
   return (
-    <header className={`nav${open ? ' is-open' : ''}`}>
+    <header className={`nav${open ? ' is-open' : ''}${scrolled ? ' is-scrolled' : ''}`}>
       <div className="nav__in">
         <a className="nav__brand" href={home}>
           <VettalonMark size={30} />

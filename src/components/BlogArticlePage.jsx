@@ -5,7 +5,7 @@ import { GITHUB, pagePath } from '../i18n.js';
 import { getBlogPost } from '../data/blogPosts.js';
 import { BlogBlocks, BlogInlineText } from './BlogRichText.jsx';
 
-const CLI_INSTALL_CMD = 'npm install -g vettalon';
+const CLI_INSTALL_CMD = 'npm i -g vettalon@0.13.0';
 
 export default function BlogArticlePage({ slug }) {
   const locale = useLocale();
@@ -86,7 +86,7 @@ export default function BlogArticlePage({ slug }) {
   if (!post || !item) {
     return (
       <section className="blog-not-found">
-        <p className="eyebrow mono">404 · NOT FOUND</p>
+        <p className="blog-not-found__code mono">404 · NOT FOUND</p>
         <h1>{en ? 'Article not found' : '找不到這篇技術文章'}</h1>
         <p>
           {en
@@ -152,7 +152,7 @@ export default function BlogArticlePage({ slug }) {
 
       {post.notice && (
         <aside className="blog-notice" aria-label={en ? 'Version context note' : '版本更新提示'}>
-          <p className="blog-notice__label mono">{en ? 'VERSION NOTE' : '版本脈絡說明'}</p>
+          <p className="blog-notice__label">{en ? 'Version note' : '版本脈絡說明'}</p>
           <p>
             <BlogInlineText nodes={post.notice[locale]} />
           </p>
@@ -197,16 +197,13 @@ export default function BlogArticlePage({ slug }) {
           </div>
 
           <section className="blog-cta" aria-labelledby="blog-cta-title">
-            <p className="eyebrow mono">
-              {en ? 'NEXT STEPS · OPEN-SOURCE CLI (macOS & Linux)' : '下一步 · 開源 CLI（僅支援 macOS & Linux）'}
-            </p>
             <h2 id="blog-cta-title">
               {en ? 'Run Vettalon locally or inspect the rules' : '在本機實跑 Vettalon 或查閱完整規則百科'}
             </h2>
             <p className="blog-cta__lead">
               {en
-                ? 'Vettalon CLI v0.11.0 is Apache-2.0 open source for macOS & Linux (no Windows CLI build). Default toolchain audit and deps-check run locally offline with zero LLM calls.'
-                : 'Vettalon CLI v0.11.0 採 Apache-2.0 開源授權，支援 macOS & Linux（目前尚未提供 Windows 版 CLI）。預設 toolchain audit 與 deps-check 皆於本機離線執行、零 LLM 呼叫。'}
+                ? 'Vettalon CLI v0.13.0 is Apache-2.0 open source for macOS & Linux (no Windows CLI build). Default toolchain audit and deps-check run locally offline with zero LLM calls.'
+                : 'Vettalon CLI v0.13.0 採 Apache-2.0 開源授權，支援 macOS & Linux（目前尚未提供 Windows 版 CLI）。預設 toolchain audit 與 deps-check 皆於本機離線執行、零 LLM 呼叫。'}
             </p>
 
             <div className="blog-cta__install">
@@ -256,7 +253,7 @@ export default function BlogArticlePage({ slug }) {
 
         {sections.length > 0 && (
           <aside className="blog-toc-desktop" aria-label={en ? 'On this page' : '文章目錄'}>
-            <p className="blog-toc__title mono">{en ? 'ON THIS PAGE' : '本頁目錄'}</p>
+            <p className="blog-toc__title">{en ? 'On this page' : '本頁目錄'}</p>
             <ol className="blog-toc__list">
               {sections.map((section) => {
                 const isActive = activeId === section.id;

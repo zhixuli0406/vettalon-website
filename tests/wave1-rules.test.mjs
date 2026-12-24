@@ -153,7 +153,7 @@ test('prerendered /rules/ and /en/rules/ expose all 40 rule anchors, badge, and 
     assert.ok(llms.includes(id), `llms-full.txt missing ${id}`);
   }
   assert.ok(llms.includes('vettalon deps-check .'));
-  assert.ok(llms.includes('vettalon-action v1.1.0'));
+  assert.ok(llms.includes('vettalon-action v1.2.0'));
 });
 
 test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and cookieless Plausible', async () => {
@@ -253,15 +253,15 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(TOOLCHAIN_DEMO.verbatimStdout.zh.includes('嚴重度：high 5, info 3, low 1'));
 
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
-  assert.ok(llmsFull.includes('CLI v0.11.0 boundary'));
+  assert.ok(llmsFull.includes('CLI v0.13.0 boundary'));
   assert.ok(llmsFull.includes('Desktop App 0.7.0 boundary'));
-  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core'));
-  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心'));
+  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion), v0.11.0 (tc-rules-5 and deps-check / dc-rules-1), v0.12.0 (Verified-Only Gate), or v0.13.0 (Policy-as-Code) core'));
+  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）、v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）、v0.12.0（Verified-Only 實證閘門）與 v0.13.0（Policy-as-Code）核心'));
   assert.ok(!llmsFull.includes('工具鏈稽核介面'));
   assert.ok(!llmsFull.includes('toolchain audit UI'));
 });
 
-test('homepage JSON-LD separates Vettalon CLI 0.11.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
+test('homepage JSON-LD separates Vettalon CLI 0.13.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
   for (const file of ['dist/index.html', 'dist/en/index.html']) {
     const html = await readFile(file, 'utf8');
     const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -272,12 +272,14 @@ test('homepage JSON-LD separates Vettalon CLI 0.11.0 and Vettalon Desktop 0.7.0 
 
     const cli = apps.find((node) => node.name === 'Vettalon CLI');
     assert.ok(cli, `${file} missing Vettalon CLI node`);
-    assert.equal(cli.softwareVersion, '0.11.0');
+    assert.equal(cli.softwareVersion, '0.13.0');
     assert.match(cli.license, /LICENSE-2\.0/);
     assert.match(cli.operatingSystem, /macOS.*Linux/);
     assert.match(cli.operatingSystem, /Windows not supported/);
     assert.match(cli.description, /tc-rules-5/);
     assert.match(cli.description, /dc-rules-1/);
+    assert.match(cli.description, /vettalon\.policy\.toml/);
+    assert.match(cli.description, /vettalon\.gate\/1/);
     assert.match(cli.description, /--online/);
     assert.equal(cli.offers.length, 1);
     assert.equal(cli.offers[0].price, '0');
@@ -293,7 +295,34 @@ test('homepage JSON-LD separates Vettalon CLI 0.11.0 and Vettalon Desktop 0.7.0 
     assert.match(desktop.description, /30/);
     assert.match(desktop.description, /v0\.10\.0/);
     assert.match(desktop.description, /v0\.11\.0/);
+    assert.match(desktop.description, /v0\.13\.0/);
     assert.match(desktop.description, /deps-check/);
+  }
+});
+
+test('v3 overhaul enforces subtractive SVG flow, native semantic tables, zero forbidden claims, and zero transition: all', async () => {
+  for (const file of ['dist/index.html', 'dist/en/index.html', 'dist/rules/index.html', 'dist/en/rules/index.html']) {
+    const html = await readFile(file, 'utf8');
+    const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    assert.doesNotMatch(mainHtml, /10\s*秒|\bin seconds\b/i, `${file} must not contain unverified timing claims`);
+    assert.doesNotMatch(mainHtml, /保證零誤報|零漏報|保證無漏洞|EU AI Act Certified|一鍵合規|CLI 支援 Windows|志宏食品|團膳\s*ERP|@dudustudio(?!\.monster)/i, `${file} matched forbidden guardrail`);
+  }
+
+  for (const file of ['dist/index.html', 'dist/en/index.html']) {
+    const html = await readFile(file, 'utf8');
+    assert.ok(html.includes('id="offline-flow"'), `${file} missing offline SVG flow section`);
+    assert.ok(html.includes('<svg class="flow-svg"'), `${file} missing inline SVG architecture diagram`);
+    assert.ok(html.includes('--rank jev'), `${file} offline flow must disclose opt-in --rank jev metadata upload`);
+    assert.ok(html.includes('id="open-core-matrix"'), `${file} missing Open-Core vs Desktop native comparison table`);
+    assert.ok(html.includes('<table class="data-table agent-table">'), `${file} must render 7-agent matrix as native HTML table`);
+    assert.ok(html.includes('<table class="data-table">'), `${file} must render Open-Core vs Desktop matrix as native HTML table`);
+    assert.ok(!html.includes('class="hero__facts"'), `${file} must not render decorative hero KPI strip`);
+    assert.ok(!html.includes('class="hero__badge"'), `${file} must not render hero eyebrow pill`);
+  }
+
+  for (const cssFile of ['src/prism/prism.css', 'src/index.css', 'src/styles/c1-tokens.css']) {
+    const css = await readFile(cssFile, 'utf8');
+    assert.doesNotMatch(css, /transition\s*:\s*all\b/i, `${cssFile} must not use transition: all`);
   }
 });
 

@@ -53,7 +53,7 @@ export const downloadCopy = {
         `每筆購買的安全更新至少免費到購買日起第 ${PLAN.supportYears} 年同一個月的月底，和 Update Plan 無關。細節見頁尾的「支援期與安全更新」。`,
       ],
     },
-    cli: { title: '只需要命令列？', body: '開源 CLI 免費，Intel Mac、Apple Silicon 與 Linux 都能用：', cmd: 'npm install -g vettalon' },
+    cli: { title: '只需要命令列？', body: '開源 CLI 免費，Intel Mac、Apple Silicon 與 Linux 都能用：', cmd: 'npm i -g vettalon@0.13.0' },
   },
   en: {
     title: 'Download the Vettalon desktop app',
@@ -102,6 +102,6 @@ export const downloadCopy = {
         `Security updates are free for every purchase until at least the end of the same calendar month ${PLAN.supportYears} years after the purchase date, whatever your Update Plan status. See Support and security updates in the footer.`,
       ],
     },
-    cli: { title: 'Only need the command line?', body: 'The open-source CLI is free and runs on Intel Macs, Apple Silicon and Linux:', cmd: 'npm install -g vettalon' },
+    cli: { title: 'Only need the command line?', body: 'The open-source CLI is free and runs on Intel Macs, Apple Silicon and Linux:', cmd: 'npm i -g vettalon@0.13.0' },
   },
 };

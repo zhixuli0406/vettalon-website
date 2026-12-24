@@ -120,27 +120,27 @@ export default function RulesPage() {
   return (
     <article className="rules-page">
       <header className="rules-head">
-        <p className="eyebrow mono">
-          {en
-            ? `Open Source · Apache-2.0 · CLI v0.11.0 · ${RULES_CATALOG_VERSION} · ${RULES.length} Rules · macOS & Linux`
-            : `Open Source · Apache-2.0 · CLI v0.11.0 · ${RULES_CATALOG_VERSION} · ${RULES.length} 條規則 · macOS & Linux`}
-        </p>
         <h1 className="rules-head__title">
           {en
             ? 'AI Agent Control-Plane & Dependency Rules Encyclopedia'
             : 'AI Agent 控制面與依賴 40 條規則百科'}
         </h1>
+        <p className="rules-head__meta mono">
+          {en
+            ? `Open Source · Apache-2.0 · CLI v0.13.0 · ${RULES_CATALOG_VERSION} (${RULES.length} rules) · macOS & Linux`
+            : `Open Source · Apache-2.0 · CLI v0.13.0 · ${RULES_CATALOG_VERSION}（${RULES.length} 條規則）· macOS & Linux`}
+        </p>
         <p className="rules-head__lead">
           <InlineCodeText
             text={
               en
-                ? 'Complete reference for CLI `v0.11.0`: 35 control-plane rules in `vettalon toolchain audit` (`tc-rules-5`) across 7 AI coding agents and shared `AGENTS.md`, plus 5 Slopsquatting and phantom-dependency rules in `vettalon deps-check .` (`dc-rules-1`). Both run 100% offline with zero LLM calls by default and support `--format sarif` for SARIF 2.1.0 output; `DC004`, `DC005`, and `MC008` are opt-in via `--online` for public registry checks.'
-                : '完整收錄 CLI `v0.11.0` 全部 40 條規則：涵蓋 `vettalon toolchain audit`（`tc-rules-5`，35 條）檢查 7 大 AI Coding Agent 控制面與共享 `AGENTS.md`，以及 `vettalon deps-check .`（`dc-rules-1`，5 條）防禦 Slopsquatting 與幽靈依賴。兩者預設皆 100% 本機離線、零 LLM 呼叫，並支援 `--format sarif` 輸出 SARIF 2.1.0；僅於明確加上 `--online` 時才啟用 `DC004`、`DC005` 與 `MC008` 公開登錄處查詢。'
+                ? 'Complete reference for CLI `v0.13.0`: 35 control-plane rules in `vettalon toolchain audit` (`tc-rules-5`) across 7 AI coding agents and shared `AGENTS.md`, plus 5 Slopsquatting and phantom-dependency rules in `vettalon deps-check .` (`dc-rules-1`). Both run 100% offline with zero LLM calls by default and support `--format sarif` for SARIF 2.1.0 output; `DC004`, `DC005`, and `MC008` are opt-in via `--online` for public registry checks.'
+                : '完整收錄 CLI `v0.13.0` 全部 40 條規則：涵蓋 `vettalon toolchain audit`（`tc-rules-5`，35 條）檢查 7 大 AI Coding Agent 控制面與共享 `AGENTS.md`，以及 `vettalon deps-check .`（`dc-rules-1`，5 條）防禦 Slopsquatting 與幽靈依賴。兩者預設皆 100% 本機離線、零 LLM 呼叫，並支援 `--format sarif` 輸出 SARIF 2.1.0；僅於明確加上 `--online` 時才啟用 `DC004`、`DC005` 與 `MC008` 公開登錄處查詢。'
             }
           />
         </p>
 
-        <div className="rules-quick">
+        <div className="rules-quick-grid">
           <div className="copy-bar">
             <code className="mono">vettalon toolchain audit --scope project</code>
             <button
@@ -152,19 +152,7 @@ export default function RulesPage() {
               <span>{copiedId === 'audit-cmd' ? (en ? 'Copied' : '已複製') : (en ? 'Copy command' : '複製指令')}</span>
             </button>
           </div>
-          <a
-            className="link"
-            href={GITHUB}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackEvent('outbound_github', { source: 'rules_header' })}
-          >
-            {en ? 'Inspect rule source on GitHub' : '到 GitHub 檢視規則原始碼'}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        </div>
 
-        <div className="rules-quick">
           <div className="copy-bar">
             <code className="mono">vettalon deps-check .</code>
             <button
@@ -176,12 +164,25 @@ export default function RulesPage() {
               <span>{copiedId === 'deps-cmd' ? (en ? 'Copied' : '已複製') : (en ? 'Copy command' : '複製指令')}</span>
             </button>
           </div>
+        </div>
+
+        <div className="rules-head__links">
+          <a
+            className="link"
+            href={GITHUB}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent('outbound_github', { source: 'rules_header' })}
+          >
+            {en ? 'Inspect rule source on GitHub' : '到 GitHub 檢視規則原始碼'}
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
           <p className="rules-badge__ci-note">
             <InlineCodeText
               text={
                 en
-                  ? '100% offline by default; add `--online` to enable `DC004` and `DC005`.'
-                  : '預設 100% 離線；加 `--online` 才啟用 `DC004` 與 `DC005`。'
+                  ? '100% offline by default; add `--online` to enable `DC004`, `DC005`, and `MC008`.'
+                  : '預設 100% 離線；加 `--online` 才啟用 `DC004`、`DC005` 與 `MC008`。'
               }
             />
           </p>
@@ -230,32 +231,26 @@ export default function RulesPage() {
         </div>
 
         <div className="rules-subfilters">
-          <div className="rules-severities" role="group" aria-label={en ? 'Severity filter' : '嚴重度篩選'}>
-            <span className="rules-subfilters__label">{en ? 'Severity:' : '嚴重度：'}</span>
-            <button
-              type="button"
-              className="sev-chip"
-              aria-pressed={severity === 'ALL'}
-              onClick={() => updateFilters({ severity: 'ALL' })}
+          <label className="rules-agent-select">
+            <span>{en ? 'Severity:' : '嚴重度：'}</span>
+            <select
+              aria-label={en ? 'Severity filter' : '嚴重度篩選'}
+              value={severity}
+              onChange={(e) => updateFilters({ severity: e.target.value })}
             >
-              {en ? 'All' : '全部'}
-            </button>
-            {SEVERITY_ORDER.map((sev) => (
-              <button
-                key={sev}
-                type="button"
-                className={`sev-chip sev-chip--${sev}`}
-                aria-pressed={severity === sev}
-                onClick={() => updateFilters({ severity: sev })}
-              >
-                {en ? SEVERITY_META[sev].labelEn : SEVERITY_META[sev].labelZh}
-              </button>
-            ))}
-          </div>
+              <option value="ALL">{en ? 'All severities' : '全部嚴重度'}</option>
+              {SEVERITY_ORDER.map((sev) => (
+                <option key={sev} value={sev}>
+                  {en ? SEVERITY_META[sev].labelEn : SEVERITY_META[sev].labelZh}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label className="rules-agent-select">
             <span>{en ? 'Agent:' : 'Agent：'}</span>
             <select
+              aria-label={en ? 'Agent filter' : 'Agent 篩選'}
               value={agent}
               onChange={(e) => updateFilters({ agent: e.target.value })}
             >
@@ -302,10 +297,10 @@ export default function RulesPage() {
                   <span className={`sev-pill sev-pill--${rule.severity} mono`}>
                     {rule.severity.toUpperCase()}
                   </span>
-                  <span className="rule-card__cat mono">{rule.category}</span>
-                  {rule.optInOnline && (
-                    <span className="rule-card__cat mono">opt-in --online</span>
-                  )}
+                  <span className="rule-card__cat mono">
+                    {rule.category}
+                    {rule.optInOnline ? ' · opt-in --online' : ''}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -363,9 +358,42 @@ export default function RulesPage() {
         </section>
       )}
 
+      <section className="rules-governance" id="policy-and-gate" aria-labelledby="policy-gate-title">
+        <h2 id="policy-gate-title">
+          {en
+            ? 'v0.13.0 Policy-as-Code & Verified-Only CI Gate'
+            : 'v0.13.0 單倉 Policy-as-Code 與 Verified-Only 實證閘門'}
+        </h2>
+        <div className="rules-governance__grid">
+          <div className="rules-governance__col">
+            <h3>{en ? 'Repository Policy-as-Code (vettalon.policy.toml)' : '單倉政策引擎（vettalon.policy.toml）'}</h3>
+            <p>
+              <InlineCodeText
+                text={
+                  en
+                    ? 'Introduced in `v0.13.0` (`schema_version = 1`, strict unknown-field rejection, 256 KiB cap, canonical workspace root against symlink escape). Precedence is fixed: built-in defaults, then repo policy, then explicit CLI flags. Outputs retain a canonical `policy_digest` across `scan`, `toolchain audit`, `deps-check`, and `verification gate`. Any custom allowlist entries and CI break-glass overrides remain the repository owner’s responsibility.'
+                    : '`v0.13.0` 新增單倉 `vettalon.policy.toml`（`schema_version = 1`、嚴格拒絕未知欄位、256 KiB 上限、規範化工作根目錄防 symlink 逃逸）。優先序固定為「內建預設 → 倉庫政策 → 明示 CLI 覆寫」，接軌 `scan`、`toolchain audit`、`deps-check` 與 `verification gate` 並保留 canonical `policy_digest`。自訂 Allowlist 風險歸屬與 CI break-glass 放行邊界由倉庫維護團隊自行控管。'
+                }
+              />
+            </p>
+          </div>
+          <div className="rules-governance__col">
+            <h3>{en ? 'Evidence-Backed Filtering (vettalon.gate/1)' : '實證導向過濾閘門（vettalon.gate/1）'}</h3>
+            <p>
+              <InlineCodeText
+                text={
+                  en
+                    ? 'Run `vettalon verification gate` or `vettalon scan --gate verified-only` for Evidence-Backed Filtering with strict `exit 0 / 1 / 2` separation and SARIF 2.1.0 denominator conservation (`N = V + U`: out of N candidates, V passed scoped sandbox differential checks and U remain unverified). Real Docker 24.0.7 lifecycle checks verified zero container, process, temp-dir, or port residue across five exit scenarios.'
+                    : '透過 `vettalon verification gate` 與 `vettalon scan --gate verified-only` 執行實證導向過濾（Evidence-Backed Filtering），維持 `exit 0 / 1 / 2` 嚴格分離與 SARIF 2.1.0 分母守恆（`N = V + U`：N 項候選中 V 項通過指定沙箱差分驗證、U 項未驗證），產出可稽核佐證技術證據。Linux Docker 24.0.7 實機已通過五情境零殘留驗收。'
+                }
+              />
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="rules-badge" id="readme-badge" aria-labelledby="readme-badge-title">
         <div className="rules-badge__head">
-          <p className="eyebrow">GitHub README</p>
           <h2 id="readme-badge-title">
             {en ? 'Add the Vettalon Toolchain Badge to your README' : '將 Vettalon 工具鏈安全徽章加入專案 README'}
           </h2>
@@ -374,7 +402,7 @@ export default function RulesPage() {
               text={
                 en
                   ? 'After running `vettalon toolchain audit --scope project` cleanly on your repository, embed this flat SVG badge to link contributors directly to the `tc-rules-5` (35 rules) specification.'
-                  : '當你的專案通過 `vettalon toolchain audit --scope project` 稽核後，可在 README 嵌入以下扁平銳角 SVG 徽章，讓協作者一鍵核對 `tc-rules-5`（35 條）規則規格。'
+                  : '當你的專案通過 `vettalon toolchain audit --scope project` 稽核後，可在 README 嵌入以下扁平銳角 SVG 徽章，讓協作者核對 `tc-rules-5`（35 條）規則規格。'
               }
             />
           </p>
@@ -405,11 +433,11 @@ export default function RulesPage() {
         <p className="rules-badge__ci-note">
           {en ? (
             <>
-              CI status note: <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> (<code className="mono">v1.1.0</code>) supports native <code className="mono">mode: toolchain</code> on macOS &amp; Linux runners. Native <code className="mono">deps-check</code> Action mode is not yet added to <code className="mono">vettalon-action</code>—install the CLI in CI and run <code className="mono">vettalon deps-check . --format sarif</code>.
+              CI status: <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> (<code className="mono">v1.2.0</code>) supports four modes (<code className="mono">scan</code>, <code className="mono">toolchain</code>, <code className="mono">deps-check</code>, <code className="mono">verification-gate</code>), <code className="mono">policy</code> input, 40-char commit SHA pinning, and blocks SARIF upload on <code className="mono">exit 2</code> (macOS &amp; Linux runners; Windows runners exit with an explicit refusal).
             </>
           ) : (
             <>
-              CI 整合說明：<a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a>（<code className="mono">v1.1.0</code>）已正式上線支援原生 <code className="mono">mode: toolchain</code>（macOS／Linux runner）；<code className="mono">deps-check</code> 原生 Action mode 尚未加入 <code className="mono">vettalon-action</code>，於 CI 中請安裝 CLI 後執行 <code className="mono">vettalon deps-check . --format sarif</code>。
+              CI 整合狀態：<a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a>（<code className="mono">v1.2.0</code>）正式支援四模式（<code className="mono">scan</code>、<code className="mono">toolchain</code>、<code className="mono">deps-check</code>、<code className="mono">verification-gate</code>）、<code className="mono">policy</code> 輸入與 40 碼 SHA 釘選；遇 <code className="mono">exit 2</code> 錯誤嚴禁上傳 SARIF（macOS／Linux runner，Windows runner 明確拒跑）。
             </>
           )}
         </p>
