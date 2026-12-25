@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Search, Download } from 'lucide-react';
 import { useLocale } from '../locale.js';
 import { pagePath } from '../i18n.js';
@@ -182,6 +182,8 @@ function Facet({ label, name, value, values, t, onChange }) {
 }
 export default function EvidencePage({ page }) {
   const locale = useLocale(); const t = labels[locale]; const [filters, setFilters] = useState(() => readFilters());
+  const [spotlightId, setSpotlightId] = useState('ammonia-ghsa-x43w-36pp-96g3');
+  const spotlightTabRefs = useRef([]);
   useEffect(() => {
     const sync = () => setFilters(readFilters(window.location.search)); sync();
     window.addEventListener('popstate',sync); return () => window.removeEventListener('popstate',sync);
@@ -193,13 +195,19 @@ export default function EvidencePage({ page }) {
   };
   const id = page.split('/')[1]; const item = id ? cases.find(c => c.id === id) : null;
   const paired = item?.id === 'aiohttp-cve-2024-23334' ? aiohttpPairedLabels[locale] : pairedLabels[locale];
-  if (id) return <article className="evidence evidence--detail wrap">
-    <a className="evidence__back" href={pagePath(locale,'evidence')}><ArrowLeft size={16} />{t.back}</a>
-    {!item ? <><h1>{t.missing}</h1><p>{t.missingHelp}</p></> : <>
-      <h1>{item.title[locale]}</h1>
-      <p className="evidence__id mono">{item.package} / {item.cve ?? item.ghsa}</p>
-      <div className="evidence__badges"><span>{t[item.type]}</span><span>{t[item.status]}</span><span>{item.ecosystem}</span></div>
-      <p className="evidence__lead">{item.summary[locale]}</p>
+  if (id) return <div className="evidence-shell">
+    <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <div className="subpage-stage__in">
+        <a className="evidence__back" href={pagePath(locale,'evidence')}><ArrowLeft size={16} />{t.back}</a>
+        {!item ? <><h1>{t.missing}</h1><p>{t.missingHelp}</p></> : <>
+          <h1>{item.title[locale]}</h1>
+          <p className="evidence__id mono">{item.package} / {item.cve ?? item.ghsa}</p>
+          <div className="evidence__badges"><span>{t[item.type]}</span><span>{t[item.status]}</span><span>{item.ecosystem}</span></div>
+          <p className="evidence__lead">{item.summary[locale]}</p>
+        </>}
+      </div>
+    </header>
+    {item && <article className="evidence evidence--detail wrap">
       <EvidenceLadder item={item} locale={locale} />
       <div className="evidence__detail-grid"><div>
         <section className="evidence__section evidence__boundary"><h2>{t.boundary}</h2><p>{item.boundary[locale]}</p></section>
@@ -220,23 +228,106 @@ export default function EvidencePage({ page }) {
         <section className="evidence__section"><h2>{t.versions}</h2><dl className="evidence__facts">{[[t.testedVersion,item.sourceVersion],[t.fixedVersion,item.fixedVersion],[t.root,item.cwe],[t.date,item.publishedAt],[t.checked,item.reviewedAt]].filter(([,v]) => v !== null).map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
         <section className="evidence__section"><h2>{t.timeline}</h2><ol className="evidence__timeline">{item.timeline.map((entry,i) => <li key={i}><time dateTime={entry.date}>{entry.date}</time><p>{entry.event[locale]}</p></li>)}</ol></section>
       </aside></div>
-    </>}
-  </article>;
+    </article>}
+  </div>;
   const results = selectCases(cases,filters);
-  return <div className="evidence wrap">
-    <header className="evidence__head"><h1>{t.title}<span aria-hidden="true"> /</span></h1><p className="evidence__lead">{t.lead}</p></header>
-    <p className="evidence__policy">{policyText(locale, cases)}</p>
-    <FeaturedAmmonia item={results.find(c => c.id === 'ammonia-ghsa-x43w-36pp-96g3')} locale={locale} />
-    <form className="evidence__filters" role="search" onSubmit={e => e.preventDefault()}>
-      <label className="evidence__search"><Search size={18} aria-hidden="true" /><span className="sr-only">{t.search}</span><input name="q" type="search" maxLength={200} placeholder={t.search} value={filters.q} onChange={e => update('q',e.target.value)} /></label>
-      <div className="evidence__facets"><Facet label={t.type} name="type" value={filters.type} values={['historical','reported','discovery']} t={t} onChange={update}/><Facet label={t.status} name="status" value={filters.status} values={['source-reviewed','detected','not-detected','regression-verified','reproduced']} t={t} onChange={update}/><Facet label={t.ecosystem} name="ecosystem" value={filters.ecosystem} values={['PyPI','npm','Packagist','Cargo','Go','RubyGems']} t={t} onChange={update}/><label className="evidence__field"><span>{t.sort}</span><select name="sort" value={filters.sort} onChange={e => update('sort',e.target.value)}><option value="newest">{t.newest}</option><option value="oldest">{t.oldest}</option></select></label></div>
-    </form>
-    <div className="evidence__results-bar"><p role="status" aria-live="polite">{results.length} {locale === 'en' && results.length === 1 ? 'public record' : t.count}</p><button type="button" onClick={() => update('reset')}>{t.reset}</button></div>
-    <div className="evidence__list">{results.length ? results.map(c => <article className="evidence__row" key={c.id}>
-      <div className="evidence__package"><strong>{breakAtSlashes(c.package)}</strong><span>{c.ecosystem}</span>{c.cwe && <span>{c.cwe}</span>}</div>
-      <div className="evidence__case"><div className="evidence__badges"><span>{t[c.type]}</span><span>{t[c.status]}</span></div><h2><a href={pagePath(locale,'evidence/' + c.id)}>{c.title[locale]}</a></h2><p>{c.summary[locale]}</p><EvidenceTypes item={c} locale={locale} /><p className="evidence__case-boundary">{c.boundary[locale]}</p><div className="evidence__case-meta"><span>{c.cve ?? c.ghsa}</span><time dateTime={c.publishedAt}>{c.publishedAt}</time></div></div>
-      <a className="evidence__view" href={pagePath(locale,'evidence/' + c.id)} aria-label={`${t.view}: ${c.package} ${c.cve ?? c.ghsa}`}>{t.view}<ArrowUpRight size={18} aria-hidden="true" /></a>
-    </article>) : <div className="evidence__empty"><h2>{t.empty}</h2><p>{t.emptyHelp}</p><button type="button" onClick={() => update('reset')}>{t.reset}</button></div>}</div>
-    <EvidenceFunnel cases={cases} locale={locale} />
+  const spotlightOrder = ['ammonia-ghsa-x43w-36pp-96g3', 'aiohttp-cve-2024-23334', 'minimist-cve-2021-44906'];
+  const spotlightPool = spotlightOrder.map((cid) => cases.find((c) => c.id === cid)).filter(Boolean);
+  const spotlightItem = spotlightPool.find((c) => c.id === spotlightId) ?? spotlightPool[0] ?? cases[0];
+  const handleSpotlightKeyDown = (event, idx) => {
+    const last = spotlightPool.length - 1;
+    let targetIdx = null;
+    if (event.key === 'ArrowRight') targetIdx = idx === last ? 0 : idx + 1;
+    else if (event.key === 'ArrowLeft') targetIdx = idx === 0 ? last : idx - 1;
+    else if (event.key === 'Home') targetIdx = 0;
+    else if (event.key === 'End') targetIdx = last;
+    if (targetIdx === null) return;
+    event.preventDefault();
+    setSpotlightId(spotlightPool[targetIdx].id);
+    spotlightTabRefs.current[targetIdx]?.focus();
+  };
+  return <div className="evidence-shell">
+    <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <div className="subpage-stage__in evidence__head">
+        <h1>{t.title}</h1>
+        <p className="evidence__lead">{t.lead}</p>
+        <div className="subpage-stage__actions">
+          <a className="btn btn--primary btn--sm" data-qa-primary-cta="true" href="#evidence-filters">
+            {locale === 'en' ? 'Filter public cases' : '篩選公開案例'}
+          </a>
+        </div>
+      </div>
+    </header>
+    <div className="evidence wrap">
+      <p className="evidence__policy">{policyText(locale, cases)}</p>
+      <FeaturedAmmonia item={results.find(c => c.id === 'ammonia-ghsa-x43w-36pp-96g3')} locale={locale} />
+      {spotlightItem && (
+        <section className="evidence-switcher v3-panel" aria-label={locale === 'en' ? 'Interactive case spotlight' : '互動實證案例切換器'}>
+          <div className="evidence-switcher__head">
+            <span className="mono evidence-switcher__kicker">
+              {locale === 'en' ? 'INTERACTIVE CASE INSPECTOR' : '互動實證切換器'}
+            </span>
+            <div className="evidence-switcher__tabs" role="tablist" aria-label={locale === 'en' ? 'Select evidence case' : '切換實證案例'}>
+              {spotlightPool.map((c, idx) => {
+                const active = c.id === spotlightItem.id;
+                return (
+                  <button
+                    key={c.id}
+                    ref={(el) => { spotlightTabRefs.current[idx] = el; }}
+                    type="button"
+                    role="tab"
+                    id={`evidence-tab-${c.id}`}
+                    tabIndex={active ? 0 : -1}
+                    aria-selected={active}
+                    aria-controls="evidence-spotlight-panel"
+                    className={`evidence-switcher__tab mono${active ? ' is-active' : ''}`}
+                    onClick={() => setSpotlightId(c.id)}
+                    onKeyDown={(e) => handleSpotlightKeyDown(e, idx)}
+                  >
+                    {`${c.package} · ${c.cve ?? c.ghsa}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div
+            id="evidence-spotlight-panel"
+            className="evidence-switcher__body"
+            role="tabpanel"
+            aria-labelledby={`evidence-tab-${spotlightItem.id}`}
+          >
+            <div className="evidence-switcher__meta mono">
+              <span>{t[spotlightItem.type]}</span>
+              <span>{t[spotlightItem.status]}</span>
+              <span>{`${spotlightItem.sourceVersion} → ${spotlightItem.fixedVersion}`}</span>
+            </div>
+            <h3>{spotlightItem.title[locale]}</h3>
+            <p className="evidence-switcher__summary">{spotlightItem.summary[locale]}</p>
+            <p className="evidence-switcher__boundary">
+              <strong>{t.boundary}：</strong>{spotlightItem.boundary[locale]}
+            </p>
+            <div className="evidence-switcher__foot">
+              <a className="link" href={pagePath(locale, `evidence/${spotlightItem.id}`)}>
+                {t.view} <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              <a className="link" href={`/evidence/records/${spotlightItem.id}.json`} download>
+                <Download size={15} aria-hidden="true" /> {t.download}
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+      <form className="evidence__filters" id="evidence-filters" role="search" onSubmit={e => e.preventDefault()}>
+        <label className="evidence__search"><Search size={18} aria-hidden="true" /><span className="sr-only">{t.search}</span><input name="q" type="search" maxLength={200} placeholder={t.search} value={filters.q} onChange={e => update('q',e.target.value)} /></label>
+        <div className="evidence__facets"><Facet label={t.type} name="type" value={filters.type} values={['historical','reported','discovery']} t={t} onChange={update}/><Facet label={t.status} name="status" value={filters.status} values={['source-reviewed','detected','not-detected','regression-verified','reproduced']} t={t} onChange={update}/><Facet label={t.ecosystem} name="ecosystem" value={filters.ecosystem} values={['PyPI','npm','Packagist','Cargo','Go','RubyGems']} t={t} onChange={update}/><label className="evidence__field"><span>{t.sort}</span><select name="sort" value={filters.sort} onChange={e => update('sort',e.target.value)}><option value="newest">{t.newest}</option><option value="oldest">{t.oldest}</option></select></label></div>
+      </form>
+      <div className="evidence__results-bar"><p role="status" aria-live="polite">{results.length} {locale === 'en' && results.length === 1 ? 'public record' : t.count}</p><button type="button" onClick={() => update('reset')}>{t.reset}</button></div>
+      <div className="evidence__list">{results.length ? results.map(c => <article className="evidence__row" key={c.id}>
+        <div className="evidence__package"><strong>{breakAtSlashes(c.package)}</strong><span>{c.ecosystem}</span>{c.cwe && <span>{c.cwe}</span>}</div>
+        <div className="evidence__case"><div className="evidence__badges"><span>{t[c.type]}</span><span>{t[c.status]}</span></div><h2><a href={pagePath(locale,'evidence/' + c.id)}>{c.title[locale]}</a></h2><p>{c.summary[locale]}</p><EvidenceTypes item={c} locale={locale} /><p className="evidence__case-boundary">{c.boundary[locale]}</p><div className="evidence__case-meta"><span>{c.cve ?? c.ghsa}</span><time dateTime={c.publishedAt}>{c.publishedAt}</time></div></div>
+        <a className="evidence__view" href={pagePath(locale,'evidence/' + c.id)} aria-label={`${t.view}: ${c.package} ${c.cve ?? c.ghsa}`}>{t.view}<ArrowUpRight size={18} aria-hidden="true" /></a>
+      </article>) : <div className="evidence__empty"><h2>{t.empty}</h2><p>{t.emptyHelp}</p><button type="button" onClick={() => update('reset')}>{t.reset}</button></div>}</div>
+      <EvidenceFunnel cases={cases} locale={locale} />
+    </div>
   </div>;
 }

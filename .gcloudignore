@@ -9,10 +9,9 @@ dist/
 dist-server/
 .vite/
 
-# Internal docs and test files (keep docs/feature-map.md for build-stage publication gate)
+# Internal docs (keep docs/feature-map.md for build-stage publication gate)
 docs/*
 !docs/feature-map.md
-tests/
 .env*
 
 # Development files

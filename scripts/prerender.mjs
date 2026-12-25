@@ -301,7 +301,7 @@ async function writePage(locale, page) {
   const html = template
     .replace('<!--app-head-->', headFor(locale, page))
     .replace('<!--app-html-->', appHtml)
-    .replace('<html lang="zh-Hant">', `<html lang="${lm.lang}">`);
+    .replace('<html lang="zh-Hant"', `<html lang="${lm.lang}"`);
   const path = pagePath(locale, page);
   const dir = join(dist, path);
   await mkdir(dir, { recursive: true });

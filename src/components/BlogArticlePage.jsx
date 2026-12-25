@@ -123,38 +123,42 @@ export default function BlogArticlePage({ slug }) {
 
   return (
     <article
-      className="blog-article-page"
+      className="blog-article-shell"
       data-blog-article={post.slug}
       data-blog-slug={post.slug}
       data-blog-lang={en ? 'en' : 'zh-TW'}
     >
-      <a className="blog-back" href={blogIndexHref}>
-        <ArrowLeft size={15} aria-hidden="true" />
-        <span>{en ? 'All technical articles' : '返回技術文章列表'}</span>
-      </a>
+      <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+        <div className="subpage-stage__in blog-article__head">
+          <a className="blog-back" href={blogIndexHref}>
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>{en ? 'All technical articles' : '返回技術文章列表'}</span>
+          </a>
 
-      <header className="blog-article__head">
-        <div className="blog-article__meta mono">
-          <span className="blog-card__cat">{post.category[locale]}</span>
-          <time dateTime={post.publishedAt} className="num">
-            {post.publishedAt}
-          </time>
-          <span className="num">{en ? `${minutes} min read` : `約 ${minutes} 分鐘閱讀`}</span>
-          <span className="blog-tag blog-tag--version">{post.versionBadge}</span>
-        </div>
+          <div className="blog-article__meta mono">
+            <span className="blog-card__cat">{post.category[locale]}</span>
+            <time dateTime={post.publishedAt} className="num">
+              {post.publishedAt}
+            </time>
+            <span className="num">{en ? `${minutes} min read` : `約 ${minutes} 分鐘閱讀`}</span>
+            <span className="blog-tag blog-tag--version">{post.versionBadge}</span>
+          </div>
 
-        <h1 className="blog-article__title">
-          <BlogInlineText nodes={item.title} />
-        </h1>
+          <h1 className="blog-article__title">
+            <BlogInlineText nodes={item.title} />
+          </h1>
 
-        <div className="blog-article__tags mono">
-          {post.tags.map((tag) => (
-            <span className="blog-tag" key={tag}>
-              {tag}
-            </span>
-          ))}
+          <div className="blog-article__tags mono">
+            {post.tags.map((tag) => (
+              <span className="blog-tag" key={tag}>
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
       </header>
+
+      <div className="blog-article-page">
 
       {post.notice && (
         <aside className="blog-notice" aria-label={en ? 'Version context note' : '版本更新提示'}>
@@ -291,6 +295,7 @@ export default function BlogArticlePage({ slug }) {
             </ol>
           </aside>
         )}
+      </div>
       </div>
     </article>
   );

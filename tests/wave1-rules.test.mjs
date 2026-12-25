@@ -186,8 +186,8 @@ test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and c
   assert.ok(indexHtml.includes('<script src="/plausible-init.js"></script>'));
   assert.ok(!indexHtml.includes('script.tagged-events.js'));
   assert.ok(!indexHtml.includes('data-domain='));
-  assert.ok(indexHtml.includes('content="#F1F3EE"'));
-  assert.ok(indexHtml.includes('content="#142126"'));
+  assert.ok(indexHtml.includes('content="#FFFFFF"'));
+  assert.ok(indexHtml.includes('content="#090A0D"'));
   assert.ok(indexHtml.includes('<meta name="author" content="嘟嘟數位科技有限公司" />'));
   assert.ok(indexHtml.includes('"postalCode":"806002"'));
   assert.ok(indexHtml.includes('"taxID":"94139082"'));

@@ -18,8 +18,8 @@ export default function AgentMatrix() {
         </h2>
         <p className="sect__lead">
           {en
-            ? 'Discovers skills, plugins, MCP servers, workspace or user instruction files, and settings hooks across seven coding-agent ecosystems with symlink containment and fail-closed limits.'
-            : '原生探索七大 AI Coding Agent 生態系的 skills、plugins、MCP 伺服器、規則檔與設定檔 hooks，內建符號連結隔離與 fail-closed 上限防護。'}
+            ? 'Discovers skills, plugins, MCP servers, rules, and hooks across seven coding-agent control planes under symlink containment.'
+            : '單次離線掃描 7 大 AI Coding Agent 的 skills、plugins、MCP、規則檔與 hooks，內建符號連結隔離。'}
         </p>
       </header>
 

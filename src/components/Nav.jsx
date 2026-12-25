@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { useT, useLocale, usePage } from '../locale.js';
 import { pagePath } from '../i18n.js';
 import { VettalonMark } from './Marks.jsx';
@@ -17,6 +17,8 @@ export default function Nav() {
   const page = usePage();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(true);
+  const [theme, setTheme] = useState('light');
   const [locationSuffix, setLocationSuffix] = useState('');
   const toggleRef = useRef(null);
 
@@ -25,6 +27,12 @@ export default function Nav() {
     const onScroll = () => setScrolled(window.scrollY > 8);
     sync();
     onScroll();
+
+    const prefersDark = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const currentAttr = document.documentElement.getAttribute('data-theme');
+    setTheme(currentAttr || (prefersDark ? 'dark' : 'light'));
+
     window.addEventListener('popstate', sync);
     window.addEventListener('hashchange', sync);
     window.addEventListener('vettalon:filters', sync);
@@ -37,6 +45,42 @@ export default function Nav() {
     };
   }, []);
 
+  // Dual-state sticky header: obsidian over .hero-stage / .subpage-stage,
+  // surgical white once scrolled into interior body content.
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const stage = document.querySelector('[data-hero-stage]');
+    if (!stage) {
+      setOverHero(false);
+      return undefined;
+    }
+
+    const checkPosition = () => {
+      const rect = stage.getBoundingClientRect();
+      setOverHero(rect.bottom > 64);
+    };
+    checkPosition();
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) setOverHero(entry.isIntersecting);
+        },
+        { rootMargin: '-64px 0px 0px 0px', threshold: 0 },
+      );
+      observer.observe(stage);
+      window.addEventListener('scroll', checkPosition, { passive: true });
+      return () => {
+        observer.disconnect();
+        window.removeEventListener('scroll', checkPosition);
+      };
+    }
+
+    window.addEventListener('scroll', checkPosition, { passive: true });
+    return () => window.removeEventListener('scroll', checkPosition);
+  }, [page]);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event) => {
@@ -46,29 +90,51 @@ export default function Nav() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+  };
+
   const home = pagePath(locale);
   const en = locale === 'en';
   const close = () => setOpen(false);
   const preserveQuery = page.startsWith('evidence') || page === 'rules';
+  const isOverObsidian = overHero || theme === 'dark';
 
   return (
-    <header className={`nav${open ? ' is-open' : ''}${scrolled ? ' is-scrolled' : ''}`}>
+    <header
+      className={`nav v3-nav${open ? ' is-open' : ''}${scrolled ? ' is-scrolled' : ''}${isOverObsidian ? ' is-over-hero' : ''}`}
+    >
       <div className="nav__in">
         <a className="nav__brand" href={home}>
-          <VettalonMark size={30} />
+          <VettalonMark size={28} />
           <span className="nav__word">Vettalon</span>
         </a>
-        <button
-          ref={toggleRef}
-          type="button"
-          className="nav__toggle"
-          aria-expanded={open}
-          aria-controls="site-menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          <span className="sr-only">{t.nav.menu}</span>
-        </button>
+        <div className="nav__mobile-actions">
+          <button
+            type="button"
+            className="nav__theme-btn nav__theme-btn--mobile"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark'
+              ? (en ? 'Switch to hybrid light interior' : '切換為純白內頁模式')
+              : (en ? 'Switch to full dark mode' : '切換為全黑閱讀模式')}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="nav__toggle"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            <span className="sr-only">{t.nav.menu}</span>
+          </button>
+        </div>
         <nav id="site-menu" className="nav__links" aria-label={en ? 'Main' : '主選單'}>
           <a href={pagePath(locale, 'rules')} onClick={close} aria-current={page === 'rules' ? 'page' : undefined}>
             {en ? 'Rules' : '規則百科'}
@@ -92,6 +158,17 @@ export default function Nav() {
           <a href={pagePath(locale, 'download')} onClick={close} aria-current={page === 'download' ? 'page' : undefined}>
             {en ? 'Download' : '下載'}
           </a>
+          <button
+            type="button"
+            className="nav__theme-btn nav__theme-btn--desktop"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark'
+              ? (en ? 'Switch to hybrid light interior' : '切換為純白內頁模式')
+              : (en ? 'Switch to full dark mode' : '切換為全黑閱讀模式')}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+          </button>
           <a
             className="nav__lang"
             href={preserveQuery ? pagePath(en ? 'zh' : 'en', page) + locationSuffix : otherLocaleHref(locale, page)}

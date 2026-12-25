@@ -331,13 +331,60 @@ test('all copy UI components route through copyText, show explicit failure feedb
   );
 });
 
-test('nginx.conf enforces HSTS, strict CSP without unsafe-inline or unsafe-eval, and omits deprecated X-XSS-Protection', async () => {
-  const nginx = await readFile('nginx.conf', 'utf8');
-  assert.match(nginx, /add_header\s+Strict-Transport-Security\s+"max-age=31536000"\s+always;/);
-  assert.doesNotMatch(nginx, /X-XSS-Protection/i);
+function stripNginxComments(source) {
+  let out = '';
+  let quote = null;
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      out += ch;
+      if (ch === '\\' && i + 1 < source.length) {
+        out += source[i + 1];
+        i += 1;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === '#') {
+      while (i < source.length && source[i] !== '\n') i += 1;
+      if (i < source.length) out += '\n';
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
 
-  const cspMatch = nginx.match(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/);
-  assert.ok(cspMatch, 'nginx.conf must declare Content-Security-Policy');
+function assertNginxSecurityConfig(source) {
+  const active = stripNginxComments(source);
+  const serverMatch = active.match(/\bserver\s*\{([\s\S]*)\}\s*$/);
+  assert.ok(serverMatch, 'nginx.conf must declare a server block');
+  // Strip location blocks to verify active directives declared directly at the server level.
+  const serverLevelOnly = serverMatch[1].replace(/location\s+[^{]+\{[^}]*\}/g, '');
+
+  assert.match(serverLevelOnly, /\babsolute_redirect\s+off;/, 'nginx.conf must set absolute_redirect off at server level');
+  assert.doesNotMatch(serverLevelOnly, /\babsolute_redirect\s+on;/, 'nginx.conf must not enable absolute_redirect on at server level');
+  assert.doesNotMatch(
+    serverLevelOnly,
+    /\badd_header_inherit\b/,
+    'nginx.conf must not override default add_header_inherit behavior at server level',
+  );
+  assert.doesNotMatch(active, /\badd_header_inherit\s+off\b/, 'nginx.conf must never disable add_header_inherit');
+  assert.match(serverLevelOnly, /add_header\s+Strict-Transport-Security\s+"max-age=31536000"\s+always;/);
+  assert.match(serverLevelOnly, /add_header\s+X-Frame-Options\s+"SAMEORIGIN"\s+always;/);
+  assert.match(serverLevelOnly, /add_header\s+X-Content-Type-Options\s+"nosniff"\s+always;/);
+  assert.match(serverLevelOnly, /add_header\s+Referrer-Policy\s+"strict-origin-when-cross-origin"\s+always;/);
+  assert.match(serverLevelOnly, /add_header\s+Permissions-Policy\s+"camera=\(\), microphone=\(\), geolocation=\(\)"\s+always;/);
+  assert.doesNotMatch(active, /X-XSS-Protection/i);
+
+  const cspMatch = serverLevelOnly.match(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/);
+  assert.ok(cspMatch, 'nginx.conf must declare Content-Security-Policy at server level');
   const csp = cspMatch[1];
   assert.doesNotMatch(csp, /'unsafe-inline'/i, 'CSP must not allow unsafe-inline');
   assert.doesNotMatch(csp, /'unsafe-eval'/i, 'CSP must not allow unsafe-eval');
@@ -353,6 +400,102 @@ test('nginx.conf enforces HSTS, strict CSP without unsafe-inline or unsafe-eval,
   assert.deepEqual(directives.get('form-action'), ["'self'"]);
   assert.deepEqual(directives.get('object-src'), ["'none'"]);
   assert.deepEqual(directives.get('frame-ancestors'), ["'self'"]);
+
+  // Exact 301 redirects use a strict whole-block allowlist so no extra directive
+  // (such as add_header_inherit off, add_header, or absolute_redirect) can disable inheritance.
+  const expectedRedirects = [
+    ['/security', '/support/'],
+    ['/security/', '/support/'],
+    ['/en/security', '/en/support/'],
+    ['/en/security/', '/en/support/'],
+    ['/security.txt', '/.well-known/security.txt'],
+  ];
+  for (const [fromPath, toPath] of expectedRedirects) {
+    const escapedFrom = fromPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const matches = [...active.matchAll(new RegExp(`location\\s*=\\s*${escapedFrom}\\s*\\{([^}]*)\\}`, 'g'))];
+    assert.equal(matches.length, 1, `nginx.conf must define exactly one exact redirect location for ${fromPath}`);
+    const normalizedBody = matches[0][1].trim().replace(/\s+/g, ' ');
+    assert.equal(
+      normalizedBody,
+      `return 301 ${toPath};`,
+      `${fromPath} redirect must contain only "return 301 ${toPath};" to strictly inherit server headers and absolute_redirect off`,
+    );
+  }
+}
+
+test('nginx.conf enforces server-level security headers, absolute_redirect off, strict CSP without unsafe-inline or unsafe-eval, and redirects /security paths to /support/', async () => {
+  const nginx = await readFile('nginx.conf', 'utf8');
+  assertNginxSecurityConfig(nginx);
+});
+
+test('nginx security validator strips comments quote-awarely and rejects commented-out directives or redirect overrides', async () => {
+  // Quote-aware comment stripping preserves # inside single/double quotes and strips unquoted comments (including apostrophes).
+  const sample = [
+    "# don't match commented directive",
+    'add_header X-Hash "a#b" \'c#d\'; # trailing comment',
+    'add_header X-Esc "quote \\" # still inside"; # outside',
+  ].join('\n');
+  assert.equal(
+    stripNginxComments(sample),
+    '\nadd_header X-Hash "a#b" \'c#d\'; \nadd_header X-Esc "quote \\" # still inside"; ',
+  );
+
+  const nginx = await readFile('nginx.conf', 'utf8');
+
+  // Commenting out absolute_redirect off; must fail validation.
+  const commentedRedirect = nginx.replace('absolute_redirect off;', '# absolute_redirect off;');
+  assert.notEqual(commentedRedirect, nginx);
+  assert.throws(() => assertNginxSecurityConfig(commentedRedirect), /absolute_redirect off/);
+
+  // Disabling or overriding add_header_inherit at server level must fail validation.
+  const serverInheritOff = nginx.replace(
+    'absolute_redirect off;',
+    'absolute_redirect off;\n    add_header_inherit off;',
+  );
+  assert.throws(() => assertNginxSecurityConfig(serverInheritOff), /add_header_inherit/);
+
+  const serverInheritMerge = nginx.replace(
+    'absolute_redirect off;',
+    'absolute_redirect off;\n    add_header_inherit merge;',
+  );
+  assert.throws(() => assertNginxSecurityConfig(serverInheritMerge), /add_header_inherit/);
+
+  // Commenting out HSTS or CSP must fail validation.
+  const commentedHsts = nginx.replace('add_header Strict-Transport-Security', '# add_header Strict-Transport-Security');
+  assert.throws(() => assertNginxSecurityConfig(commentedHsts), /Strict-Transport-Security/);
+
+  const commentedCsp = nginx.replace('add_header Content-Security-Policy', '# add_header Content-Security-Policy');
+  assert.throws(() => assertNginxSecurityConfig(commentedCsp), /Content-Security-Policy/);
+
+  // Adding add_header_inherit off; to any of the five exact 301 redirect locations must fail validation.
+  for (const [fromPath, toPath] of [
+    ['/security', '/support/'],
+    ['/security/', '/support/'],
+    ['/en/security', '/en/support/'],
+    ['/en/security/', '/en/support/'],
+    ['/security.txt', '/.well-known/security.txt'],
+  ]) {
+    const targetBlock = `location = ${fromPath} {\n        return 301 ${toPath};`;
+    assert.ok(nginx.includes(targetBlock), `expected block for ${fromPath}`);
+    const mutated = nginx.replace(
+      targetBlock,
+      `location = ${fromPath} {\n        add_header_inherit off;\n        return 301 ${toPath};`,
+    );
+    assert.throws(() => assertNginxSecurityConfig(mutated), /add_header_inherit|must contain only/);
+  }
+
+  // Overriding absolute_redirect or add_header inside a /security/ redirect location must fail validation.
+  const overriddenRedirect = nginx.replace(
+    'location = /security/ {\n        return 301 /support/;',
+    'location = /security/ {\n        absolute_redirect on;\n        return 301 /support/;',
+  );
+  assert.throws(() => assertNginxSecurityConfig(overriddenRedirect), /must contain only/);
+
+  const overriddenHeader = nginx.replace(
+    'location = /security/ {\n        return 301 /support/;',
+    'location = /security/ {\n        add_header X-Custom "1";\n        return 301 /support/;',
+  );
+  assert.throws(() => assertNginxSecurityConfig(overriddenHeader), /must contain only/);
 });
 
 test('Dockerfile uses multi-stage build from source, includes docs/feature-map.md in build stage, and ignore files preserve it', async () => {
@@ -360,10 +503,10 @@ test('Dockerfile uses multi-stage build from source, includes docs/feature-map.m
   assert.match(dockerfile, /FROM\s+node:(22|24)[^\n]*\s+AS\s+build/i);
   assert.match(dockerfile, /npm ci/);
   assert.match(dockerfile, /COPY\s+docs\/feature-map\.md\s+\.\/docs\/feature-map\.md/);
-  assert.match(dockerfile, /npm run build/);
+  assert.match(dockerfile, /npm run check/);
   assert.ok(
-    dockerfile.indexOf('COPY docs/feature-map.md ./docs/feature-map.md') < dockerfile.indexOf('npm run build'),
-    'Dockerfile must copy docs/feature-map.md before running npm run build',
+    dockerfile.indexOf('COPY docs/feature-map.md ./docs/feature-map.md') < dockerfile.indexOf('npm run check'),
+    'Dockerfile must copy docs/feature-map.md before running npm run check',
   );
   assert.match(dockerfile, /COPY\s+--from=build\s+\/app\/dist\/\s+\/usr\/share\/nginx\/html\//);
   assert.doesNotMatch(dockerfile, /^COPY\s+dist\//m, 'Dockerfile must never copy host dist/ directly');
@@ -400,40 +543,195 @@ test('plausible-init.js explicitly disables auto-capture options while preservin
   }
 });
 
-test('legal, privacy, download, and FAQ copy include accurate Wave 1A disclosures without unverified air-gapped claims', async () => {
+test('legal, privacy, download, and FAQ copy include accurate legal A-area disclosures without B-area or unverified claims', async () => {
+  const forbiddenBArea = /offline-license-clock\.json|anti-rollback|Founding 10|louis\.li@dudustudio\.monster|30 天離線快取|30-day offline grace cache|Ed25519/i;
+  const stripTags = (html) => html.replace(/<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+
   for (const locale of ['zh', 'en']) {
     const privacyText = JSON.stringify(legal[locale].privacy);
-    assert.match(privacyText, /94139082/, `${locale} privacy missing tax ID`);
-    assert.match(privacyText, /--online/, `${locale} privacy missing --online`);
-    assert.match(privacyText, /DC004/, `${locale} privacy missing DC004`);
-    assert.match(privacyText, /DC005/, `${locale} privacy missing DC005`);
-    assert.match(privacyText, /MC008/, `${locale} privacy missing MC008`);
-    assert.match(privacyText, /registry\.npmjs\.org/, `${locale} privacy missing npm registry`);
-    assert.match(privacyText, /pypi\.org/, `${locale} privacy missing PyPI`);
-    assert.match(privacyText, /crates\.io/, `${locale} privacy missing crates.io`);
-    assert.match(privacyText, /api\.osv\.dev/, `${locale} privacy missing api.osv.dev`);
-    assert.match(privacyText, /toolchain audit/, `${locale} privacy missing default offline toolchain audit`);
-    assert.match(privacyText, /deps-check/, `${locale} privacy missing default offline deps-check`);
-    assert.match(privacyText, /vettalon-releases/, `${locale} privacy missing desktop updater endpoint`);
-    assert.match(privacyText, /api\.polar\.sh\/v1\/customer-portal\/license-keys\/activate/, `${locale} privacy missing Polar activate endpoint`);
-    assert.match(privacyText, /validate/, `${locale} privacy missing Polar validate operation`);
-    assert.match(privacyText, /deactivate/, `${locale} privacy missing Polar deactivate operation`);
-    assert.match(privacyText, /activation ID/i, `${locale} privacy missing activation ID disclosure`);
-    assert.match(privacyText, /~\/\.vettalon/, `${locale} privacy missing ~/.vettalon cache path`);
-    assert.doesNotMatch(privacyText, /offline-license-clock\.json|anti-rollback/i, `${locale} privacy must not claim unverified air-gapped clock file`);
-    assert.match(privacyText, /blog-metrics\.js/, `${locale} privacy missing blog-metrics.js disclosure`);
-    assert.match(privacyText, /blog_read_50/, `${locale} privacy missing blog_read_50`);
-    assert.match(privacyText, /blog_read_90/, `${locale} privacy missing blog_read_90`);
-    assert.match(privacyText, /blog_engaged_2m/, `${locale} privacy missing blog_engaged_2m`);
-    assert.match(privacyText, /blog_cta_click/, `${locale} privacy missing blog_cta_click`);
+    const privacySec1 = JSON.stringify(legal[locale].privacy.sections[0]);
+    const productParas = legal[locale].privacy.sections[1].p;
+    const licenseParas = legal[locale].privacy.sections[2].p;
+    const privacySec4 = JSON.stringify(legal[locale].privacy.sections[3]);
+
+    assert.equal(productParas.length, 7, `${locale} privacy section 2 should separate each data-flow path into its own paragraph`);
+    assert.match(
+      privacySec1,
+      locale === 'zh' ? /統一編號：94139082/ : /Taiwan Business Tax ID: 94139082/,
+      `${locale} privacy section 1 missing formatted tax ID`,
+    );
+
+    // Paragraph 0: deterministic offline commands and scoped Docker container execution phase with asset/prep/LLM exceptions.
+    const [pOffline, pOnline, pByok, pJev, pMalIndex, pHunt, pUpdater] = productParas;
+    assert.match(pOffline, /toolchain audit/, `${locale} offline para missing toolchain audit`);
+    assert.match(pOffline, /toolchain pin/, `${locale} offline para missing toolchain pin`);
+    assert.match(pOffline, /deps-check/, `${locale} offline para missing deps-check`);
+    assert.match(pOffline, /vettalon\.policy\.toml/, `${locale} offline para missing vettalon.policy.toml`);
+    assert.match(pOffline, /VerifiedGate/, `${locale} offline para missing VerifiedGate`);
+    assert.match(
+      pOffline,
+      locale === 'zh' ? /容器執行階段/ : /container execution phase/,
+      `${locale} offline para must scope Docker offline claim to container execution phase`,
+    );
+    assert.match(
+      pOffline,
+      locale === 'zh' ? /備妥容器映像與相依資產/ : /container images and dependencies are prepared locally/,
+      `${locale} offline para must state pre-prepared local assets condition`,
+    );
+    assert.match(
+      pOffline,
+      locale === 'zh' ? /Node 目標於相依準備階段可能連線 npm/ : /Node targets may contact npm during dependency preparation/,
+      `${locale} offline para must disclose Node/npm dependency preparation exception`,
+    );
+    assert.match(
+      pOffline,
+      locale === 'zh' ? /選配驗證流程可能先將選取程式碼與上下文傳送至使用者設定之模型/ : /optional verification flows combined with scanning may first send selected code and context to user-configured models/,
+      `${locale} offline para must disclose optional model-call exception`,
+    );
+
+    // Paragraph 1: opt-in --online (deps-check / toolchain audit) with config-identifiable private registry/scope exclusion.
+    assert.match(pOnline, /deps-check --online/, `${locale} --online para missing deps-check --online`);
+    assert.match(pOnline, /toolchain audit --online/, `${locale} --online para missing toolchain audit --online`);
+    assert.match(pOnline, /DC004/, `${locale} --online para missing DC004`);
+    assert.match(pOnline, /DC005/, `${locale} --online para missing DC005`);
+    assert.match(pOnline, /MC008/, `${locale} --online para missing MC008`);
+    assert.match(pOnline, /registry\.npmjs\.org/, `${locale} --online para missing npm registry`);
+    assert.match(pOnline, /pypi\.org/, `${locale} --online para missing PyPI`);
+    assert.match(pOnline, /crates\.io/, `${locale} --online para missing crates.io`);
+    assert.match(pOnline, /api\.osv\.dev/, `${locale} --online para missing api.osv.dev`);
+    assert.match(
+      pOnline,
+      locale === 'zh' ? /依設定排除可辨識之私有登錄處與排除 scope/ : /excluding private registries and excluded scopes identifiable from your configuration/,
+      `${locale} --online para must bound private-scope exclusion to config-identifiable registries/scopes`,
+    );
+
+    // Paragraph 2 & 3: BYOK LLM and --rank jev.
+    assert.match(pByok, /BYOK/, `${locale} BYOK para missing BYOK`);
+    assert.match(pByok, /Ollama/, `${locale} BYOK para missing Ollama`);
+    assert.match(pJev, /--rank jev/, `${locale} Jev para missing --rank jev`);
+    assert.match(pJev, /TypeSafe AI, Inc\./, `${locale} Jev para missing TypeSafe AI, Inc.`);
+    assert.match(pJev, /https:\/\/api\.typesafe\.ai/, `${locale} Jev para missing api.typesafe.ai`);
+
+    // Paragraph 4: mal-index update (OSV GCS zip by default + --from-file offline).
+    assert.match(pMalIndex, /mal-index update/, `${locale} mal-index para missing mal-index update`);
+    assert.match(
+      pMalIndex,
+      /osv-vulnerabilities\.storage\.googleapis\.com\/<ecosystem>\/all\.zip/,
+      `${locale} mal-index para missing default OSV all.zip endpoint`,
+    );
+    assert.match(pMalIndex, /--from-file/, `${locale} mal-index para missing --from-file offline option`);
+
+    // Paragraph 5: hunt (public registries + OSV + third-party package source sent to configured AI model during deep review; no private-scope guarantee).
+    assert.match(pHunt, /`hunt`/, `${locale} hunt para missing hunt`);
+    assert.match(pHunt, /crates\.io/, `${locale} hunt para missing crates.io`);
+    assert.match(pHunt, /registry\.npmjs\.org/, `${locale} hunt para missing registry.npmjs.org`);
+    assert.match(pHunt, /pypi\.org/, `${locale} hunt para missing pypi.org`);
+    assert.match(pHunt, /proxy\.golang\.org/, `${locale} hunt para missing proxy.golang.org`);
+    assert.match(pHunt, /api\.osv\.dev/, `${locale} hunt para missing api.osv.dev`);
+    assert.match(
+      pHunt,
+      locale === 'zh' ? /第三方套件之原始碼與上下文傳送至使用者選用之 AI 模型/ : /sends that third-party package source code and context to the AI model you configure/,
+      `${locale} hunt para must disclose sending third-party package source/context to configured AI model`,
+    );
+    assert.match(
+      pHunt,
+      locale === 'zh' ? /不提供私有 scope 排除保證/ : /does not carry a private-scope exclusion guarantee/,
+      `${locale} hunt para must explicitly disclaim --online private-scope guarantee`,
+    );
+
+    // Paragraph 6: Desktop 0.7.0 updater (HTTPS latest.json on startup + manual checks; Minisign verifies downloaded update package and signed version; no disable toggle).
+    assert.match(
+      pUpdater,
+      locale === 'zh' ? /支援內建更新的平台啟動時，會透過 HTTPS 自動連線/ : /On platforms supporting in-app updates, Desktop 0\.7\.0 automatically checks for updates over HTTPS on startup/,
+      `${locale} updater para must state HTTPS startup check on platforms supporting in-app updates`,
+    );
+    assert.match(
+      pUpdater,
+      locale === 'zh' ? /使用期間亦可手動檢查/ : /manual checks during use/,
+      `${locale} updater para must state manual checks during use`,
+    );
+    assert.match(
+      pUpdater,
+      /https:\/\/github\.com\/zhixuli0406\/vettalon-releases\/releases\/latest\/download\/latest\.json/,
+      `${locale} updater para missing pinned latest.json endpoint`,
+    );
+    assert.match(pUpdater, /release-assets\.githubusercontent\.com/, `${locale} updater para missing release-assets endpoint`);
+    assert.match(
+      pUpdater,
+      locale === 'zh' ? /下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本/ : /after downloading an update package from `release-assets\.githubusercontent\.com`, Minisign verifies the downloaded update package and its signed version/,
+      `${locale} updater para must state Minisign verifies downloaded update package and its signed version (not latest.json)`,
+    );
+    assert.doesNotMatch(
+      pUpdater,
+      /Minisign 簽章版本資訊|Minisign-signed version metadata/,
+      `${locale} updater para must not imply latest.json metadata itself is Minisign-verified`,
+    );
+    assert.match(
+      pUpdater,
+      locale === 'zh' ? /安裝前一律徵求使用者確認/ : /always asks before installation/,
+      `${locale} updater para missing install confirmation`,
+    );
+    assert.match(
+      pUpdater,
+      locale === 'zh' ? /Desktop 0\.7\.0 版本尚未提供關閉自動更新檢查之設定開關/ : /Desktop 0\.7\.0 does not currently provide a setting to disable automatic update checks/,
+      `${locale} updater para must honestly state Desktop 0.7.0 has no auto-update disable toggle`,
+    );
+
+    // Section 3: Polar activate/validate/deactivate + ~/.vettalon local cache.
+    const licenseText = JSON.stringify(licenseParas);
+    assert.match(licenseText, /api\.polar\.sh\/v1\/customer-portal\/license-keys\/activate/, `${locale} privacy missing Polar activate endpoint`);
+    assert.match(licenseText, /validate/, `${locale} privacy missing Polar validate operation`);
+    assert.match(licenseText, /deactivate/, `${locale} privacy missing Polar deactivate operation`);
+    assert.match(licenseText, /activation ID/i, `${locale} privacy missing activation ID disclosure`);
+    assert.match(licenseText, /~\/\.vettalon/, `${locale} privacy missing ~/.vettalon cache path`);
+    assert.doesNotMatch(privacyText, forbiddenBArea, `${locale} privacy must not contain B-area or unverified claims`);
+
+    // Section 4: Plausible + cookieless blog-metrics.js.
+    assert.match(privacySec4, /Plausible Analytics/, `${locale} privacy section 4 missing Plausible Analytics`);
+    assert.match(privacySec4, /blog-metrics\.js/, `${locale} privacy section 4 missing blog-metrics.js disclosure`);
+    assert.match(privacySec4, /blog_read_50/, `${locale} privacy section 4 missing blog_read_50`);
+    assert.match(privacySec4, /blog_read_90/, `${locale} privacy section 4 missing blog_read_90`);
+    assert.match(privacySec4, /blog_engaged_2m/, `${locale} privacy section 4 missing blog_engaged_2m`);
+    assert.match(privacySec4, /blog_cta_click/, `${locale} privacy section 4 missing blog_cta_click`);
+    assert.match(
+      privacySec4,
+      locale === 'zh' ? /閱讀深度與停留時間彙總事件/ : /aggregated reading-depth and dwell-time events/,
+      `${locale} privacy section 4 missing reading-depth and dwell-time disclosure`,
+    );
+    assert.match(
+      privacySec4,
+      locale === 'zh' ? /不跨站追蹤、不使用廣告 Cookie/ : /without cross-site tracking or advertising cookies/,
+      `${locale} privacy section 4 missing no-tracking / no-ad-cookie disclosure`,
+    );
 
     const termsText = JSON.stringify(legal[locale].terms);
-    assert.match(termsText, /94139082/, `${locale} terms missing tax ID`);
+    const termsSec1 = JSON.stringify(legal[locale].terms.sections[0]);
+    assert.match(
+      termsSec1,
+      locale === 'zh' ? /統一編號：94139082/ : /Taiwan Business Tax ID: 94139082/,
+      `${locale} terms section 1 missing formatted tax ID`,
+    );
     assert.match(termsText, /vettalon\.policy\.toml/, `${locale} terms missing Policy-as-Code`);
     assert.match(termsText, /break-glass/, `${locale} terms missing CI break-glass disclaimer`);
     assert.match(termsText, /ISO\/IEC 27001/, `${locale} terms missing ISO 27001 disclaimer`);
     assert.match(termsText, /SOC 2/, `${locale} terms missing SOC 2 disclaimer`);
     assert.match(termsText, /EU AI Act/, `${locale} terms missing EU AI Act disclaimer`);
+    assert.match(
+      termsText,
+      locale === 'zh' ? /控制項對照標籤/ : /control mapping labels/,
+      `${locale} terms missing control mapping labels disclaimer`,
+    );
+    assert.match(
+      termsText,
+      locale === 'zh' ? /CE 符合性評鑑/ : /CE conformity assessment/,
+      `${locale} terms missing CE conformity assessment disclaimer`,
+    );
+    assert.match(
+      termsText,
+      locale === 'zh' ? /亦不構成零誤報或零漏報之保證/ : /do not guarantee zero false positives or zero false negatives/,
+      `${locale} terms missing zero false-positive/false-negative disclaimer`,
+    );
+    assert.doesNotMatch(termsText, forbiddenBArea, `${locale} terms must not contain B-area or unverified claims`);
 
     const jevFaq = content[locale].faq.items.find((it) => /Jev/.test(it.q));
     assert.ok(jevFaq, `${locale} FAQ missing Jev entry`);
@@ -450,21 +748,80 @@ test('legal, privacy, download, and FAQ copy include accurate Wave 1A disclosure
   assert.match(enPrivacy, /`label` field containing operating system information/);
   assert.match(enPrivacy, /activation ID/);
 
-  // Prerendered privacy HTML must contain the accurate disclosures and omit unverified claims.
-  for (const file of ['dist/privacy/index.html', 'dist/en/privacy/index.html']) {
+  // Prerendered legal HTML must lock each disclosure into its own rendered paragraph inside <article class="legal">.
+  for (const [locale, file] of [['zh', 'dist/privacy/index.html'], ['en', 'dist/en/privacy/index.html']]) {
     const html = await readFile(file, 'utf8');
-    assert.ok(html.includes('94139082'), `${file} missing 94139082`);
-    assert.ok(html.includes('blog-metrics.js'), `${file} missing blog-metrics.js`);
-    assert.ok(html.includes('--online'), `${file} missing --online`);
-    assert.ok(html.includes('~/.vettalon'), `${file} missing ~/.vettalon`);
-    assert.ok(html.includes('label'), `${file} missing Polar label disclosure`);
-    assert.doesNotMatch(html, /offline-license-clock\.json|anti-rollback/i, `${file} must not claim unverified air-gapped clock file`);
+    const articleMatch = html.match(/<article class="legal">([\s\S]*?)<\/article>/);
+    assert.ok(articleMatch, `${file} missing <article class="legal">`);
+    const articleHtml = articleMatch[1];
+    const sections = [...articleHtml.matchAll(/<section class="legal__sect">([\s\S]*?)<\/section>/g)].map((m) => m[1]);
+    assert.ok(sections.length >= 4, `${file} should render at least 4 legal sections`);
+
+    const sec1Text = stripTags(sections[0]);
+    const sec2Paras = [...sections[1].matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => stripTags(m[1]));
+    const sec3Text = stripTags(sections[2]);
+    const sec4Text = stripTags(sections[3]);
+
+    assert.ok(sec1Text.includes(locale === 'zh' ? '統一編號：94139082' : 'Taiwan Business Tax ID: 94139082'), `${file} sec1 missing formatted tax ID`);
+    assert.equal(sec2Paras.length, 7, `${file} sec2 should render 7 distinct paragraphs`);
+    assert.ok(sec2Paras[0].includes('VerifiedGate') && sec2Paras[0].includes('npm'), `${file} sec2 p0 missing scoped offline & npm prep exception`);
+    assert.ok(sec2Paras[1].includes('deps-check --online') && sec2Paras[1].includes('api.osv.dev'), `${file} sec2 p1 missing --online endpoints`);
+    assert.ok(sec2Paras[4].includes('mal-index update') && sec2Paras[4].includes('osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip') && sec2Paras[4].includes('--from-file'), `${file} sec2 p4 missing mal-index update disclosure`);
+    assert.ok(sec2Paras[5].includes('hunt') && sec2Paras[5].includes('api.osv.dev') && (locale === 'zh' ? sec2Paras[5].includes('第三方套件之原始碼與上下文') : sec2Paras[5].includes('third-party package source code and context')), `${file} sec2 p5 missing hunt source-transmission disclosure`);
+    assert.ok(sec2Paras[6].includes('latest.json') && sec2Paras[6].includes('release-assets.githubusercontent.com') && sec2Paras[6].includes('Minisign') && (locale === 'zh' ? sec2Paras[6].includes('下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本') : sec2Paras[6].includes('Minisign verifies the downloaded update package and its signed version')), `${file} sec2 p6 missing accurate Desktop 0.7.0 updater & Minisign verification disclosure`);
+    assert.ok(sec3Text.includes('~/.vettalon') && sec3Text.includes('label'), `${file} sec3 missing Polar label / ~/.vettalon`);
+    assert.ok(sec4Text.includes('blog-metrics.js') && sec4Text.includes('Plausible Analytics'), `${file} sec4 missing blog-metrics.js / Plausible`);
+    assert.doesNotMatch(html, forbiddenBArea, `${file} must not contain B-area or unverified claims`);
   }
 
-  // Download page must describe Team seats as named users and use rel="noopener noreferrer" on external download links.
+  for (const [locale, file] of [['zh', 'dist/terms/index.html'], ['en', 'dist/en/terms/index.html']]) {
+    const html = await readFile(file, 'utf8');
+    const articleMatch = html.match(/<article class="legal">([\s\S]*?)<\/article>/);
+    assert.ok(articleMatch, `${file} missing <article class="legal">`);
+    const articleText = stripTags(articleMatch[1]);
+    assert.ok(articleText.includes(locale === 'zh' ? '統一編號：94139082' : 'Taiwan Business Tax ID: 94139082'), `${file} missing formatted tax ID`);
+    assert.ok(articleText.includes('vettalon.policy.toml'), `${file} missing vettalon.policy.toml`);
+    assert.ok(articleText.includes('break-glass'), `${file} missing break-glass`);
+    assert.ok(articleText.includes(locale === 'zh' ? 'CE 符合性評鑑' : 'CE conformity assessment'), `${file} missing CE conformity assessment disclaimer`);
+    assert.doesNotMatch(html, forbiddenBArea, `${file} must not contain B-area or unverified claims`);
+  }
+
+  // Download page must describe Team seats as named users, clarify Apache-2.0 CLI boundary with Python/JS/TS verification scope, and use rel="noopener noreferrer".
   assert.match(downloadCopy.zh.install.activate, /10 位具名使用者/);
-  assert.doesNotMatch(downloadCopy.zh.install.activate, /Team 可啟用 10 台/);
+  assert.doesNotMatch(JSON.stringify(downloadCopy.zh), /10 台裝置|Team 可啟用 10 台/);
+  assert.match(downloadCopy.zh.cli.body, /Apache-2\.0/);
+  assert.match(downloadCopy.zh.cli.body, /Python、JavaScript 與 TypeScript/);
+  assert.match(downloadCopy.zh.cli.body, /非付費桌面版獨佔/);
   assert.match(downloadCopy.en.install.activate, /10 named users/);
+  assert.doesNotMatch(JSON.stringify(downloadCopy.en), /10 devices/i);
+  assert.match(downloadCopy.en.cli.body, /Apache-2\.0/);
+  assert.match(downloadCopy.en.cli.body, /Python, JavaScript, and TypeScript/);
+  assert.match(downloadCopy.en.cli.body, /none of these core capabilities are exclusive to the paid desktop app/i);
+
+  // Lock prerendered /download/ assertions strictly to the rendered CLI block (never satisfied by JSON-LD).
+  for (const [locale, file] of [['zh', 'dist/download/index.html'], ['en', 'dist/en/download/index.html']]) {
+    const html = await readFile(file, 'utf8');
+    const articleMatch = html.match(/<article class="download">([\s\S]*?)<\/article>/);
+    assert.ok(articleMatch, `${file} missing <article class="download">`);
+    const articleHtml = articleMatch[1];
+    const cliHeading = downloadCopy[locale].cli.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const cliBlockMatch = articleHtml.match(new RegExp(`<h2 class="download__h2">${cliHeading}</h2><p>([\\s\\S]*?)</p><pre class="download__cmd"><code>([\\s\\S]*?)</code></pre>`));
+    assert.ok(cliBlockMatch, `${file} missing rendered CLI block`);
+    const cliBodyText = stripTags(cliBlockMatch[1]);
+    assert.ok(cliBodyText.includes('Apache-2.0'), `${file} CLI block missing Apache-2.0`);
+    assert.ok(
+      cliBodyText.includes(locale === 'zh' ? 'Python、JavaScript 與 TypeScript' : 'Python, JavaScript, and TypeScript'),
+      `${file} CLI block missing Python/JavaScript/TypeScript verification scope`,
+    );
+    assert.ok(
+      cliBodyText.includes(locale === 'zh' ? '非付費桌面版獨佔' : 'none of these core capabilities are exclusive to the paid desktop app'),
+      `${file} CLI block missing non-exclusivity boundary`,
+    );
+
+    const articleText = stripTags(articleHtml);
+    assert.ok(articleText.includes(locale === 'zh' ? '10 位具名使用者' : '10 named users'), `${file} article missing named-users wording`);
+    assert.doesNotMatch(articleText, /10 台裝置|10 devices/i, `${file} must not misstate Team seats as devices`);
+  }
 
   const downloadSrc = await readFile('src/components/DownloadPage.jsx', 'utf8');
   const downloadAnchors = downloadSrc.match(/<a\b[^>]*>/g) || [];

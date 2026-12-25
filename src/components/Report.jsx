@@ -13,8 +13,8 @@ export default function Report() {
         </h2>
         <p className="sect__lead">
           {en
-            ? 'This is the CLI example published in the project README. It records candidates, refutations, coverage, and cross-family review.'
-            : '這是專案 README 公開的 CLI 範例，保留候選、證偽、覆蓋範圍與跨家族覆核紀錄。'}
+            ? 'Published README CLI output preserving candidates, refutations, coverage, and cross-family review.'
+            : '專案 README 公開 CLI 範例，完整保留候選、證偽、覆蓋範圍與跨家族覆核紀錄。'}
         </p>
         <a className="link" href={GITHUB + '#sample-output'} target="_blank" rel="noopener noreferrer">
           {en ? 'Inspect the source on GitHub' : '到 GitHub 核對來源'}

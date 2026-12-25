@@ -68,7 +68,7 @@ export const legal = {
             '你只能用 Vettalon 稽核你擁有，或已取得明確授權可測試的程式碼與系統。',
             '供應鏈獵捕模式審查的是公開發佈的第三方套件原始碼。Vettalon 只產生漏洞揭露草稿，不會自動送出；是否送出、送給誰，由你決定，並由你負責遵守各專案的揭露政策與相關法律。',
             '禁止將 Vettalon 用於未經授權存取他人系統或資料，或用於任何違法用途。沙箱 PoC 只在你本機的隔離容器內執行，不得改用來攻擊第三方系統。',
-            '組織與個人透過 Policy-as-Code（`vettalon.policy.toml`）設定之自訂 allowlist、CI 阻斷門檻調整或緊急覆寫（CI break-glass）均由使用者自行審核與承擔風險。',
+            '組織與個人透過 Policy-as-Code（`vettalon.policy.toml`）設定之自訂 allowlist、CI 阻斷門檻調整或緊急覆寫（CI break-glass）均由使用者或客戶自行核准、設定並承擔風險與責任。',
           ],
         },
         {
@@ -81,7 +81,7 @@ export const legal = {
           h: '8. 結果的性質與免責',
           p: [
             'AI 與靜態分析都可能漏報或誤報。Vettalon 的報告是協助人工判斷的參考資料，不保證程式碼沒有漏洞，也不能取代專業資安人員的判斷。',
-            'Vettalon 產出之報告、SARIF 與佐證技術證據僅供內部治理與稽核準備參考，不構成 ISO/IEC 27001、SOC 2 或 EU AI Act 之官方認證、符合性評鑑、第三方確信（Attestation）或法律意見。',
+            'Vettalon 軟體、產出之報告、SARIF、佐證技術證據與控制項對照標籤（含 ISO/IEC 27001、SOC 2、EU AI Act 對照）僅供內部治理與稽核準備參考，不等同於任何法規認證、CE 符合性評鑑、第三方確信（Attestation）或法律意見，亦不構成零誤報或零漏報之保證。',
             '在法律允許的範圍內，付費產品依「現狀」提供，我們不提供適售性、特定用途適用性等任何明示或默示的保證。',
           ],
         },
@@ -122,12 +122,13 @@ export const legal = {
         {
           h: '2. Vettalon 產品本身',
           p: [
-            'Vettalon 在你的電腦上執行，預設不連網，也不回傳使用統計或遙測資料。你的程式碼與掃描報告存在你自己的機器上，不會傳給我們。預設 100% 本機離線、零 LLM 呼叫之命令包含 `toolchain audit`、`toolchain pin`、`deps-check` 預設模式與單倉 `vettalon.policy.toml` 本地規則檢查。',
-            '自 CLI `v0.11+` 起，僅於使用者主動加上選配參數 `--online` 時，規則 `DC004`、`DC005` 與 `MC008` 才會自本機連線至公開套件登錄處（`registry.npmjs.org`、`pypi.org`、`crates.io`）與弱點資料庫（`api.osv.dev`），且僅傳送公開套件名稱與版本號，不傳送原始碼正文。',
-            '你啟用 AI 審查時，程式碼片段會從你的機器直接送到你設定的模型供應商，這部分受該供應商的隱私權政策規範。若你設定的模型全部在本機執行（例如 Ollama），程式碼就不會離開你的機器。',
-            '若您主動啟用選配之 `--rank jev` 模組排序功能（預設關閉），CLI 僅會將模組路徑、檔案大小、進入點與 git 熱度等結構中繼資料（metadata，不含原始碼內容）傳送至由 TypeSafe AI, Inc. 營運之 Jev API 端點（預設為 `https://api.typesafe.ai`）。該傳輸與處理適用 TypeSafe AI, Inc. 之隱私權政策與條款（請見 `https://typesafe.ai` 網站法務頁）。若未主動指定該選項，工具不會連線至該端點。',
-            '供應鏈獵捕模式會連到套件登錄處（crates.io、npm、PyPI、Go proxy）與 OSV 漏洞資料庫（`api.osv.dev`），只送出相依套件的名稱與版本號。',
-            '桌面 App（Desktop App）啟動與使用期間會自動連線至釘選端點（`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json` 及 `release-assets.githubusercontent.com`）檢查並下載經 Minisign 簽章驗證之更新包，不傳送遙測或崩潰紀錄，且安裝前一律徵求使用者確認；現行 Desktop 0.7.0 尚無關閉自動更新檢查之開關。',
+            'Vettalon 在你的電腦上執行，預設不回傳使用統計或遙測資料；你的程式碼與掃描報告存在你自己的機器上，不會傳給我們。預設確定 100% 本機離線、零 LLM 呼叫且不傳送原始碼之命令包含 `toolchain audit`、`toolchain pin`、預設離線模式之 `deps-check`、單倉 `vettalon.policy.toml` 本地規則檢查與 `VerifiedGate`（Verified-Only 實證閘門，`vettalon.gate/1`）；Docker 隔離沙箱之「容器執行階段」本身亦採斷網執行，但須先於本機備妥容器映像與相依資產（例外：Node 目標於相依準備階段可能連線 npm，且結合掃描之選配驗證流程可能先將選取程式碼與上下文傳送至使用者設定之模型）。',
+            '自 CLI `v0.11+` 起，僅於使用者主動加上選配參數 `--online` 時，`deps-check --online` 與 `toolchain audit --online`（規則 `DC004`、`DC005` 與 `MC008`）才會自本機連線至公開套件登錄處（`registry.npmjs.org`、`pypi.org`、`crates.io`）與弱點資料庫（`api.osv.dev`），僅傳送公開套件名稱與版本號（不傳送原始碼正文），並依設定排除可辨識之私有登錄處與排除 scope。',
+            '你啟用選配之自備金鑰（BYOK）AI 審查時，程式碼片段會從你的機器直接送到你自行設定的 HTTPS LLM 端點（例如 Anthropic、OpenAI、Google），這部分受該供應商的隱私權政策與條款規範。若你設定的模型全部在本機執行（例如 Ollama），程式碼就不會離開你的機器。',
+            '若您主動啟用選配之 `--rank jev` 模組排序功能（預設關閉），CLI 僅會將模組路徑、檔案大小、進入點與 git 熱度等結構中繼資料（metadata，不含原始碼正文）傳送至由 TypeSafe AI, Inc. 營運之 Jev API 端點（預設為 `https://api.typesafe.ai`）。該傳輸與處理適用 TypeSafe AI, Inc. 之隱私權政策與條款（請見 `https://typesafe.ai` 網站法務頁）。若未主動指定該選項，工具不會連線至該端點。',
+            '顯式執行 `mal-index update` 時，CLI 預設會連線下載公開 OSV 惡意套件資料壓縮檔（`osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip`）以更新本機索引，不上傳原始碼或私有專案資訊；若搭配 `--from-file` 指定本機檔案匯入，則可完全離線完成更新。',
+            '顯式執行 `hunt`（供應鏈獵捕模式）時，CLI 會自本機連線至公開套件登錄處（`crates.io`、`registry.npmjs.org`、`pypi.org`、`proxy.golang.org`）與 OSV 漏洞資料庫（`api.osv.dev`）查詢並取得目標公開相依套件原始碼；進行深度審查時，亦會將該第三方套件之原始碼與上下文傳送至使用者選用之 AI 模型（與 `--online` 不同，`hunt` 不提供私有 scope 排除保證）。',
+            '桌面 App（Desktop 0.7.0）於支援內建更新的平台啟動時，會透過 HTTPS 自動連線至 GitHub Releases 釘選端點（`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json`）檢查更新資訊（使用期間亦可手動檢查），並於需要更新時自 `release-assets.githubusercontent.com` 下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本；此過程不傳送遙測或崩潰紀錄，安裝前一律徵求使用者確認，且現行 Desktop 0.7.0 版本尚未提供關閉自動更新檢查之設定開關。',
           ],
         },
         {
@@ -142,7 +143,7 @@ export const legal = {
           h: '4. 官網',
           p: [
             '本網站不使用 Cookie，亦不載入跨站廣告追蹤程式，字體全數自託管（零外部字體 CDN）。為了解頁面瀏覽狀況與改善內容品質，我們使用注重隱私的無 Cookie 流量統計服務（Plausible Analytics，歐盟處理者，端點 `plausible.io`），僅統計去識別化之彙總指標（如造訪頁面、來源網域、裝置類型與國家／地區），不建立個人訪客檔案，亦不跨站追蹤您的瀏覽行為。',
-            '於技術文章頁（`/blog/` 與 `/en/blog/`），同源靜態腳本 `/assets/js/blog-metrics.js` 僅於瀏覽器記憶體內運作（零 Cookie、零 `localStorage`、零 `sessionStorage`），統計匿名文章閱讀進度（`blog_read_50`、`blog_read_90`、`blog_engaged_2m`）與文章 CTA 點擊（`blog_cta_click`）；全站亦記錄去識別化之匿名互動事件（例如複製 CLI 指令或規則徽章、點擊購買／GitHub 外部連結）。網站主機（Google Cloud）另依資安防護與維運需求留存標準伺服器存取紀錄，通常保存不超過 30 天。',
+            '於技術文章頁（`/blog/` 與 `/en/blog/`），同源靜態腳本 `/assets/js/blog-metrics.js` 僅於瀏覽器記憶體內運作（零 Cookie、零 `localStorage`、零 `sessionStorage`），經由 Plausible Analytics 收集無 Cookie 之匿名閱讀深度與停留時間彙總事件（`blog_read_50`、`blog_read_90`、`blog_engaged_2m`）與文章 CTA 點擊（`blog_cta_click`），不跨站追蹤、不使用廣告 Cookie；全站亦記錄去識別化之匿名互動事件（例如複製 CLI 指令或規則徽章、點擊購買／GitHub 外部連結）。網站主機（Google Cloud）另依資安防護與維運需求留存標準伺服器存取紀錄，通常保存不超過 30 天。',
           ],
         },
         {
@@ -329,7 +330,7 @@ export const legal = {
             'Use Vettalon only on code and systems you own or are explicitly authorised to test.',
             "Supply-chain hunting reviews the public source of published third-party packages. Vettalon only produces disclosure drafts and never sends them automatically. Whether and where to send a disclosure is your decision, and you are responsible for following each project's disclosure policy and applicable law.",
             "You may not use Vettalon to gain unauthorised access to anyone's systems or data, or for any unlawful purpose. Sandbox PoCs run in an isolated container on your own machine and must not be repurposed against third-party systems.",
-            'Custom Policy-as-Code allowlists (`vettalon.policy.toml`), CI gate threshold adjustments, and CI break-glass overrides are approved and configured solely at your own risk and responsibility.',
+            'Custom Policy-as-Code allowlists (`vettalon.policy.toml`), CI gate threshold adjustments, and CI break-glass overrides are approved and configured solely by you or your organisation at your own risk and responsibility.',
           ],
         },
         {
@@ -342,7 +343,7 @@ export const legal = {
           h: '8. Nature of results and disclaimer',
           p: [
             "AI and static analysis can miss issues and can report false positives. Vettalon's reports support human judgement. They do not guarantee that code is free of vulnerabilities and do not replace a qualified security professional.",
-            'Vettalon reports, SARIF exports, and audit-supporting technical evidence are provided for internal governance and review preparation only. They do not constitute official certification, conformity assessment, third-party attestation, or legal advice under ISO/IEC 27001, SOC 2, or the EU AI Act.',
+            'Vettalon software, reports, SARIF exports, audit-supporting technical evidence, and control mapping labels referencing ISO/IEC 27001, SOC 2, or the EU AI Act are provided for internal governance and audit preparation only. They do not constitute regulatory certification, CE conformity assessment, third-party attestation, or legal advice, and do not guarantee zero false positives or zero false negatives.',
             'To the extent permitted by law, the Paid Products are provided "as is", without any express or implied warranty, including merchantability or fitness for a particular purpose.',
           ],
         },
@@ -383,12 +384,13 @@ export const legal = {
         {
           h: '2. The Vettalon product',
           p: [
-            "Vettalon runs on your computer, makes no network connections by default, and sends no usage statistics or telemetry. Your code and scan reports stay on your machine and are never sent to us. Commands that run 100% offline with zero LLM calls by default include `toolchain audit`, `toolchain pin`, `deps-check` in default mode, and local `vettalon.policy.toml` checks.",
-            'Starting with CLI `v0.11+`, rules `DC004`, `DC005`, and `MC008` make network requests only when you explicitly pass the opt-in `--online` flag, connecting directly to public package registries (`registry.npmjs.org`, `pypi.org`, `crates.io`) and `api.osv.dev` with public package names and versions only (never source code contents).',
-            "When you enable AI review, code snippets go straight from your machine to the model provider you configure, under that provider's privacy policy. If every model you configure runs locally (for example Ollama), your code stays on your machine.",
-            "If you explicitly opt in to the optional `--rank jev` module-ranking feature (disabled by default), the CLI sends only structural metadata (such as module paths, file sizes, entry points and git activity, without source code contents) to the Jev API endpoint operated by TypeSafe AI, Inc. (default `https://api.typesafe.ai`). That processing is governed by TypeSafe AI, Inc.'s privacy policy and legal terms (available on `https://typesafe.ai`). No request is made to this endpoint unless you opt in.",
-            'Supply-chain hunting connects to package registries (crates.io, npm, PyPI, the Go proxy) and the OSV vulnerability database (`api.osv.dev`), sending only dependency names and versions.',
-            'The desktop app automatically checks pinned release endpoints (`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json` and `release-assets.githubusercontent.com`) to fetch Minisign-verified update packages, with no telemetry or automatic crash uploads and always asking before installation; Desktop 0.7.0 does not currently provide a setting to disable automatic update checks.',
+            "Vettalon runs on your computer and sends no usage statistics or telemetry by default; your code and scan reports stay on your machine and are never sent to us. Commands that deterministically run 100% offline with zero LLM calls and zero source-code transmission by default include `toolchain audit`, `toolchain pin`, `deps-check` in default offline mode, single-repo `vettalon.policy.toml` checks, and `VerifiedGate` (Verified-Only gate, `vettalon.gate/1`). The Docker sandbox's isolated container execution phase itself also runs without network access once required container images and dependencies are prepared locally beforehand (exceptions: Node targets may contact npm during dependency preparation, and optional verification flows combined with scanning may first send selected code and context to user-configured models).",
+            'Starting with CLI `v0.11+`, `deps-check --online` and `toolchain audit --online` (rules `DC004`, `DC005`, and `MC008`) make network requests only when you explicitly pass the opt-in `--online` flag, connecting directly to public package registries (`registry.npmjs.org`, `pypi.org`, `crates.io`) and `api.osv.dev` with public package names and versions only (never source code contents), while excluding private registries and excluded scopes identifiable from your configuration.',
+            "When you enable optional BYOK (bring-your-own-key) AI review, code snippets go straight from your machine to the HTTPS LLM endpoint you configure (for example Anthropic, OpenAI, or Google), under that provider's privacy policy and terms. If every model you configure runs locally (for example Ollama), your code never leaves your machine.",
+            "If you explicitly opt in to the optional `--rank jev` module-ranking feature (disabled by default), the CLI sends only structural metadata (such as module paths, file sizes, entry points and git activity, never source code contents) to the Jev API endpoint operated by TypeSafe AI, Inc. (default `https://api.typesafe.ai`). That processing is governed by TypeSafe AI, Inc.'s privacy policy and legal terms (available on `https://typesafe.ai`). No request is made to this endpoint unless you opt in.",
+            'When you explicitly run `mal-index update`, the CLI downloads public OSV malicious-package archives (`osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip`) by default to refresh the local index without uploading source code or private project data; passing `--from-file` updates the index completely offline from a local file.',
+            'When you explicitly run `hunt` (supply-chain hunting), the CLI connects to public package registries (`crates.io`, `registry.npmjs.org`, `pypi.org`, `proxy.golang.org`) and the OSV vulnerability database (`api.osv.dev`) to query and fetch public dependency source code; during deep review, it also sends that third-party package source code and context to the AI model you configure (unlike `--online`, `hunt` does not carry a private-scope exclusion guarantee).',
+            'On platforms supporting in-app updates, Desktop 0.7.0 automatically checks for updates over HTTPS on startup via the pinned GitHub Releases endpoint (`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json`) and also allows manual checks during use; after downloading an update package from `release-assets.githubusercontent.com`, Minisign verifies the downloaded update package and its signed version. This process sends no telemetry or automatic crash uploads and always asks before installation; Desktop 0.7.0 does not currently provide a setting to disable automatic update checks.',
           ],
         },
         {
@@ -403,7 +405,7 @@ export const legal = {
           h: '4. This website',
           p: [
             'This website does not use cookies, loads no cross-site advertising trackers, and self-hosts all fonts (zero external font CDNs). To understand page visits and improve site content, we use privacy-friendly, cookieless web analytics (Plausible Analytics, EU processor, endpoint `plausible.io`), which records only aggregated, non-personal metrics (such as page URL, referrer, device type and country) without building personal profiles or tracking you across sites.',
-            'On technical blog pages (`/blog/` and `/en/blog/`), our same-origin static script `/assets/js/blog-metrics.js` runs strictly in memory (zero cookies, zero `localStorage`, zero `sessionStorage`) to record anonymous reading-progress events (`blog_read_50`, `blog_read_90`, `blog_engaged_2m`) and article CTA clicks (`blog_cta_click`), alongside anonymous on-site interaction events (such as CLI command copies, badge copies, and edition/outbound link clicks). Our hosting provider (Google Cloud) keeps standard server access logs for security and troubleshooting, normally for no longer than 30 days.',
+            'On technical blog pages (`/blog/` and `/en/blog/`), our same-origin static script `/assets/js/blog-metrics.js` runs strictly in memory (zero cookies, zero `localStorage`, zero `sessionStorage`) and reports cookieless, aggregated reading-depth and dwell-time events (`blog_read_50`, `blog_read_90`, `blog_engaged_2m`) and article CTA clicks (`blog_cta_click`) via Plausible Analytics without cross-site tracking or advertising cookies, alongside anonymous on-site interaction events (such as CLI command copies, badge copies, and edition/outbound link clicks). Our hosting provider (Google Cloud) keeps standard server access logs for security and troubleshooting, normally for no longer than 30 days.',
           ],
         },
         {

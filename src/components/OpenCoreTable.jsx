@@ -4,7 +4,7 @@ import { DESKTOP_VERSION } from '../downloads.js';
 const copy = {
   zh: {
     heading: '開源 CLI 與商業桌面版能力對照',
-    lead: '下表依現行已發布組件如實標示功能與平台邊界，不將未內嵌或規劃中項目列為現有能力。',
+    lead: '如實對照現行已發布版本之功能與平台邊界，未內嵌項目明示標註。',
     caption: 'Vettalon 開源 CLI v0.13.0 與商業桌面版 0.7.0 能力與平台邊界對照表',
     headers: ['項目', '開源 CLI (v0.13.0)', `商業桌面版 Pro / Team (${DESKTOP_VERSION})`],
     rows: [

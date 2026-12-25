@@ -53,7 +53,11 @@ export const downloadCopy = {
         `每筆購買的安全更新至少免費到購買日起第 ${PLAN.supportYears} 年同一個月的月底，和 Update Plan 無關。細節見頁尾的「支援期與安全更新」。`,
       ],
     },
-    cli: { title: '只需要命令列？', body: '開源 CLI 免費，Intel Mac、Apple Silicon 與 Linux 都能用：', cmd: 'npm i -g vettalon@0.13.0' },
+    cli: {
+      title: '只需要命令列？',
+      body: '開源核心 CLI（v0.13.0）採 Apache-2.0 授權免費提供，無授權檢核，支援 Intel Mac、Apple Silicon 與 Linux（不含 Windows）；已內建程式碼掃描（scan）、供應鏈獵捕（hunt）、toolchain audit／pin、deps-check、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門與支援部分 Python、JavaScript 與 TypeScript 目標之來源綁定重現／修補檢查，上述能力均非付費桌面版獨佔（付費桌面版主要提供圖形介面、本機儀表板、PDF／Word／HTML 企業報告與 Windows 支援）：',
+      cmd: 'npm i -g vettalon@0.13.0',
+    },
   },
   en: {
     title: 'Download the Vettalon desktop app',
@@ -102,6 +106,10 @@ export const downloadCopy = {
         `Security updates are free for every purchase until at least the end of the same calendar month ${PLAN.supportYears} years after the purchase date, whatever your Update Plan status. See Support and security updates in the footer.`,
       ],
     },
-    cli: { title: 'Only need the command line?', body: 'The open-source CLI is free and runs on Intel Macs, Apple Silicon and Linux:', cmd: 'npm i -g vettalon@0.13.0' },
+    cli: {
+      title: 'Only need the command line?',
+      body: 'The open-source core CLI (v0.13.0) is free under the Apache-2.0 license with no license check, and runs on Intel Macs, Apple Silicon, and Linux (no Windows). It already includes code scanning (scan), supply-chain hunting (hunt), toolchain audit/pin, deps-check, single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate, and source-bound PoC/fix checks for supported Python, JavaScript, and TypeScript targets; none of these core capabilities are exclusive to the paid desktop app (which adds the desktop UI, local dashboard, PDF/Word/HTML enterprise reports, and Windows support):',
+      cmd: 'npm i -g vettalon@0.13.0',
+    },
   },
 };
