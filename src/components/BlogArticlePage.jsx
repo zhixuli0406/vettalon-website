@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { useLocale } from '../locale.js';
 import { GITHUB, pagePath } from '../i18n.js';
 import { getBlogPost } from '../data/blogPosts.js';
+import { trackEvent } from '../analytics.js';
+import { copyText, selectNodeText } from '../utils/copyText.js';
 import { BlogBlocks, BlogInlineText } from './BlogRichText.jsx';
 
 const CLI_INSTALL_CMD = 'npm i -g vettalon@0.13.0';
@@ -12,7 +14,7 @@ export default function BlogArticlePage({ slug }) {
   const en = locale === 'en';
   const post = getBlogPost(slug);
   const [activeId, setActiveId] = useState('');
-  const [copiedCli, setCopiedCli] = useState(false);
+  const [cliCopyStatus, setCliCopyStatus] = useState('idle');
 
   const item = post ? post[locale] ?? post.zh : null;
   const sections = useMemo(() => (item ? item.sections : []), [item]);
@@ -105,14 +107,18 @@ export default function BlogArticlePage({ slug }) {
   const blogIndexHref = pagePath(locale, 'blog');
   const rulesHref = pagePath(locale, 'rules');
 
-  const handleCopyCli = async () => {
-    try {
-      await navigator.clipboard.writeText(CLI_INSTALL_CMD);
-      setCopiedCli(true);
-      window.setTimeout(() => setCopiedCli(false), 2000);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts.
+  const handleCopyCli = async (event) => {
+    const codeNode = event?.currentTarget?.closest?.('.blog-code')?.querySelector?.('code') ?? null;
+    const copied = await copyText(CLI_INSTALL_CMD);
+    if (!copied) {
+      selectNodeText(codeNode);
+      setCliCopyStatus('failed');
+      window.setTimeout(() => setCliCopyStatus((prev) => (prev === 'failed' ? 'idle' : prev)), 4000);
+      return;
     }
+    setCliCopyStatus('copied');
+    trackEvent('blog_cli_copy_install', { source: 'blog_cta', locale, slug: post.slug });
+    window.setTimeout(() => setCliCopyStatus((prev) => (prev === 'copied' ? 'idle' : prev)), 2000);
   };
 
   return (
@@ -216,13 +222,26 @@ export default function BlogArticlePage({ slug }) {
                     onClick={handleCopyCli}
                     aria-label={en ? 'Copy CLI install command' : '複製 CLI 安裝指令'}
                   >
-                    {copiedCli ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                    <span>{copiedCli ? (en ? 'Copied' : '已複製') : (en ? 'Copy' : '複製')}</span>
+                    {cliCopyStatus === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                    <span>
+                      {cliCopyStatus === 'copied'
+                        ? (en ? 'Copied' : '已複製')
+                        : cliCopyStatus === 'failed'
+                          ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                          : (en ? 'Copy' : '複製')}
+                    </span>
                   </button>
                 </div>
                 <pre className="blog-code__pre mono" tabIndex={0}>
                   <code>{CLI_INSTALL_CMD}</code>
                 </pre>
+                {cliCopyStatus === 'failed' && (
+                  <p className="copy-feedback copy-feedback--error" role="status" aria-live="polite">
+                    {en
+                      ? 'Automatic copy is blocked by this browser. The command is selected so you can copy it manually.'
+                      : '目前瀏覽器封鎖自動複製；已為你選取指令，請直接手動複製。'}
+                  </p>
+                )}
               </div>
             </div>
 

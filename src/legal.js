@@ -25,7 +25,7 @@ export const legal = {
         {
           h: '1. 適用範圍與提供者',
           p: [
-            `本條款規範你對 Vettalon 官網，以及 Vettalon Pro、Vettalon Team（以下合稱「付費產品」）的購買與使用。付費產品由 ${LEGAL_NAME_EN}（${LEGAL_NAME_ZH}，以下稱「我們」）提供，公司設立於台灣。`,
+            `本條款規範你對 Vettalon 官網，以及 Vettalon Pro、Vettalon Team（以下合稱「付費產品」）的購買與使用。付費產品由 ${LEGAL_NAME_EN}（${LEGAL_NAME_ZH}，統一編號：${TAX_ID}，以下稱「我們」）提供，公司設立於台灣。`,
             `地址：${ADDRESS_ZH}。聯絡方式：${EMAIL}。購買或使用付費產品，即表示你同意本條款。代表公司或組織購買時，你須有權代表該組織同意本條款。`,
           ],
         },
@@ -68,6 +68,7 @@ export const legal = {
             '你只能用 Vettalon 稽核你擁有，或已取得明確授權可測試的程式碼與系統。',
             '供應鏈獵捕模式審查的是公開發佈的第三方套件原始碼。Vettalon 只產生漏洞揭露草稿，不會自動送出；是否送出、送給誰，由你決定，並由你負責遵守各專案的揭露政策與相關法律。',
             '禁止將 Vettalon 用於未經授權存取他人系統或資料，或用於任何違法用途。沙箱 PoC 只在你本機的隔離容器內執行，不得改用來攻擊第三方系統。',
+            '組織與個人透過 Policy-as-Code（`vettalon.policy.toml`）設定之自訂 allowlist、CI 阻斷門檻調整或緊急覆寫（CI break-glass）均由使用者自行審核與承擔風險。',
           ],
         },
         {
@@ -80,6 +81,7 @@ export const legal = {
           h: '8. 結果的性質與免責',
           p: [
             'AI 與靜態分析都可能漏報或誤報。Vettalon 的報告是協助人工判斷的參考資料，不保證程式碼沒有漏洞，也不能取代專業資安人員的判斷。',
+            'Vettalon 產出之報告、SARIF 與佐證技術證據僅供內部治理與稽核準備參考，不構成 ISO/IEC 27001、SOC 2 或 EU AI Act 之官方認證、符合性評鑑、第三方確信（Attestation）或法律意見。',
             '在法律允許的範圍內，付費產品依「現狀」提供，我們不提供適售性、特定用途適用性等任何明示或默示的保證。',
           ],
         },
@@ -115,28 +117,32 @@ export const legal = {
       sections: [
         {
           h: '1. 負責單位',
-          p: [`${LEGAL_NAME_EN}（${LEGAL_NAME_ZH}）負責本政策所述個人資料的處理。地址：${ADDRESS_ZH}。聯絡方式：${EMAIL}。`],
+          p: [`${LEGAL_NAME_EN}（${LEGAL_NAME_ZH}，統一編號：${TAX_ID}）負責本政策所述個人資料的處理。地址：${ADDRESS_ZH}。聯絡方式：${EMAIL}。`],
         },
         {
           h: '2. Vettalon 產品本身',
           p: [
-            'Vettalon 在你的電腦上執行，預設不連網，也不回傳使用統計或遙測資料。你的程式碼與掃描報告存在你自己的機器上，不會傳給我們。',
+            'Vettalon 在你的電腦上執行，預設不連網，也不回傳使用統計或遙測資料。你的程式碼與掃描報告存在你自己的機器上，不會傳給我們。預設 100% 本機離線、零 LLM 呼叫之命令包含 `toolchain audit`、`toolchain pin`、`deps-check` 預設模式與單倉 `vettalon.policy.toml` 本地規則檢查。',
+            '自 CLI `v0.11+` 起，僅於使用者主動加上選配參數 `--online` 時，規則 `DC004`、`DC005` 與 `MC008` 才會自本機連線至公開套件登錄處（`registry.npmjs.org`、`pypi.org`、`crates.io`）與弱點資料庫（`api.osv.dev`），且僅傳送公開套件名稱與版本號，不傳送原始碼正文。',
             '你啟用 AI 審查時，程式碼片段會從你的機器直接送到你設定的模型供應商，這部分受該供應商的隱私權政策規範。若你設定的模型全部在本機執行（例如 Ollama），程式碼就不會離開你的機器。',
             '若您主動啟用選配之 `--rank jev` 模組排序功能（預設關閉），CLI 僅會將模組路徑、檔案大小、進入點與 git 熱度等結構中繼資料（metadata，不含原始碼內容）傳送至由 TypeSafe AI, Inc. 營運之 Jev API 端點（預設為 `https://api.typesafe.ai`）。該傳輸與處理適用 TypeSafe AI, Inc. 之隱私權政策與條款（請見 `https://typesafe.ai` 網站法務頁）。若未主動指定該選項，工具不會連線至該端點。',
-            '供應鏈獵捕模式會連到套件登錄處（crates.io、npm、PyPI、Go proxy）與 OSV 漏洞資料庫（api.osv.dev），只送出相依套件的名稱與版本號。',
+            '供應鏈獵捕模式會連到套件登錄處（crates.io、npm、PyPI、Go proxy）與 OSV 漏洞資料庫（`api.osv.dev`），只送出相依套件的名稱與版本號。',
+            '桌面 App（Desktop App）啟動與使用期間會自動連線至釘選端點（`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json` 及 `release-assets.githubusercontent.com`）檢查並下載經 Minisign 簽章驗證之更新包，不傳送遙測或崩潰紀錄，且安裝前一律徵求使用者確認；現行 Desktop 0.7.0 尚無關閉自動更新檢查之開關。',
           ],
         },
         {
           h: '3. 購買與授權',
           p: [
             'Vettalon 付費方案（如 Pro／Team 商業授權）之線上結帳、收款、收據開立與各國稅務申報（含加值稅／銷售稅），係委由第三方登錄商兼授權線上經銷商 Polar Software, Inc.（Polar）擔任 Merchant of Record 辦理。結帳過程之付款憑證與帳單資訊由 Polar 直接蒐集與處理，並同時適用 Polar 買家條款（`https://polar.sh/legal/buyer-terms`）與隱私權政策（`https://polar.sh/legal/privacy`）。嘟嘟數位科技有限公司（Dudu Technology Ltd.）不會接觸或儲存您的完整信用卡號，僅自 Polar 接收核發授權、技術支援與帳務對帳所需之必要資訊（如購買人姓名、電子郵件、訂單編號與授權狀態）。',
-            '啟用授權時，以及之後每 30 天一次，App 會把授權金鑰、一組裝置識別值與 App 版本號送到經銷商的授權服務，用來核對授權是否有效與已啟用的裝置數。裝置識別值是把作業系統的電腦識別碼加上本產品專用前綴後做單向雜湊（SHA-256）得到的值，無法還原成原本的識別碼或硬體資訊，也不包含你的程式碼或檔案內容；讀不到電腦識別碼時，改用安裝時隨機產生的值。',
+            '啟用授權時，App 會向 Polar 授權啟用端點（`https://api.polar.sh/v1/customer-portal/license-keys/activate`）傳送授權金鑰、組織 ID、裝置識別值、含作業系統資訊的 `label` 欄位與 App 版本號，用來核對授權是否有效與已啟用的裝置數。之後每 30 天定期驗證（`validate`）及使用者主動解除啟用（`deactivate`）時，則傳送授權金鑰、組織 ID 與啟用 ID（activation ID）。裝置識別值是把作業系統的電腦識別碼加上本產品專用前綴後做單向雜湊（SHA-256）得到的值，無法還原成原本的識別碼或硬體資訊，也不包含你的程式碼或檔案內容；讀不到電腦識別碼時，改用安裝時隨機產生的值。',
+            '授權快取（例如 `~/.vettalon/license.json`）、裝置識別值與本機設定儲存於使用者目錄下的 `~/.vettalon`（Windows 為 `%USERPROFILE%\\.vettalon`）；這些本機檔案絕不上傳至我們的伺服器，刪除 `~/.vettalon` 目錄即可清除。',
           ],
         },
         {
           h: '4. 官網',
           p: [
-            '本網站不使用 Cookie，亦不載入跨站廣告追蹤程式。為了解頁面瀏覽狀況與改善內容品質，我們使用注重隱私的無 Cookie 流量統計服務（Plausible Analytics，歐盟處理者，端點 `plausible.io`），僅統計去識別化之彙總指標（如造訪頁面、來源網域、裝置類型與國家／地區），不建立個人訪客檔案，亦不跨站追蹤您的瀏覽行為。網站主機（Google Cloud）另依資安防護與維運需求留存標準伺服器存取紀錄，通常保存不超過 30 天。',
+            '本網站不使用 Cookie，亦不載入跨站廣告追蹤程式，字體全數自託管（零外部字體 CDN）。為了解頁面瀏覽狀況與改善內容品質，我們使用注重隱私的無 Cookie 流量統計服務（Plausible Analytics，歐盟處理者，端點 `plausible.io`），僅統計去識別化之彙總指標（如造訪頁面、來源網域、裝置類型與國家／地區），不建立個人訪客檔案，亦不跨站追蹤您的瀏覽行為。',
+            '於技術文章頁（`/blog/` 與 `/en/blog/`），同源靜態腳本 `/assets/js/blog-metrics.js` 僅於瀏覽器記憶體內運作（零 Cookie、零 `localStorage`、零 `sessionStorage`），統計匿名文章閱讀進度（`blog_read_50`、`blog_read_90`、`blog_engaged_2m`）與文章 CTA 點擊（`blog_cta_click`）；全站亦記錄去識別化之匿名互動事件（例如複製 CLI 指令或規則徽章、點擊購買／GitHub 外部連結）。網站主機（Google Cloud）另依資安防護與維運需求留存標準伺服器存取紀錄，通常保存不超過 30 天。',
           ],
         },
         {
@@ -280,7 +286,7 @@ export const legal = {
         {
           h: '1. Scope and provider',
           p: [
-            `These terms govern your purchase and use of the Vettalon website, Vettalon Pro and Vettalon Team (together, the "Paid Products"). The Paid Products are provided by ${LEGAL_NAME_EN} (${LEGAL_NAME_ZH}, "we", "us"), a company incorporated in Taiwan.`,
+            `These terms govern your purchase and use of the Vettalon website, Vettalon Pro and Vettalon Team (together, the "Paid Products"). The Paid Products are provided by ${LEGAL_NAME_EN} (${LEGAL_NAME_ZH}, Taiwan Business Tax ID: ${TAX_ID}, "we", "us"), a company incorporated in Taiwan.`,
             `Address: ${ADDRESS_EN}. Contact: ${EMAIL}. By buying or using a Paid Product you agree to these terms. If you buy on behalf of a company or organisation, you confirm you are authorised to accept these terms for it.`,
           ],
         },
@@ -323,6 +329,7 @@ export const legal = {
             'Use Vettalon only on code and systems you own or are explicitly authorised to test.',
             "Supply-chain hunting reviews the public source of published third-party packages. Vettalon only produces disclosure drafts and never sends them automatically. Whether and where to send a disclosure is your decision, and you are responsible for following each project's disclosure policy and applicable law.",
             "You may not use Vettalon to gain unauthorised access to anyone's systems or data, or for any unlawful purpose. Sandbox PoCs run in an isolated container on your own machine and must not be repurposed against third-party systems.",
+            'Custom Policy-as-Code allowlists (`vettalon.policy.toml`), CI gate threshold adjustments, and CI break-glass overrides are approved and configured solely at your own risk and responsibility.',
           ],
         },
         {
@@ -335,6 +342,7 @@ export const legal = {
           h: '8. Nature of results and disclaimer',
           p: [
             "AI and static analysis can miss issues and can report false positives. Vettalon's reports support human judgement. They do not guarantee that code is free of vulnerabilities and do not replace a qualified security professional.",
+            'Vettalon reports, SARIF exports, and audit-supporting technical evidence are provided for internal governance and review preparation only. They do not constitute official certification, conformity assessment, third-party attestation, or legal advice under ISO/IEC 27001, SOC 2, or the EU AI Act.',
             'To the extent permitted by law, the Paid Products are provided "as is", without any express or implied warranty, including merchantability or fitness for a particular purpose.',
           ],
         },
@@ -370,28 +378,32 @@ export const legal = {
       sections: [
         {
           h: '1. Who is responsible',
-          p: [`${LEGAL_NAME_EN} (${LEGAL_NAME_ZH}) is responsible for the personal data described in this policy. Address: ${ADDRESS_EN}. Contact: ${EMAIL}.`],
+          p: [`${LEGAL_NAME_EN} (${LEGAL_NAME_ZH}, Taiwan Business Tax ID: ${TAX_ID}) is responsible for the personal data described in this policy. Address: ${ADDRESS_EN}. Contact: ${EMAIL}.`],
         },
         {
           h: '2. The Vettalon product',
           p: [
-            "Vettalon runs on your computer, makes no network connections by default, and sends no usage statistics or telemetry. Your code and scan reports stay on your machine and are never sent to us.",
+            "Vettalon runs on your computer, makes no network connections by default, and sends no usage statistics or telemetry. Your code and scan reports stay on your machine and are never sent to us. Commands that run 100% offline with zero LLM calls by default include `toolchain audit`, `toolchain pin`, `deps-check` in default mode, and local `vettalon.policy.toml` checks.",
+            'Starting with CLI `v0.11+`, rules `DC004`, `DC005`, and `MC008` make network requests only when you explicitly pass the opt-in `--online` flag, connecting directly to public package registries (`registry.npmjs.org`, `pypi.org`, `crates.io`) and `api.osv.dev` with public package names and versions only (never source code contents).',
             "When you enable AI review, code snippets go straight from your machine to the model provider you configure, under that provider's privacy policy. If every model you configure runs locally (for example Ollama), your code stays on your machine.",
             "If you explicitly opt in to the optional `--rank jev` module-ranking feature (disabled by default), the CLI sends only structural metadata (such as module paths, file sizes, entry points and git activity, without source code contents) to the Jev API endpoint operated by TypeSafe AI, Inc. (default `https://api.typesafe.ai`). That processing is governed by TypeSafe AI, Inc.'s privacy policy and legal terms (available on `https://typesafe.ai`). No request is made to this endpoint unless you opt in.",
-            'Supply-chain hunting connects to package registries (crates.io, npm, PyPI, the Go proxy) and the OSV vulnerability database (api.osv.dev), sending only dependency names and versions.',
+            'Supply-chain hunting connects to package registries (crates.io, npm, PyPI, the Go proxy) and the OSV vulnerability database (`api.osv.dev`), sending only dependency names and versions.',
+            'The desktop app automatically checks pinned release endpoints (`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json` and `release-assets.githubusercontent.com`) to fetch Minisign-verified update packages, with no telemetry or automatic crash uploads and always asking before installation; Desktop 0.7.0 does not currently provide a setting to disable automatic update checks.',
           ],
         },
         {
           h: '3. Purchases and licensing',
           p: [
             "Online checkout, payment processing, invoicing, and applicable sales tax or VAT collection for paid Vettalon plans (such as Pro and Team commercial licences) are handled by our Merchant of Record and authorised online reseller, Polar Software, Inc. (Polar). Payment details and billing records submitted at checkout are collected and processed directly by Polar and are subject to Polar's Checkout Buyer Terms (`https://polar.sh/legal/buyer-terms`) and Privacy Policy (`https://polar.sh/legal/privacy`). Dudu Technology Ltd. does not receive or store your full payment card details and receives only the order information necessary for licence fulfilment, support, and accounting (such as purchaser name, email address, order ID, and licence status).",
-            "When you activate a license, and then once every 30 days, the app sends the license key, a device identifier and the app version to the reseller's licensing service to check that the license is valid and how many devices are activated. The device identifier is a one-way SHA-256 hash of the operating system's computer identifier under a product-specific prefix; it cannot be turned back into that identifier or any hardware detail, and it contains none of your code or file contents. Where no computer identifier can be read, a value generated randomly at install time is used instead.",
+            "When you activate a license, the app sends the license key, organization ID, device identifier, a `label` field containing operating system information, and app version to Polar's activation endpoint (`https://api.polar.sh/v1/customer-portal/license-keys/activate`) to verify that the license is valid and check active device counts. For periodic validation every 30 days (`validate`) and user-initiated deactivation (`deactivate`), the app sends the license key, organization ID, and activation ID. The device identifier is a one-way SHA-256 hash of the operating system's computer identifier under a product-specific prefix; it cannot be turned back into that identifier or any hardware detail, and it contains none of your code or file contents. Where no computer identifier can be read, a value generated randomly at install time is used instead.",
+            'Local license caches (such as `~/.vettalon/license.json`), device identifiers, and settings are stored under `~/.vettalon` (`%USERPROFILE%\\.vettalon` on Windows). These local state files are never uploaded to our servers and can be removed by deleting the `~/.vettalon` folder.',
           ],
         },
         {
           h: '4. This website',
           p: [
-            'This website does not use cookies and loads no cross-site advertising trackers. To understand page visits and improve site content, we use privacy-friendly, cookieless web analytics (Plausible Analytics, EU processor, endpoint `plausible.io`), which records only aggregated, non-personal metrics (such as page URL, referrer, device type and country) without building personal profiles or tracking you across sites. Our hosting provider (Google Cloud) keeps standard server access logs for security and troubleshooting, normally for no longer than 30 days.',
+            'This website does not use cookies, loads no cross-site advertising trackers, and self-hosts all fonts (zero external font CDNs). To understand page visits and improve site content, we use privacy-friendly, cookieless web analytics (Plausible Analytics, EU processor, endpoint `plausible.io`), which records only aggregated, non-personal metrics (such as page URL, referrer, device type and country) without building personal profiles or tracking you across sites.',
+            'On technical blog pages (`/blog/` and `/en/blog/`), our same-origin static script `/assets/js/blog-metrics.js` runs strictly in memory (zero cookies, zero `localStorage`, zero `sessionStorage`) to record anonymous reading-progress events (`blog_read_50`, `blog_read_90`, `blog_engaged_2m`) and article CTA clicks (`blog_cta_click`), alongside anonymous on-site interaction events (such as CLI command copies, badge copies, and edition/outbound link clicks). Our hosting provider (Google Cloud) keeps standard server access logs for security and troubleshooting, normally for no longer than 30 days.',
           ],
         },
         {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { copyText, selectNodeText } from '../utils/copyText.js';
 
 // Pure-React renderer for pre-structured blog AST nodes.
 // Zero runtime markdown regex parsing and zero raw HTML injection.
@@ -72,18 +73,21 @@ const LANG_LABELS = {
 };
 
 export function BlogCodeBlock({ lang = 'text', code, locale = 'zh' }) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('idle');
   const en = locale === 'en';
   const label = LANG_LABELS[lang] || lang;
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts.
+  const handleCopy = async (event) => {
+    const codeNode = event?.currentTarget?.closest?.('.blog-code')?.querySelector?.('code') ?? null;
+    const ok = await copyText(code);
+    if (!ok) {
+      selectNodeText(codeNode);
+      setCopyStatus('failed');
+      window.setTimeout(() => setCopyStatus((prev) => (prev === 'failed' ? 'idle' : prev)), 4000);
+      return;
     }
+    setCopyStatus('copied');
+    window.setTimeout(() => setCopyStatus((prev) => (prev === 'copied' ? 'idle' : prev)), 2000);
   };
 
   return (
@@ -96,13 +100,26 @@ export function BlogCodeBlock({ lang = 'text', code, locale = 'zh' }) {
           onClick={handleCopy}
           aria-label={en ? `Copy ${label} snippet` : `複製 ${label} 程式碼`}
         >
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-          <span>{copied ? (en ? 'Copied' : '已複製') : (en ? 'Copy' : '複製')}</span>
+          {copyStatus === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          <span>
+            {copyStatus === 'copied'
+              ? (en ? 'Copied' : '已複製')
+              : copyStatus === 'failed'
+                ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                : (en ? 'Copy' : '複製')}
+          </span>
         </button>
       </div>
       <pre className="blog-code__pre mono" tabIndex={0}>
         <code>{code}</code>
       </pre>
+      {copyStatus === 'failed' && (
+        <p className="copy-feedback copy-feedback--error" role="status" aria-live="polite">
+          {en
+            ? 'Automatic copy is blocked by this browser. The snippet is selected so you can copy it manually.'
+            : '目前瀏覽器封鎖自動複製；已為你選取程式碼，請直接手動複製。'}
+        </p>
+      )}
     </div>
   );
 }

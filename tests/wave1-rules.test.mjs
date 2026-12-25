@@ -194,7 +194,9 @@ test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and c
 
   const plausibleInitJs = await readFile('dist/plausible-init.js', 'utf8');
   assert.ok(plausibleInitJs.includes('window.plausible.init'));
-  assert.ok(plausibleInitJs.includes('window.plausible.init()'));
+  assert.match(plausibleInitJs, /formSubmissions:\s*false/);
+  assert.match(plausibleInitJs, /fileDownloads:\s*false/);
+  assert.match(plausibleInitJs, /outboundLinks:\s*false/);
 
   const ecosystem = JSON.parse(await readFile('src/data/ecosystem.json', 'utf8'));
   assert.equal(ecosystem.analytics.scriptUrl, 'https://plausible.io/js/pa-Ape6RH7u9Bid2pxTKFbqj.js');

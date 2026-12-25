@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Link2, Search } from 'lucide-react';
 import { useLocale } from '../locale.js';
 import { GITHUB, GITHUB_ACTION, SITE_URL, pagePath } from '../i18n.js';
@@ -6,6 +6,7 @@ import { AGENTS } from '../data/agents.js';
 import { RULES, RULE_CATEGORIES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION, SEVERITY_META, SEVERITY_ORDER } from '../data/rules.js';
 import { RULES_LEGAL_NOTICE } from '../data/rulesLegal.js';
 import { trackEvent } from '../analytics.js';
+import { copyText, selectNodeText } from '../utils/copyText.js';
 import InlineCodeText from './InlineCodeText.jsx';
 
 const CATEGORY_IDS = new Set(RULE_CATEGORIES.map((c) => c.id));
@@ -36,7 +37,14 @@ export default function RulesPage() {
   const [severity, setSeverity] = useState('ALL');
   const [agent, setAgent] = useState('ALL');
   const [query, setQuery] = useState('');
-  const [copiedId, setCopiedId] = useState('');
+  const [copyState, setCopyState] = useState({ key: '', status: '' });
+  const ruleFallbackRef = useRef(null);
+
+  useEffect(() => {
+    if (copyState.status === 'failed' && copyState.key.startsWith('anchor-') && ruleFallbackRef.current) {
+      selectNodeText(ruleFallbackRef.current);
+    }
+  }, [copyState]);
 
   useEffect(() => {
     const initial = readInitialFilters();
@@ -103,15 +111,18 @@ export default function RulesPage() {
   const rulesCanonicalUrl = `${SITE_URL}${pagePath(locale, 'rules')}`;
   const badgeMarkdown = `[![vettalon toolchain audited · 35 rules](${badgeSvgUrl})](${rulesCanonicalUrl})`;
 
-  const handleCopy = async (key, text, eventName, props) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedId(key);
-      if (eventName) trackEvent(eventName, props);
-      window.setTimeout(() => setCopiedId((prev) => (prev === key ? '' : prev)), 2200);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts.
+  const handleCopy = async (key, text, eventName, props, event) => {
+    const codeNode = event?.currentTarget?.closest?.('.copy-bar')?.querySelector?.('code') ?? null;
+    const copied = await copyText(text);
+    if (!copied) {
+      selectNodeText(codeNode);
+      setCopyState({ key, status: 'failed' });
+      window.setTimeout(() => setCopyState((prev) => (prev.key === key ? { key: '', status: '' } : prev)), 4000);
+      return;
     }
+    setCopyState({ key, status: 'copied' });
+    if (eventName) trackEvent(eventName, props);
+    window.setTimeout(() => setCopyState((prev) => (prev.key === key ? { key: '', status: '' } : prev)), 2200);
   };
 
   const legalNotice = RULES_LEGAL_NOTICE[locale] ?? RULES_LEGAL_NOTICE.zh;
@@ -146,10 +157,16 @@ export default function RulesPage() {
             <button
               type="button"
               className="copy-bar__btn"
-              onClick={() => handleCopy('audit-cmd', 'vettalon toolchain audit --scope project', 'cli_copy_audit', { source: 'rules' })}
+              onClick={(e) => handleCopy('audit-cmd', 'vettalon toolchain audit --scope project', 'cli_copy_audit', { source: 'rules' }, e)}
             >
-              {copiedId === 'audit-cmd' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-              <span>{copiedId === 'audit-cmd' ? (en ? 'Copied' : '已複製') : (en ? 'Copy command' : '複製指令')}</span>
+              {copyState.key === 'audit-cmd' && copyState.status === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>
+                {copyState.key === 'audit-cmd' && copyState.status === 'copied'
+                  ? (en ? 'Copied' : '已複製')
+                  : copyState.key === 'audit-cmd' && copyState.status === 'failed'
+                    ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                    : (en ? 'Copy command' : '複製指令')}
+              </span>
             </button>
           </div>
 
@@ -158,13 +175,26 @@ export default function RulesPage() {
             <button
               type="button"
               className="copy-bar__btn"
-              onClick={() => handleCopy('deps-cmd', 'vettalon deps-check .')}
+              onClick={(e) => handleCopy('deps-cmd', 'vettalon deps-check .', 'cli_copy_deps_check', { source: 'rules_deps_check', locale }, e)}
             >
-              {copiedId === 'deps-cmd' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-              <span>{copiedId === 'deps-cmd' ? (en ? 'Copied' : '已複製') : (en ? 'Copy command' : '複製指令')}</span>
+              {copyState.key === 'deps-cmd' && copyState.status === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>
+                {copyState.key === 'deps-cmd' && copyState.status === 'copied'
+                  ? (en ? 'Copied' : '已複製')
+                  : copyState.key === 'deps-cmd' && copyState.status === 'failed'
+                    ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                    : (en ? 'Copy command' : '複製指令')}
+              </span>
             </button>
           </div>
         </div>
+        {copyState.status === 'failed' && (copyState.key === 'audit-cmd' || copyState.key === 'deps-cmd') && (
+          <p className="copy-feedback copy-feedback--error" role="status" aria-live="polite">
+            {en
+              ? 'Automatic copy is blocked by this browser. The command is selected so you can copy it manually.'
+              : '目前瀏覽器封鎖自動複製；已為你選取指令，請直接手動複製。'}
+          </p>
+        )}
 
         <div className="rules-head__links">
           <a
@@ -305,15 +335,32 @@ export default function RulesPage() {
                 <button
                   type="button"
                   className="rule-card__copy-link"
-                  onClick={() => handleCopy(`anchor-${rule.id}`, `${rulesCanonicalUrl}#${rule.id}`)}
+                  onClick={(e) => handleCopy(`anchor-${rule.id}`, `${rulesCanonicalUrl}#${rule.id}`, undefined, undefined, e)}
                   title={en ? 'Copy direct link' : '複製規則連結'}
                 >
-                  {copiedId === `anchor-${rule.id}` ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+                  {copyState.key === `anchor-${rule.id}` && copyState.status === 'copied' ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
                   <span className="mono">
-                    {copiedId === `anchor-${rule.id}` ? (en ? 'Copied' : '已複製') : `#${rule.id}`}
+                    {copyState.key === `anchor-${rule.id}` && copyState.status === 'copied'
+                      ? (en ? 'Copied' : '已複製')
+                      : copyState.key === `anchor-${rule.id}` && copyState.status === 'failed'
+                        ? (en ? 'Copy failed' : '複製失敗')
+                        : `#${rule.id}`}
                   </span>
                 </button>
               </header>
+
+              {copyState.key === `anchor-${rule.id}` && copyState.status === 'failed' && (
+                <div className="copy-feedback copy-feedback--error rule-card__copy-fallback" role="status" aria-live="polite">
+                  <span>
+                    {en
+                      ? 'Automatic copy is blocked by this browser. Select and copy the link manually:'
+                      : '目前瀏覽器封鎖自動複製；已為你選取規則連結，請直接手動複製：'}
+                  </span>
+                  <code className="mono rule-card__copy-fallback-url" ref={ruleFallbackRef}>
+                    {`${rulesCanonicalUrl}#${rule.id}`}
+                  </code>
+                </div>
+              )}
 
               <h2 className="rule-card__title">{en ? rule.name.en : rule.name.zh}</h2>
               <p className="rule-card__sev-note">
@@ -423,12 +470,25 @@ export default function RulesPage() {
           <button
             type="button"
             className="copy-bar__btn"
-            onClick={() => handleCopy('readme-badge', badgeMarkdown, 'badge_copy_markdown', { locale })}
+            onClick={(e) => handleCopy('readme-badge', badgeMarkdown, 'badge_copy_markdown', { locale }, e)}
           >
-            {copiedId === 'readme-badge' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-            <span>{copiedId === 'readme-badge' ? (en ? 'Copied Markdown' : '已複製 Markdown') : (en ? 'Copy Markdown' : '複製 Markdown')}</span>
+            {copyState.key === 'readme-badge' && copyState.status === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            <span>
+              {copyState.key === 'readme-badge' && copyState.status === 'copied'
+                ? (en ? 'Copied Markdown' : '已複製 Markdown')
+                : copyState.key === 'readme-badge' && copyState.status === 'failed'
+                  ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                  : (en ? 'Copy Markdown' : '複製 Markdown')}
+            </span>
           </button>
         </div>
+        {copyState.key === 'readme-badge' && copyState.status === 'failed' && (
+          <p className="copy-feedback copy-feedback--error" role="status" aria-live="polite">
+            {en
+              ? 'Automatic copy is blocked by this browser. The badge Markdown is selected so you can copy it manually.'
+              : '目前瀏覽器封鎖自動複製；已為你選取 Markdown 語法，請直接手動複製。'}
+          </p>
+        )}
 
         <p className="rules-badge__ci-note">
           {en ? (

@@ -5,6 +5,7 @@ import { GITHUB, GITHUB_ACTION, GITHUB_RELEASES, pagePath } from '../i18n.js';
 import { DESKTOP_VERSION } from '../downloads.js';
 import { TOOLCHAIN_DEMO } from '../data/toolchainDemo.js';
 import { trackEvent } from '../analytics.js';
+import { copyText, selectNodeText } from '../utils/copyText.js';
 import OfflineFlowDiagram from './OfflineFlowDiagram.jsx';
 import AgentMatrix from './AgentMatrix.jsx';
 import InlineCodeText from './InlineCodeText.jsx';
@@ -20,7 +21,8 @@ const copy = {
     rulesLabel: '瀏覽 40 條規則百科',
     sourceLabel: 'GitHub 原始碼',
     reportLabel: '看真實輸出',
-    terminalTitle: 'vettalon 0.10.0 實機輸出（tc-rules-4）',
+    terminalTitle: 'vettalon 0.10.0 歷史實機輸出（tc-rules-4）',
+    terminalBadge: 'v0.10.0 歷史實跑 · tc-rules-4',
     rawToggle: '展開完整 vettalon 0.10.0 逐字 stdout',
     refsTitle: '公開 CVE 與研究依據',
     review: '多模型交叉覆核，讓候選經得起挑戰。',
@@ -34,7 +36,8 @@ const copy = {
     rulesLabel: 'Browse 40 Rules Encyclopedia',
     sourceLabel: 'GitHub Source',
     reportLabel: 'Read real output',
-    terminalTitle: 'vettalon 0.10.0 live output (tc-rules-4)',
+    terminalTitle: 'vettalon 0.10.0 historical live output (tc-rules-4)',
+    terminalBadge: 'v0.10.0 historical run · tc-rules-4',
     rawToggle: 'Inspect full verbatim vettalon 0.10.0 stdout',
     refsTitle: 'Public CVEs & research basis',
     review: 'Challenge every candidate with another model family.',
@@ -47,17 +50,20 @@ export default function Hero() {
   const en = locale === 'en';
   const t = copy[locale] ?? copy.zh;
   const rulesBase = pagePath(locale, 'rules');
-  const [copiedKey, setCopiedKey] = useState('');
+  const [copyState, setCopyState] = useState({ key: '', status: '' });
 
-  const handleCopy = async (key, value, eventName) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedKey(key);
-      trackEvent(eventName, { source: 'hero', locale });
-      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? '' : prev)), 2200);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts.
+  const handleCopy = async (key, value, eventName, event) => {
+    const codeNode = event?.currentTarget?.closest?.('.copy-bar')?.querySelector?.('code') ?? null;
+    const copied = await copyText(value);
+    if (!copied) {
+      selectNodeText(codeNode);
+      setCopyState({ key, status: 'failed' });
+      window.setTimeout(() => setCopyState((prev) => (prev.key === key ? { key: '', status: '' } : prev)), 4000);
+      return;
     }
+    setCopyState({ key, status: 'copied' });
+    trackEvent(eventName, { source: 'hero', locale });
+    window.setTimeout(() => setCopyState((prev) => (prev.key === key ? { key: '', status: '' } : prev)), 2200);
   };
 
   return (
@@ -79,10 +85,16 @@ export default function Hero() {
                 <button
                   type="button"
                   className="copy-bar__btn"
-                  onClick={() => handleCopy('install', TOOLCHAIN_DEMO.installCommand, 'cli_copy_install')}
+                  onClick={(e) => handleCopy('install', TOOLCHAIN_DEMO.installCommand, 'cli_copy_install', e)}
                 >
-                  {copiedKey === 'install' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                  <span>{copiedKey === 'install' ? (en ? 'Copied' : '已複製') : (en ? 'Copy' : '複製')}</span>
+                  {copyState.key === 'install' && copyState.status === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                  <span>
+                    {copyState.key === 'install' && copyState.status === 'copied'
+                      ? (en ? 'Copied' : '已複製')
+                      : copyState.key === 'install' && copyState.status === 'failed'
+                        ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                        : (en ? 'Copy' : '複製')}
+                  </span>
                 </button>
               </div>
               <div className="copy-bar">
@@ -90,12 +102,25 @@ export default function Hero() {
                 <button
                   type="button"
                   className="copy-bar__btn"
-                  onClick={() => handleCopy('audit', TOOLCHAIN_DEMO.auditCommand, 'cli_copy_audit')}
+                  onClick={(e) => handleCopy('audit', TOOLCHAIN_DEMO.auditCommand, 'cli_copy_audit', e)}
                 >
-                  {copiedKey === 'audit' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                  <span>{copiedKey === 'audit' ? (en ? 'Copied' : '已複製') : (en ? 'Copy' : '複製')}</span>
+                  {copyState.key === 'audit' && copyState.status === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                  <span>
+                    {copyState.key === 'audit' && copyState.status === 'copied'
+                      ? (en ? 'Copied' : '已複製')
+                      : copyState.key === 'audit' && copyState.status === 'failed'
+                        ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                        : (en ? 'Copy' : '複製')}
+                  </span>
                 </button>
               </div>
+              {copyState.status === 'failed' && (
+                <p className="copy-feedback copy-feedback--error" role="status" aria-live="polite">
+                  {en
+                    ? 'Automatic copy is blocked by this browser. The command is selected so you can copy it manually.'
+                    : '目前瀏覽器封鎖自動複製；已為你選取指令，請直接手動複製。'}
+                </p>
+              )}
             </div>
 
             <div className="hero__actions">
@@ -176,7 +201,7 @@ export default function Hero() {
             <figure className="hero-term" aria-label={t.terminalTitle}>
               <div className="hero-term__bar mono">
                 <span>$ {TOOLCHAIN_DEMO.auditCommand}</span>
-                <span className="hero-term__meta">{TOOLCHAIN_DEMO.rulesVersion}</span>
+                <span className="hero-term__meta">{t.terminalBadge}</span>
               </div>
               <div className="hero-term__body mono" tabIndex={0}>
                 {TOOLCHAIN_DEMO.items.map((item) => (

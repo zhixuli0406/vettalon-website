@@ -11,6 +11,15 @@
   var PENDING_DOM_TIMEOUT_MS = 5000;
 
   const ALLOWED_CTA_TARGETS = new Set(['github', 'rules', 'download', 'editions']);
+  const ALLOWED_ERROR_NAMES = new Set([
+    'NotAllowedError',
+    'SecurityError',
+    'AbortError',
+    'TypeError',
+    'RangeError',
+    'InvalidStateError',
+    'DOMException',
+  ]);
 
   var activeSession = null;
   var suspendedSession = null;
@@ -60,12 +69,20 @@
     }
   }
 
+  function safeErrorCode(error) {
+    var name = error && typeof error === 'object' && typeof error.name === 'string' ? error.name : '';
+    return ALLOWED_ERROR_NAMES.has(name) ? name : 'UnknownError';
+  }
+
   function emitEvent(name, props) {
     if (typeof window.plausible !== 'function') return;
     try {
       window.plausible(name, { props: props });
-    } catch {
-      // Analytics must never interrupt reading or navigation.
+    } catch (error) {
+      // Analytics must never interrupt reading or navigation, and logs only a controlled code.
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') {
+        console.warn('[vettalon] BLOG_ANALYTICS_FAILED (' + name + ': ' + safeErrorCode(error) + ')');
+      }
     }
   }
 

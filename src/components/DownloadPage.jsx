@@ -9,7 +9,7 @@ const ORDER = ['mac', 'windows', 'linux'];
 function FileButton({ fileKey, label, primary = false }) {
   const f = FILES[fileKey];
   return (
-    <a className={`btn ${primary ? 'btn--primary' : 'btn--secondary'} download__btn`} href={f.url} download>
+    <a className={`btn ${primary ? 'btn--primary' : 'btn--secondary'} download__btn`} href={f.url} download rel="noopener noreferrer">
       <Download size={18} aria-hidden="true" />{label}
     </a>
   );
@@ -28,7 +28,7 @@ function Suggestion({ env, t }) {
           <h2>{t.intel.title}</h2>
           <p>{t.intel.body}</p>
           <p>{t.intel.check}</p>
-          <p><a className="link" href={FILES.mac.url} download>{t.intel.wrong}</a></p>
+          <p><a className="link" href={FILES.mac.url} download rel="noopener noreferrer">{t.intel.wrong}</a></p>
         </div>
       </div>
     );

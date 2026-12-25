@@ -1569,6 +1569,47 @@ html[lang='zh-Hant'] .hero h1 {
   color: #ffffff;
 }
 
+.copy-fallback-textarea {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.copy-feedback {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.copy-feedback--error {
+  color: var(--status-danger);
+  font-weight: 600;
+}
+
+.rule-card__copy-fallback {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--rule);
+}
+
+.rule-card__copy-fallback-url {
+  color: var(--text);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.blog-code .copy-feedback {
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--surface-soft);
+  border-top: 1px solid var(--rule);
+}
+
 .blog-code__pre {
   margin: 0;
   padding: 16px;
@@ -2574,7 +2615,7 @@ html[lang='zh-Hant'] .hero h1 {
     white-space: normal;
   }
   .hero__in {
-    padding-block: 24px 40px;
+    padding-block: 18px 36px;
   }
   .hero h1,
   html[lang='zh-Hant'] .hero h1 {
@@ -2582,19 +2623,87 @@ html[lang='zh-Hant'] .hero h1 {
     line-height: 1.18;
     max-width: none;
   }
+  html[lang='en'] .hero h1 {
+    font-size: clamp(1.625rem, 6.8vw, 2.2rem);
+    line-height: 1.14;
+  }
+  html[lang='en'] .hero__lead {
+    margin-top: 12px;
+    line-height: 1.55;
+  }
+  html[lang='en'] .hero__workbench {
+    margin-top: 18px;
+    padding-top: 16px;
+    gap: 10px;
+  }
+  .hero__commands {
+    gap: 10px;
+  }
   .copy-bar {
+    position: relative;
     flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 10px 8px 14px;
   }
   .copy-bar code {
     flex: 1 1 100%;
     white-space: nowrap;
     overflow-x: auto;
     padding-bottom: 2px;
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
   }
   .copy-bar--full code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: normal;
+    padding-right: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .copy-bar__btn,
+  .blog-code__copy,
+  .rule-card__copy-link,
+  .rules-tab,
+  .rules-reset,
+  .btn--sm,
+  .case-picker button,
+  .review-stages button,
+  .review-demo__actions button,
+  .prism-controls__stages button,
+  .prism-controls__motion button,
+  .evidence button,
+  .evidence__preview-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .copy-bar__btn,
+  .blog-code__copy {
+    padding: 8px 14px;
+  }
+  .rule-card__copy-link {
+    padding: 8px 12px;
+  }
+  .rules-reset {
+    padding: 10px 6px;
+  }
+  .rules-agent-select select,
+  .evidence__field select,
+  .hero-term__raw summary,
+  .blog-toc-mobile__summary,
+  .download__sha summary {
+    min-height: 44px;
+  }
+  .download__sha summary {
+    display: flex;
+    align-items: center;
+  }
+  .blog-cta__actions .btn--sm {
+    min-height: 44px;
+  }
+  .hero__actions {
+    gap: 12px 20px;
   }
   .hero__actions .btn {
     width: 100%;
@@ -2720,6 +2829,7 @@ html[lang='zh-Hant'] .hero h1 {
   .case-picker button {
     margin-left: 0;
     margin-top: -1px;
+    min-height: 44px;
     text-align: left;
     padding: 10px 12px;
   }

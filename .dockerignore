@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+dist-server
+docs/*
+!docs/feature-map.md
+tests
+.vite
+*.log
+.DS_Store
+.env*

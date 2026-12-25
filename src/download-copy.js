@@ -41,7 +41,7 @@ export const downloadCopy = {
         windows: '執行安裝程式。Windows 若顯示 SmartScreen 提示，點「其他資訊」→「仍要執行」。',
         linux: '.deb 用 sudo apt install ./檔名.deb 安裝；AppImage 先 chmod +x 再執行。',
       },
-      activate: `第一次開啟時，貼上購買後 email 收到的授權金鑰。Pro 可啟用 ${PLAN.proDevices} 台裝置，Team 可啟用 ${PLAN.teamSeats} 台。`,
+      activate: `第一次開啟時，貼上購買後 email 收到的授權金鑰。Pro 限單人最多啟用 ${PLAN.proDevices} 台裝置，Team 供同一組織最多 ${PLAN.teamSeats} 位具名使用者使用。`,
       update: `App 會自動檢查並下載更新，通過簽章驗證後先問你再安裝；側欄的「檢查更新」可以立即檢查。安全更新至少免費 ${PLAN.supportYears} 年，不需要 Update Plan。`,
     },
     notes: {
@@ -90,7 +90,7 @@ export const downloadCopy = {
         windows: 'Run the installer. If SmartScreen appears, choose More info > Run anyway.',
         linux: 'Install the .deb with sudo apt install ./file.deb, or chmod +x the AppImage and run it.',
       },
-      activate: `On first launch, paste the license key from your purchase email. Pro activates up to ${PLAN.proDevices} devices, Team up to ${PLAN.teamSeats}.`,
+      activate: `On first launch, paste the license key from your purchase email. Pro covers one user on up to ${PLAN.proDevices} devices; Team covers up to ${PLAN.teamSeats} named users within one organisation.`,
       update: `The app checks for and downloads updates automatically and asks before installing a signature-checked update; Check for updates in the sidebar checks right away. Security updates stay free for at least ${PLAN.supportYears} years, no Update Plan needed.`,
     },
     notes: {

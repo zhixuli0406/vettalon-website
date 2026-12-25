@@ -117,8 +117,8 @@ Note: no finding means no rule matched, not that the items are safe.`,
 注意：沒有發現代表「沒有規則命中」，不代表安全。`,
   },
   caption: {
-    zh: '由正式公開發布版 vettalon 0.10.0（tc-rules-4）於 3 檔合成測試專案（~/demo-repo）實跑之逐字輸出摘要（3 項目、9 發現：high 5、low 1、info 3 筆 PN002 未釘選；exit 1）。零 LLM 呼叫、100% 本機離線。',
-    en: 'Captured verbatim from the published vettalon 0.10.0 binary (tc-rules-4) on a 3-file test repository (~/demo-repo): 3 items, 9 findings (5 high, 1 low, 3 info PN002 unpinned; exit 1). Zero LLM calls, 100% offline.',
+    zh: '歷史實跑基準：由正式公開發布版 vettalon 0.10.0（tc-rules-4）於 3 檔合成測試專案（~/demo-repo）實跑之逐字輸出摘要（3 項目、9 發現：high 5、low 1、info 3 筆 PN002 未釘選；exit 1）。現行 v0.13.0 規則集已擴充至 tc-rules-5（35 條）與 dc-rules-1（5 條），本處保留未經修改之 v0.10.0 實測存證。零 LLM 呼叫、100% 本機離線。',
+    en: 'Historical live capture: verbatim summary from the published vettalon 0.10.0 binary (tc-rules-4) on a 3-file test repository (~/demo-repo): 3 items, 9 findings (5 high, 1 low, 3 info PN002 unpinned; exit 1). Current v0.13.0 expands the ruleset to tc-rules-5 (35 rules) and dc-rules-1 (5 rules); this block preserves the unaltered v0.10.0 run. Zero LLM calls, 100% offline.',
   },
   references: [
     {
