@@ -38,7 +38,7 @@ export const legal = {
         {
           h: '3. 訂購與付款',
           p: [
-            '付費產品的訂單由我們的線上經銷商處理。該經銷商是交易的 Merchant of Record（記錄商家），負責收款、開立收據，以及依你所在地計算並代繳銷售稅或加值稅（VAT）。經銷商名稱會顯示在結帳頁面與你的收據上，你的付款也會受經銷商的購買條款規範。',
+            '付費產品的線上訂單由我們的授權線上經銷商 Polar Software, Inc.（Polar）處理。Polar Software, Inc. 是交易的 Merchant of Record（記錄商家），負責收款、開立收據，以及依你所在地計算並代繳銷售稅或加值稅（VAT）。結帳頁面與收據均會標示 Polar Software, Inc.，你的付款同時受 Polar 買家條款（`https://polar.sh/legal/buyer-terms`）規範。',
             '官網標示的價格以美元計，未含稅。台灣企業與政府機關可來信索取新台幣報價，以個別報價單為準。',
           ],
         },
@@ -68,7 +68,7 @@ export const legal = {
             '你只能用 Vettalon 稽核你擁有，或已取得明確授權可測試的程式碼與系統。',
             '供應鏈獵捕模式審查的是公開發佈的第三方套件原始碼。Vettalon 只產生漏洞揭露草稿，不會自動送出；是否送出、送給誰，由你決定，並由你負責遵守各專案的揭露政策與相關法律。',
             '禁止將 Vettalon 用於未經授權存取他人系統或資料，或用於任何違法用途。沙箱 PoC 只在你本機的隔離容器內執行，不得改用來攻擊第三方系統。',
-            '組織與個人透過 Policy-as-Code（`vettalon.policy.toml`）設定之自訂 allowlist、CI 阻斷門檻調整或緊急覆寫（CI break-glass）均由使用者或客戶自行核准、設定並承擔風險與責任。',
+            '組織與個人透過 Policy-as-Code（`vettalon.policy.toml`）與 Verified-Only 實證閘門（`vettalon.gate/1`）設定之自訂 allowlist、CI 阻斷門檻調整或緊急覆寫（CI break-glass）均由使用者或客戶自行核准、設定並承擔風險與責任。',
           ],
         },
         {
@@ -81,7 +81,7 @@ export const legal = {
           h: '8. 結果的性質與免責',
           p: [
             'AI 與靜態分析都可能漏報或誤報。Vettalon 的報告是協助人工判斷的參考資料，不保證程式碼沒有漏洞，也不能取代專業資安人員的判斷。',
-            'Vettalon 軟體、產出之報告、SARIF、佐證技術證據與控制項對照標籤（含 ISO/IEC 27001、SOC 2、EU AI Act 對照）僅供內部治理與稽核準備參考，不等同於任何法規認證、CE 符合性評鑑、第三方確信（Attestation）或法律意見，亦不構成零誤報或零漏報之保證。',
+            'Vettalon 軟體、產出之報告、SARIF、Verified-Only 實證閘門（`vettalon.gate/1`）輸出、佐證技術證據與控制項對照標籤（含 ISO/IEC 27001、SOC 2、EU AI Act 對照）僅供內部治理與稽核準備參考，不等同於任何法規認證、CE 符合性評鑑、第三方確信（Attestation）或法律意見，亦不構成零誤報或零漏報之保證（未驗證候選亦不等同於安全）。',
             '在法律允許的範圍內，付費產品依「現狀」提供，我們不提供適售性、特定用途適用性等任何明示或默示的保證。',
           ],
         },
@@ -159,7 +159,7 @@ export const legal = {
         {
           h: '7. 資料分享與境外傳輸',
           p: [
-            '我們不販售個人資料。只有在提供服務所需的範圍內，才會由經銷商、網站主機與 email 服務等受託廠商處理你的資料；依法令要求時，也可能提供給主管機關。',
+            '我們不販售個人資料。只有在提供服務所需的範圍內，才會由授權線上經銷商 Polar Software, Inc.（Polar）、網站主機與 email 服務等受託廠商處理你的資料；依法令要求時，也可能提供給主管機關。',
             '這些廠商可能在台灣以外的地區處理資料，我們會選擇有適當資料保護措施的廠商。',
           ],
         },
@@ -192,7 +192,7 @@ export const legal = {
           h: '怎麼申請',
           p: [
             `寄信到 ${EMAIL}，附上訂單編號或購買時使用的 email。我們通常在 2 個工作天內處理。`,
-            '退款由經銷商退回原付款方式，入帳時間依發卡銀行或付款方式而定，一般為 5 到 10 個工作天。',
+            '退款由交易的 Merchant of Record（記錄商家）Polar Software, Inc.（Polar）退回原付款方式，入帳時間依發卡銀行或付款方式而定，一般為 5 到 10 個工作天。',
           ],
         },
         {
@@ -222,7 +222,7 @@ export const legal = {
         {
           h: '製造商與聯絡方式',
           p: [
-            `Vettalon Pro 與 Vettalon Team 由 ${LEGAL_NAME_EN}（${LEGAL_NAME_ZH}）開發與銷售，公司設立於台灣，統一編號 ${TAX_ID}。`,
+            `Vettalon Pro 與 Vettalon Team 由 ${LEGAL_NAME_EN}（${LEGAL_NAME_ZH}）開發與提供，公司設立於台灣，統一編號 ${TAX_ID}；線上付費訂單由授權線上經銷商 Polar Software, Inc.（Polar）擔任 Merchant of Record（記錄商家）處理收款、收據、稅務與授權金鑰核發。`,
             `地址：${ADDRESS_ZH}（英文：${ADDRESS_EN}）。`,
             `Email：${EMAIL}。網站：${SITE_URL}。`,
           ],
@@ -262,7 +262,7 @@ export const legal = {
           h: '用途與資料去向',
           p: [
             'Vettalon 用來審查你擁有或已取得授權測試的原始碼，找出可能的安全弱點，產生給人判斷的報告。AI 與靜態分析都可能漏報或誤報，結果需要人工確認。',
-            'App 在你的電腦上執行，不回傳遙測。會連網的情況有：啟用授權與之後每 30 天一次的授權驗證、你設定的雲端模型供應商（深掃會送出選取的程式碼與上下文）、更新檢查與下載，以及供應鏈獵捕查詢套件登錄處與 OSV。',
+            'App 在你的電腦上執行，不回傳遙測。會連網的情況有：向 Polar Software, Inc.（Polar）進行啟用授權與之後每 30 天一次的授權驗證、你設定的雲端模型供應商（深掃會送出選取的程式碼與上下文）、更新檢查與下載，以及供應鏈獵捕查詢套件登錄處與 OSV。',
             '使用雲端模型前，請先確認供應商的資料政策；機密專案可以改用本機模型。報告與 SARIF 寫出前會遮蔽偵測到的秘密。',
           ],
         },
@@ -300,7 +300,7 @@ export const legal = {
         {
           h: '3. Orders and payment',
           p: [
-            'Orders for the Paid Products are processed by our online reseller, which acts as the Merchant of Record for the transaction. The reseller collects payment, issues your receipt, and calculates and remits sales tax or VAT for your location. The reseller is named on the checkout page and on your receipt, and its buyer terms also apply to your payment.',
+            'Online orders for the Paid Products are processed by our authorised online reseller, Polar Software, Inc. (Polar), which acts as the Merchant of Record for the transaction. Polar Software, Inc. collects payment, issues your receipt, and calculates and remits sales tax or VAT for your location. Polar Software, Inc. is named on the checkout page and on your receipt, and Polar’s Checkout Buyer Terms (`https://polar.sh/legal/buyer-terms`) also apply to your payment.',
             'Prices on this site are in US dollars and exclude tax. Businesses and government agencies in Taiwan can request a quote in New Taiwan dollars; the individual quote then applies.',
           ],
         },
@@ -330,7 +330,7 @@ export const legal = {
             'Use Vettalon only on code and systems you own or are explicitly authorised to test.',
             "Supply-chain hunting reviews the public source of published third-party packages. Vettalon only produces disclosure drafts and never sends them automatically. Whether and where to send a disclosure is your decision, and you are responsible for following each project's disclosure policy and applicable law.",
             "You may not use Vettalon to gain unauthorised access to anyone's systems or data, or for any unlawful purpose. Sandbox PoCs run in an isolated container on your own machine and must not be repurposed against third-party systems.",
-            'Custom Policy-as-Code allowlists (`vettalon.policy.toml`), CI gate threshold adjustments, and CI break-glass overrides are approved and configured solely by you or your organisation at your own risk and responsibility.',
+            'Custom Policy-as-Code allowlists (`vettalon.policy.toml`), Verified-Only Gate (`vettalon.gate/1`) policies, CI gate threshold adjustments, and CI break-glass overrides are approved and configured solely by you or your organisation at your own risk and responsibility.',
           ],
         },
         {
@@ -343,7 +343,7 @@ export const legal = {
           h: '8. Nature of results and disclaimer',
           p: [
             "AI and static analysis can miss issues and can report false positives. Vettalon's reports support human judgement. They do not guarantee that code is free of vulnerabilities and do not replace a qualified security professional.",
-            'Vettalon software, reports, SARIF exports, audit-supporting technical evidence, and control mapping labels referencing ISO/IEC 27001, SOC 2, or the EU AI Act are provided for internal governance and audit preparation only. They do not constitute regulatory certification, CE conformity assessment, third-party attestation, or legal advice, and do not guarantee zero false positives or zero false negatives.',
+            'Vettalon software, reports, SARIF exports, Verified-Only Gate (`vettalon.gate/1`) outputs, audit-supporting technical evidence, and control mapping labels referencing ISO/IEC 27001, SOC 2, or the EU AI Act are provided for internal governance and audit preparation only. They do not constitute regulatory certification, CE conformity assessment, third-party attestation, or legal advice, and do not guarantee zero false positives or zero false negatives (unverified findings are not equivalent to safe code).',
             'To the extent permitted by law, the Paid Products are provided "as is", without any express or implied warranty, including merchantability or fitness for a particular purpose.',
           ],
         },
@@ -421,7 +421,7 @@ export const legal = {
         {
           h: '7. Sharing and international transfers',
           p: [
-            'We do not sell personal data. Your data is processed by service providers, such as our reseller, hosting provider and email provider, only as needed to provide the service, and may be disclosed to authorities where the law requires it.',
+            'We do not sell personal data. Your data is processed by service providers, such as our Merchant of Record Polar Software, Inc. (Polar), hosting provider and email provider, only as needed to provide the service, and may be disclosed to authorities where the law requires it.',
             'These providers may process data outside Taiwan. We choose providers with appropriate data-protection safeguards.',
           ],
         },
@@ -454,7 +454,7 @@ export const legal = {
           h: 'How to request',
           p: [
             `Email ${EMAIL} with your order number or the email address you used at checkout. We normally process requests within 2 business days.`,
-            'The reseller returns the money to your original payment method. How long it takes to appear depends on your bank or payment method, usually 5 to 10 business days.',
+            'Refunds are returned to your original payment method by our Merchant of Record, Polar Software, Inc. (Polar). How long it takes to appear depends on your bank or payment method, usually 5 to 10 business days.',
           ],
         },
         {
@@ -484,7 +484,7 @@ export const legal = {
         {
           h: 'Manufacturer and contact',
           p: [
-            `Vettalon Pro and Vettalon Team are developed and sold by ${LEGAL_NAME_EN} (${LEGAL_NAME_ZH}), a company incorporated in Taiwan, Unified Business Number ${TAX_ID}.`,
+            `Vettalon Pro and Vettalon Team are developed and provided by ${LEGAL_NAME_EN} (${LEGAL_NAME_ZH}), a company incorporated in Taiwan, Unified Business Number ${TAX_ID}; online paid orders, receipts, applicable taxes, and license-key fulfilment are handled by our Merchant of Record, Polar Software, Inc. (Polar).`,
             `Postal address: ${ADDRESS_EN} (${ADDRESS_ZH}).`,
             `Email: ${EMAIL}. Website: ${SITE_URL}.`,
           ],
@@ -524,7 +524,7 @@ export const legal = {
           h: 'Intended use and where data goes',
           p: [
             'Vettalon reviews source code you own or are authorised to test, looks for possible security weaknesses and produces reports for people to judge. AI and static analysis can miss issues or raise false positives, so results need human review.',
-            'The app runs on your computer and sends no telemetry. It goes online only for license activation and the license check every 30 days, the cloud model providers you configure (deep review sends selected code and context), update checks and downloads, and supply-chain hunting queries to package registries and OSV.',
+            'The app runs on your computer and sends no telemetry. It goes online only for license activation and the license check every 30 days via Polar Software, Inc. (Polar), the cloud model providers you configure (deep review sends selected code and context), update checks and downloads, and supply-chain hunting queries to package registries and OSV.',
             'Check a cloud provider\'s data policy before using it; for confidential projects you can use a local model instead. Detected secrets are redacted before any report or SARIF file is written.',
           ],
         },

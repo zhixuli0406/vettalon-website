@@ -38,7 +38,7 @@ export const downloadCopy = {
       title: '安裝與啟用',
       steps: {
         mac: '打開 DMG，把 Vettalon 拖進「應用程式」資料夾。',
-        windows: '執行安裝程式。Windows 若顯示 SmartScreen 提示，點「其他資訊」→「仍要執行」。',
+        windows: '下載後請先核對上方或 GitHub Releases 官方 SHA256SUMS 雜湊值，確認安裝檔完整一致後再執行；亦可使用開源 npm 套件或自原始碼編譯驗證命令列工具。',
         linux: '.deb 用 sudo apt install ./檔名.deb 安裝；AppImage 先 chmod +x 再執行。',
       },
       activate: `第一次開啟時，貼上購買後 email 收到的授權金鑰。Pro 限單人最多啟用 ${PLAN.proDevices} 台裝置，Team 供同一組織最多 ${PLAN.teamSeats} 位具名使用者使用。`,
@@ -55,8 +55,8 @@ export const downloadCopy = {
     },
     cli: {
       title: '只需要命令列？',
-      body: '開源核心 CLI（v0.13.0）採 Apache-2.0 授權免費提供，無授權檢核，支援 Intel Mac、Apple Silicon 與 Linux（不含 Windows）；已內建程式碼掃描（scan）、供應鏈獵捕（hunt）、toolchain audit／pin、deps-check、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門與支援部分 Python、JavaScript 與 TypeScript 目標之來源綁定重現／修補檢查，上述能力均非付費桌面版獨佔（付費桌面版主要提供圖形介面、本機儀表板、PDF／Word／HTML 企業報告與 Windows 支援）：',
-      cmd: 'npm i -g vettalon@0.13.0',
+      body: '開源核心 CLI（v0.16.0）採 Apache-2.0 授權免費提供，無授權檢核，支援 Intel Mac、Apple Silicon 與 Linux（不含 Windows）；已內建程式碼掃描（scan）、供應鏈獵捕（hunt）、toolchain audit／pin、deps-check、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門與支援部分 Python、JavaScript 與 TypeScript 目標之來源綁定重現／修補檢查，上述能力均非付費桌面版獨佔（付費桌面版主要提供圖形介面、本機儀表板、PDF／Word／HTML 企業報告與 Windows 支援）：',
+      cmd: 'npm i -g vettalon@0.16.0',
     },
   },
   en: {
@@ -91,7 +91,7 @@ export const downloadCopy = {
       title: 'Install and activate',
       steps: {
         mac: 'Open the DMG and drag Vettalon into Applications.',
-        windows: 'Run the installer. If SmartScreen appears, choose More info > Run anyway.',
+        windows: 'Verify the installer against the SHA-256 checksum above or the official GitHub Releases SHA256SUMS before running it; you can also verify the open-source CLI via npm or by building from source.',
         linux: 'Install the .deb with sudo apt install ./file.deb, or chmod +x the AppImage and run it.',
       },
       activate: `On first launch, paste the license key from your purchase email. Pro covers one user on up to ${PLAN.proDevices} devices; Team covers up to ${PLAN.teamSeats} named users within one organisation.`,
@@ -108,8 +108,8 @@ export const downloadCopy = {
     },
     cli: {
       title: 'Only need the command line?',
-      body: 'The open-source core CLI (v0.13.0) is free under the Apache-2.0 license with no license check, and runs on Intel Macs, Apple Silicon, and Linux (no Windows). It already includes code scanning (scan), supply-chain hunting (hunt), toolchain audit/pin, deps-check, single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate, and source-bound PoC/fix checks for supported Python, JavaScript, and TypeScript targets; none of these core capabilities are exclusive to the paid desktop app (which adds the desktop UI, local dashboard, PDF/Word/HTML enterprise reports, and Windows support):',
-      cmd: 'npm i -g vettalon@0.13.0',
+      body: 'The open-source core CLI (v0.16.0) is free under the Apache-2.0 license with no license check, and runs on Intel Macs, Apple Silicon, and Linux (no Windows). It already includes code scanning (scan), supply-chain hunting (hunt), toolchain audit/pin, deps-check, single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate, and source-bound PoC/fix checks for supported Python, JavaScript, and TypeScript targets; none of these core capabilities are exclusive to the paid desktop app (which adds the desktop UI, local dashboard, PDF/Word/HTML enterprise reports, and Windows support):',
+      cmd: 'npm i -g vettalon@0.16.0',
     },
   },
 };

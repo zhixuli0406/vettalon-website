@@ -8,7 +8,7 @@ import { RULES_LEGAL_NOTICE } from '../src/data/rulesLegal.js';
 import { legal } from '../src/legal.js';
 import { render } from '../dist-server/entry-server.js';
 
-test('v0.11.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
+test('v0.16.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
   assert.equal(RULES_VERSION, 'tc-rules-5');
   assert.equal(DEPS_RULES_VERSION, 'dc-rules-1');
   assert.equal(RULES_CATALOG_VERSION, 'tc-rules-5 + dc-rules-1');
@@ -153,7 +153,7 @@ test('prerendered /rules/ and /en/rules/ expose all 40 rule anchors, badge, and 
     assert.ok(llms.includes(id), `llms-full.txt missing ${id}`);
   }
   assert.ok(llms.includes('vettalon deps-check .'));
-  assert.ok(llms.includes('vettalon-action v1.2.0'));
+  assert.ok(llms.includes('vettalon-action v1.3.0'));
 });
 
 test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and cookieless Plausible', async () => {
@@ -255,15 +255,15 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(TOOLCHAIN_DEMO.verbatimStdout.zh.includes('嚴重度：high 5, info 3, low 1'));
 
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
-  assert.ok(llmsFull.includes('CLI v0.13.0 boundary'));
+  assert.ok(llmsFull.includes('CLI v0.16.0 boundary'));
   assert.ok(llmsFull.includes('Desktop App 0.7.0 boundary'));
-  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion), v0.11.0 (tc-rules-5 and deps-check / dc-rules-1), v0.12.0 (Verified-Only Gate), or v0.13.0 (Policy-as-Code) core'));
-  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）、v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）、v0.12.0（Verified-Only 實證閘門）與 v0.13.0（Policy-as-Code）核心'));
+  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion), v0.11.0 (tc-rules-5 and deps-check / dc-rules-1), v0.12.0 (Verified-Only Gate), v0.13.0 (Policy-as-Code), or v0.14.0–v0.16.0 (offline MCP assessment and opt-in JS/TS AST slicing) core'));
+  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）、v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）、v0.12.0（Verified-Only 實證閘門）、v0.13.0（Policy-as-Code）與 v0.14.0–v0.16.0（離線 MCP 評估與選配 JS/TS AST 切片）核心'));
   assert.ok(!llmsFull.includes('工具鏈稽核介面'));
   assert.ok(!llmsFull.includes('toolchain audit UI'));
 });
 
-test('homepage JSON-LD separates Vettalon CLI 0.13.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
+test('homepage JSON-LD separates Vettalon CLI 0.16.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
   for (const file of ['dist/index.html', 'dist/en/index.html']) {
     const html = await readFile(file, 'utf8');
     const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -274,7 +274,7 @@ test('homepage JSON-LD separates Vettalon CLI 0.13.0 and Vettalon Desktop 0.7.0 
 
     const cli = apps.find((node) => node.name === 'Vettalon CLI');
     assert.ok(cli, `${file} missing Vettalon CLI node`);
-    assert.equal(cli.softwareVersion, '0.13.0');
+    assert.equal(cli.softwareVersion, '0.16.0');
     assert.match(cli.license, /LICENSE-2\.0/);
     assert.match(cli.operatingSystem, /macOS.*Linux/);
     assert.match(cli.operatingSystem, /Windows not supported/);
@@ -298,6 +298,7 @@ test('homepage JSON-LD separates Vettalon CLI 0.13.0 and Vettalon Desktop 0.7.0 
     assert.match(desktop.description, /v0\.10\.0/);
     assert.match(desktop.description, /v0\.11\.0/);
     assert.match(desktop.description, /v0\.13\.0/);
+    assert.match(desktop.description, /v0\.16\.0/);
     assert.match(desktop.description, /deps-check/);
   }
 });

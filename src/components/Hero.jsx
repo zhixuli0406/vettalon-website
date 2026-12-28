@@ -16,8 +16,8 @@ import ReviewDemo from './ReviewDemo.jsx';
 const copy = {
   zh: {
     title: '開啟陌生專案前，先離線稽核 AI Agent 控制面。',
-    lead: 'Apache-2.0 開源 Rust CLI `v0.13.0`（macOS & Linux），預設本機離線掃描 7 大 Agent 設定、40 條規則與 `vettalon.policy.toml`，零 LLM 呼叫。',
-    installLabel: 'CLI v0.13.0 · Open Source · Apache-2.0 · macOS & Linux（toolchain audit 與 deps-check 預設 100% 離線）',
+    lead: 'Apache-2.0 開源 Rust CLI `v0.16.0`（macOS & Linux），預設本機離線掃描 7 大 Agent 設定、40 條規則與 `vettalon.policy.toml`，零 LLM 呼叫。',
+    installLabel: 'CLI v0.16.0 · Open Source · Apache-2.0 · macOS & Linux（toolchain audit 與 deps-check 預設 100% 離線）',
     releasesLabel: 'GitHub Releases',
     rulesLabel: '40 條規則百科',
     sourceLabel: 'GitHub 原始碼',
@@ -28,8 +28,8 @@ const copy = {
   },
   en: {
     title: 'Audit AI agent configs offline before opening an untrusted repo.',
-    lead: 'Apache-2.0 Rust CLI `v0.13.0` (macOS & Linux). Scan 7 AI agent control planes, 40 rules, and `vettalon.policy.toml` locally with zero LLM calls.',
-    installLabel: 'CLI v0.13.0 · Open Source · Apache-2.0 · macOS & Linux (toolchain audit & deps-check run 100% offline by default)',
+    lead: 'Apache-2.0 Rust CLI `v0.16.0` (macOS & Linux). Scan 7 AI agent control planes, 40 rules, and `vettalon.policy.toml` locally with zero LLM calls.',
+    installLabel: 'CLI v0.16.0 · Open Source · Apache-2.0 · macOS & Linux (toolchain audit & deps-check run 100% offline by default)',
     releasesLabel: 'GitHub Releases',
     rulesLabel: '40 Rules Encyclopedia',
     sourceLabel: 'GitHub Source',
@@ -168,7 +168,7 @@ export default function Hero() {
                   >
                     vettalon-action@v1
                   </a>{' '}
-                  (<code className="inline-code mono">v1.2.0</code>, 4 modes, blocks SARIF upload on{' '}
+                  (<code className="inline-code mono">v1.3.0</code>, 4 modes, blocks SARIF upload on{' '}
                   <code className="inline-code mono">exit 2</code>).
                 </>
               ) : (
@@ -182,7 +182,7 @@ export default function Hero() {
                   >
                     vettalon-action@v1
                   </a>
-                  （<code className="inline-code mono">v1.2.0</code> 四模式，遇{' '}
+                  （<code className="inline-code mono">v1.3.0</code> 四模式，遇{' '}
                   <code className="inline-code mono">exit 2</code> 嚴禁上傳 SARIF）。
                 </>
               )}

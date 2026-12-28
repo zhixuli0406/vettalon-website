@@ -496,7 +496,28 @@ html[lang='zh-Hant'] .hero h1 {
   width: 100%;
   background: var(--accent-hero);
   transform-origin: left center;
+  transform: scaleX(0);
   transition: transform 220ms var(--ease-out);
+}
+
+.audit-sim__progress-bar[data-progress="0"] {
+  transform: scaleX(0);
+}
+
+.audit-sim__progress-bar[data-progress="25"] {
+  transform: scaleX(0.25);
+}
+
+.audit-sim__progress-bar[data-progress="50"] {
+  transform: scaleX(0.5);
+}
+
+.audit-sim__progress-bar[data-progress="75"] {
+  transform: scaleX(0.75);
+}
+
+.audit-sim__progress-bar[data-progress="100"] {
+  transform: scaleX(1);
 }
 
 .audit-sim__files {
@@ -1531,7 +1552,7 @@ html[lang='zh-Hant'] .hero h1 {
   text-decoration: underline;
 }
 
-/* v0.13.0 Policy-as-Code & Verified-Only Gate reference on /rules/ */
+/* Policy-as-Code & Verified-Only Gate reference on /rules/ */
 .rules-governance {
   margin-top: 48px;
   padding-top: 32px;

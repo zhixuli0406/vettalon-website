@@ -6,6 +6,15 @@ import { SIMULATOR_MODES, getSimulatorMode } from '../data/auditSimulator.js';
 import { trackEvent } from '../analytics.js';
 import { copyText, selectNodeText } from '../utils/copyText.js';
 
+const PROGRESS_STEPS = [0, 25, 50, 75, 100];
+
+function quantizeProgress(percent) {
+  return PROGRESS_STEPS.reduce(
+    (best, step) => (Math.abs(step - percent) < Math.abs(best - percent) ? step : best),
+    0,
+  );
+}
+
 function prefersReducedMotion() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,14 +71,14 @@ export default function AuditSimulator() {
 
     setScanPhase('scanning');
     setVisibleCount(0);
-    setProgress(18);
+    setProgress(25);
 
     const stepMs = 135;
     targetMode.findings.forEach((_, idx) => {
       const tid = window.setTimeout(() => {
         if (!mountedRef.current) return;
         setVisibleCount(idx + 1);
-        setProgress(Math.min(95, Math.round(((idx + 1) / total) * 86) + 14));
+        setProgress(quantizeProgress(Math.min(75, Math.round(((idx + 1) / total) * 50) + 25)));
       }, stepMs * (idx + 1));
       scanTimersRef.current.push(tid);
     });
@@ -207,7 +216,7 @@ export default function AuditSimulator() {
           <div className="audit-sim__cmdmeta">
             <span className="audit-sim__ruleset">
               <span className="v3-live-dot" aria-hidden="true" />
-              {`v0.13.0 · ${mode.ruleset} · offline`}
+              {`v0.16.0 · ${mode.ruleset} · offline`}
             </span>
             <button
               type="button"
@@ -231,7 +240,7 @@ export default function AuditSimulator() {
         <div className="audit-sim__progress" aria-hidden="true">
           <div
             className={`audit-sim__progress-bar${scanPhase === 'scanning' ? ' is-scanning' : ''}`}
-            style={{ transform: `scaleX(${progress / 100})` }}
+            data-progress={String(progress)}
           />
         </div>
 
@@ -373,8 +382,8 @@ export default function AuditSimulator() {
 
       <p className="audit-sim__caption">
         {en
-          ? 'Interactive rule walkthrough aligned with Vettalon CLI v0.13.0 (tc-rules-5 + dc-rules-1). Illustrative patterns only — click a finding to inspect the hardened diff or run the real CLI offline locally.'
-          : '互動離線規則演練，嚴格對齊 Vettalon CLI v0.13.0（tc-rules-5 + dc-rules-1）真實規則規格。點擊任一命中列檢視修補 Diff，或複製指令於本機離線實跑。'}
+          ? 'Interactive rule walkthrough aligned with Vettalon CLI v0.16.0 (tc-rules-5 + dc-rules-1). Illustrative patterns only — click a finding to inspect the hardened diff or run the real CLI offline locally.'
+          : '互動離線規則演練，嚴格對齊 Vettalon CLI v0.16.0（tc-rules-5 + dc-rules-1）真實規則規格。點擊任一命中列檢視修補 Diff，或複製指令於本機離線實跑。'}
       </p>
     </section>
   );

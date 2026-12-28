@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -27,7 +27,7 @@ test('copyText uses navigator.clipboard first, falls back to textarea + execComm
   let written = null;
   const warnings = [];
   const fakeConsole = { warn: (...args) => warnings.push(args) };
-  const okPrimary = await copyText('npm i -g vettalon@0.13.0', {
+  const okPrimary = await copyText('npm i -g vettalon@0.16.0', {
     navigator: {
       clipboard: {
         async writeText(val) {
@@ -39,7 +39,7 @@ test('copyText uses navigator.clipboard first, falls back to textarea + execComm
     console: fakeConsole,
   });
   assert.equal(okPrimary, true);
-  assert.equal(written, 'npm i -g vettalon@0.13.0');
+  assert.equal(written, 'npm i -g vettalon@0.16.0');
   assert.equal(warnings.length, 0);
 
   // 2. Fallback path: Clipboard API rejects (e.g., restricted WebView).
@@ -879,7 +879,7 @@ test('unified publication-text-gate covers dist/ and docs/feature-map.md and blo
   assert.match(featureMap, /debdcde2d268365f7a144db850bed6bedbb5280522a8e6fb473ba6dbf0ca85ca/);
   assert.doesNotMatch(featureMap, /offline-license-clock\.json|anti-rollback/i);
 
-  // 3. publication-text-gate.mjs must reject /Volumes/ paths, internal GCP project IDs, Taiwan catering ERP terms, and secret tokens on both directories and single markdown files.
+  // 3. publication-text-gate.mjs must reject /Volumes/ paths, internal GCP project IDs, Taiwan catering ERP terms, secret tokens, and SmartScreen bypass instructions on both directories and single files.
   const temp = await mkdtemp(join(tmpdir(), 'vettalon-leak-gate-'));
   try {
     const docFile = join(temp, 'feature-map.md');
@@ -892,6 +892,10 @@ test('unified publication-text-gate covers dist/ and docs/feature-map.md and blo
       '-----BEGIN OPENSSH PRIVATE KEY-----',
       'ghp_1234567890abcdefghij1234567890abcd',
       'AKIAIOSFODNN7EXAMPLE',
+      'Windows 若顯示 SmartScreen 提示，點「其他資訊」→「仍要執行」。',
+      'If SmartScreen appears, choose More info > Run anyway.',
+      'Click Run anyway to continue installation.',
+      'Bypass SmartScreen warning before executing.',
     ]) {
       await writeFile(docFile, forbidden);
       for (const target of [temp, docFile]) {
@@ -900,7 +904,69 @@ test('unified publication-text-gate covers dist/ and docs/feature-map.md and blo
         assert.ok(!(run.stdout + run.stderr).includes(forbidden), 'gate error output must not echo leaked text');
       }
     }
+
+    // Positive check: legitimate SHA-256 verification copy must pass the publication gate.
+    await writeFile(docFile, 'Verify the installer against SHA256SUMS on GitHub Releases before running it.');
+    const safeDocRun = spawnSync(process.execPath, ['scripts/publication-text-gate.mjs', docFile], { encoding: 'utf8' });
+    assert.equal(safeDocRun.status, 0, safeDocRun.stderr);
+
+    // Negative & positive HTML strict-CSP inline style checks.
+    const htmlFile = join(temp, 'page.html');
+    await writeFile(htmlFile, '<!doctype html><html><body><div class="audit-sim__progress-bar" data-progress="100"></div></body></html>');
+    const cleanHtmlRun = spawnSync(process.execPath, ['scripts/publication-text-gate.mjs', htmlFile], { encoding: 'utf8' });
+    assert.equal(cleanHtmlRun.status, 0, cleanHtmlRun.stderr);
+
+    for (const badHtml of [
+      '<!doctype html><html><body><div class="audit-sim__progress-bar" style="transform:scaleX(1)"></div></body></html>',
+      '<!doctype html><html><head><style>body{color:red}</style></head><body></body></html>',
+    ]) {
+      await writeFile(htmlFile, badHtml);
+      const badHtmlRun = spawnSync(process.execPath, ['scripts/publication-text-gate.mjs', htmlFile], { encoding: 'utf8' });
+      assert.equal(badHtmlRun.status, 1, `publication-text-gate must reject inline style HTML: ${badHtml}`);
+    }
   } finally {
     await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('R2-H-01 and R2-H-02: zero SmartScreen bypass wording and zero inline style= attributes across all prerendered HTML pages', async () => {
+  // Verify download copy guides SHA256SUMS verification without SmartScreen bypass phrases.
+  for (const locale of ['zh', 'en']) {
+    const winStep = downloadCopy[locale].install.steps.windows;
+    assert.doesNotMatch(winStep, /SmartScreen|仍要執行|Run anyway|其他資訊|More info/i, `${locale} windows step must not instruct SmartScreen bypass`);
+    assert.match(winStep, /SHA256SUMS|SHA-256/, `${locale} windows step must guide SHA-256 checksum verification`);
+  }
+
+  // Verify AuditSimulator uses discrete data-progress attribute with matching CSS rules instead of inline style.
+  const simSrc = await readFile('src/components/AuditSimulator.jsx', 'utf8');
+  assert.doesNotMatch(simSrc, /\bstyle=\{\{/, 'AuditSimulator.jsx must not use inline style prop');
+  assert.match(simSrc, /data-progress=\{String\(progress\)\}/, 'AuditSimulator.jsx must bind discrete data-progress attribute');
+  const prismCss = await readFile('src/prism/prism.css', 'utf8');
+  for (const step of ['0', '25', '50', '75', '100']) {
+    assert.match(
+      prismCss,
+      new RegExp(`\\.audit-sim__progress-bar\\[data-progress="${step}"\\]`),
+      `src/prism/prism.css missing discrete progress rule for data-progress="${step}"`,
+    );
+  }
+
+  // Recursively collect every prerendered HTML page under dist/ and verify zero inline style= and zero <style> tags.
+  async function collectHtml(dir, out = []) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) await collectHtml(full, out);
+      else if (entry.isFile() && entry.name.endsWith('.html')) out.push(full);
+    }
+    return out;
+  }
+
+  const htmlFiles = await collectHtml('dist');
+  assert.equal(htmlFiles.length, 42, `expected 42 prerendered HTML files under dist/, found ${htmlFiles.length}`);
+  for (const file of htmlFiles) {
+    const html = await readFile(file, 'utf8');
+    const htmlWithoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    assert.doesNotMatch(htmlWithoutScripts, /<[a-zA-Z][^>]*\sstyle\s*=/i, `${file} must not contain inline style= attributes under strict style-src 'self' CSP`);
+    assert.doesNotMatch(htmlWithoutScripts, /<style\b/i, `${file} must not contain inline <style> tags under strict style-src 'self' CSP`);
+    assert.doesNotMatch(html, /SmartScreen|仍要執行|Run anyway/i, `${file} must not contain SmartScreen bypass wording`);
   }
 });
