@@ -23,6 +23,9 @@ const { DESKTOP_VERSION } = await import(join(root, 'src/downloads.js'));
 const { RULES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION } = await import(join(root, 'src/data/rules.js'));
 const { AGENTS } = await import(join(root, 'src/data/agents.js'));
 const { BLOG_INDEX_META, BLOG_OG_VERSION, BLOG_POSTS, getBlogPost } = await import(join(root, 'src/data/blogPosts.js'));
+const { SLOPSQUATTING_CLI_VERSION, SLOPSQUATTING_COPY, SLOPSQUATTING_OG_VERSION, SLOPSQUATTING_PAGE_ID } = await import(
+  join(root, 'src/data/slopsquattingScanner.js'),
+);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -133,6 +136,41 @@ function jsonLd(locale, page) {
       ],
     });
   }
+  if (page === SLOPSQUATTING_PAGE_ID) {
+    const m = metaFor(locale, page);
+    const url = SITE_URL + pagePath(locale, page);
+    return serializeJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [
+        org,
+        {
+          '@type': 'WebPage',
+          '@id': url,
+          name: m.title,
+          description: m.description,
+          url,
+          inLanguage: lang,
+          publisher: org,
+        },
+        {
+          '@type': 'SoftwareApplication',
+          name: 'Vettalon',
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'macOS, Linux',
+          license: 'https://www.apache.org/licenses/LICENSE-2.0',
+          softwareVersion: SLOPSQUATTING_CLI_VERSION,
+          description: m.description,
+          url,
+          softwareHelp: GITHUB,
+          offers: [
+            { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Open-source CLI core (Apache-2.0)' },
+          ],
+          publisher: org,
+          inLanguage: lang,
+        },
+      ],
+    });
+  }
   if (page === 'blog') {
     const m = metaFor(locale, page);
     const url = SITE_URL + pagePath(locale, page);
@@ -179,6 +217,15 @@ function jsonLd(locale, page) {
       inLanguage: lang,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       image: `${SITE_URL}${post.og[locale]}`,
+      ...(post.softwareVersion
+        ? {
+            about: {
+              '@type': 'SoftwareApplication',
+              name: 'Vettalon',
+              softwareVersion: post.softwareVersion,
+            },
+          }
+        : {}),
       author: {
         '@type': 'Person',
         name: 'Louis Li',
@@ -208,6 +255,10 @@ function metaFor(locale, page) {
           title: '40 條 AI Agent 控制面與依賴防禦規則百科（tc-rules-5 + dc-rules-1）｜Vettalon',
           description: '完整收錄 Vettalon CLI v0.16.0 全部 40 條規則：toolchain audit 35 條（tc-rules-5：ST001–ST005、TC001–TC015、MC001–MC008、PN001–PN004、CF001–CF003）、deps-check 5 條（dc-rules-1：DC001–DC005）、單倉 Policy-as-Code（vettalon.policy.toml）與 Verified-Only 實證閘門（vettalon.gate/1）。預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online。',
         };
+  }
+  if (page === SLOPSQUATTING_PAGE_ID) {
+    const sm = (SLOPSQUATTING_COPY[locale] ?? SLOPSQUATTING_COPY.zh).meta;
+    return { title: sm.title, description: sm.description };
   }
   if (page.startsWith('evidence')) {
     const item = cases.find(c => page === 'evidence/' + c.id);
@@ -243,9 +294,11 @@ function headFor(locale, page) {
   const ogImage =
     page === 'blog'
       ? `${SITE_URL}/og/blog/index-${locale}.png?v=${BLOG_OG_VERSION}`
-      : isBlogArticle && blogPost
-        ? `${SITE_URL}${blogPost.og[locale]}`
-        : `${SITE_URL}/${locale === 'en' ? 'og-en.png' : 'og-zh.png'}?v=v010`;
+      : page === SLOPSQUATTING_PAGE_ID
+        ? `${SITE_URL}/og/blog/${SLOPSQUATTING_PAGE_ID}-${locale}.png?v=${SLOPSQUATTING_OG_VERSION}`
+        : isBlogArticle && blogPost
+          ? `${SITE_URL}${blogPost.og[locale]}`
+          : `${SITE_URL}/${locale === 'en' ? 'og-en.png' : 'og-zh.png'}?v=v010`;
   const articleMeta =
     isBlogArticle && blogPost
       ? [
@@ -287,6 +340,7 @@ const template = await readFile(join(dist, 'index.html'), 'utf8');
 const PAGES = [
   '',
   'rules',
+  SLOPSQUATTING_PAGE_ID,
   'blog',
   ...BLOG_POSTS.map((p) => 'blog/' + p.slug),
   'download',
@@ -335,7 +389,7 @@ const sitemap =
         `    <xhtml:link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}${pagePath('zh', u.page)}" />\n` +
         `    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${pagePath('en', u.page)}" />\n` +
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${pagePath('zh', u.page)}" />\n` +
-        `    <changefreq>monthly</changefreq>\n    <priority>${!u.page ? '1.0' : u.page === 'rules' ? '0.9' : u.page === 'blog' || u.page.startsWith('blog/') ? '0.8' : u.page.startsWith('evidence') ? '0.7' : '0.3'}</priority>\n  </url>`,
+        `    <changefreq>monthly</changefreq>\n    <priority>${!u.page ? '1.0' : u.page === 'rules' || u.page === SLOPSQUATTING_PAGE_ID ? '0.9' : u.page === 'blog' || u.page.startsWith('blog/') ? '0.8' : u.page.startsWith('evidence') ? '0.7' : '0.3'}</priority>\n  </url>`,
     )
     .join('\n') +
   `\n</urlset>\n`;
@@ -362,6 +416,7 @@ function llms(locale) {
     `> ${c.meta.description}\n\n` +
     `${L('官網', 'Site')}: ${SITE_URL}/${locale === 'en' ? 'en/' : ''}\n` +
     `${L('規則百科（40 條）', 'Rules encyclopedia (40 rules)')}: ${SITE_URL}${pagePath(locale, 'rules')}\n` +
+    `${L('離線 Slopsquatting 掃描器指南（npm / PyPI / Cargo）', 'Offline Slopsquatting Scanner Guide (npm, PyPI, Cargo)')}: ${SITE_URL}${pagePath(locale, SLOPSQUATTING_PAGE_ID)}\n` +
     `${L('技術文章', 'Technical blog')}: ${SITE_URL}${pagePath(locale, 'blog')}\n` +
     `${L('原始碼', 'Source')}: ${GITHUB}\n` +
     `${L('桌面 App 下載', 'Desktop app download')}: ${SITE_URL}${downloadPath(locale)} (${downloadCopy[locale].metaDescription})\n\n` +

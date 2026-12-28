@@ -9,6 +9,7 @@ export function parseRoute(pathname) {
     LEGAL_PAGES.includes(rest) ||
     rest === 'download' ||
     rest === 'rules' ||
+    rest === 'offline-slopsquatting-scanner' ||
     rest === 'blog' ||
     /^blog\/[a-z0-9-]+$/.test(rest) ||
     /^evidence(?:\/[a-z0-9-]+)?$/.test(rest)

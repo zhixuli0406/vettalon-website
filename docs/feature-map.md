@@ -2,14 +2,15 @@
 
 本文件彙整 `vettalon-website` 的公開路由地圖、標準驗證指令、預期截圖視口與 Second-Time Rule 紅線護欄，供開發、品保與上線前檢查對照。
 
-## 1. 公開預渲染路由地圖（共 42 頁，繁中為主／英文為輔）
+## 1. 公開預渲染路由地圖（共 48 頁，繁中為主／英文為輔）
 
 | 路由群組 | 繁體中文路徑 | 英文路徑 | 主要模組與資料來源 | 備註 |
 |---|---|---|---|---|
 | 首頁 | `/` | `/en/` | `Hero.jsx`, `AuditSimulator.jsx`, `OfflineFlowDiagram.jsx`, `AgentMatrix.jsx`, `PrismView.jsx`, `ReviewDemo.jsx`, `RealSample.jsx`, `Benchmarks.jsx`, `Product.jsx`, `HowItWorks.jsx`, `OpenCoreTable.jsx`, `Editions.jsx`, `Faq.jsx`, `Contact.jsx` | Design System v3（`.theme-vettalon` 黑首屏 `.hero-stage.v3-dot-grid` × 極白內頁、`0px` prism 儀器美學、互動離線審計終端模擬器與可點擊訊號脈衝離線架構圖）；`#editions` 結構與定價文案維持凍結零異動 |
 | 規則百科（40 條） | `/rules/` | `/en/rules/` | `RulesPage.jsx`, `src/data/rules.js` (`tc-rules-5` 35 條 + `dc-rules-1` 5 條) | `.subpage-stage` 緊湊黑頭＋純白內頁，支援關鍵字／規則集／嚴重度／Agent 即時篩選與點擊展開觸發／修復詳情，保留 AS-IS 免責聲明；未知子路徑由 `nginx.conf` 回傳真實 404 |
+| 離線 Slopsquatting 掃描指南頁 | `/offline-slopsquatting-scanner/` | `/en/offline-slopsquatting-scanner/` | `SlopsquattingScannerPage.jsx`, `src/data/slopsquattingScanner.js` | Direction C 黑首屏 `.hero-stage.v3-dot-grid` × 極白內頁、原生 HTML 對照表、無外依賴離線 vs `--online` 雙層內嵌 SVG、`SoftwareApplication`（`0.17.0`）JSON-LD、雙語可見 FAQ 與 `cta_copy_install`／`cta_github_repo` 埋點；未知子路徑回傳真實 404 |
 | 技術文章列表 | `/blog/` | `/en/blog/` | `BlogIndexPage.jsx`, `src/data/blogPosts.js` | `.subpage-stage` 緊湊黑頭＋純白卡片列表，含 Blog + CollectionPage JSON-LD |
-| 技術文章詳頁（4 篇） | `/blog/<slug>/` | `/en/blog/<slug>/` | `BlogArticlePage.jsx`, `BlogRichText.jsx`, `public/assets/js/blog-metrics.js` | `.subpage-stage` 緊湊黑頭＋65–70ch 純白正文、Sticky TOC、390px 收合目錄、純 React AST 渲染（零 `dangerouslySetInnerHTML`）；未知 slug 回傳真實 404 |
+| 技術文章詳頁（6 篇） | `/blog/<slug>/` | `/en/blog/<slug>/` | `BlogArticlePage.jsx`, `BlogRichText.jsx`, `src/data/blogPostsSeoGaps.js`, `public/assets/js/blog-metrics.js` | `.subpage-stage` 緊湊黑頭＋65–70ch 純白正文、Sticky TOC、390px 收合目錄、純 React AST 渲染（零 `dangerouslySetInnerHTML`）；未知 slug 回傳真實 404 |
 | 桌面 App 下載頁 | `/download/` | `/en/download/` | `DownloadPage.jsx`, `src/downloads.js`, `src/download-copy.js` | `.subpage-stage` 緊湊黑頭＋`0px` 銳角下載卡片、高對比按鈕（`> 7:1` 無 transition 跌落）、明示 Apple Silicon 限定（不支援 Intel Mac）、Team 具名使用者授權與 Apache-2.0 開源 CLI v0.13.0 能力邊界（含部分 Python／JS／TS 來源綁定重現）；外部連結均具 `rel="noopener noreferrer"` |
 | 公開證據牆＋8 筆逐案頁 | `/evidence/`, `/evidence/<id>/` | `/en/evidence/`, `/en/evidence/<id>/` | `EvidencePage.jsx`, `src/evidence/cases.js`, `evidence-bundles/` | `.subpage-stage` 緊湊黑頭＋互動實證案例切換器，具雙層 Python + Node 雜湊與內容閘門；詳見 [docs/evidence-wall.md](./evidence-wall.md) |
 | 法律與合規頁（4 頁） | `/terms/`, `/privacy/`, `/refund/`, `/support/` | `/en/terms/`, `/en/privacy/`, `/en/refund/`, `/en/support/` | `LegalPage.jsx`, `src/legal.js`, `src/plan.js` | 統編 `94139082`、高雄地院管轄、Policy-as-Code／break-glass 與非 CE 符合性評鑑免責、分路徑揭露（確定離線命令與 Docker 容器執行階段例外、`--online`、`mal-index update`、`hunt`、BYOK／`--rank jev`、Desktop 0.7.0 HTTPS `latest.json` 檢查與 Minisign 更新包驗簽、Polar `activate` 含 `label`／`validate`／`deactivate`、`~/.vettalon` 快取）與 `blog-metrics.js` 揭露 |
@@ -18,7 +19,7 @@
 ## 2. 標準驗證指令（16 GB Mac 限併發 2）
 
 ### 前置工具、工具來源與可重跑版本需求
-- **Node.js**：`>= 22.0.0`（含對應 `npm`；執行 ESLint、Vite Client/SSR 建置、42 頁預渲染、防外洩文字閘門與 `node --test`）
+- **Node.js**：`>= 22.0.0`（含對應 `npm`；執行 ESLint、Vite Client/SSR 建置、48 頁預渲染、防外洩文字閘門與 `node --test`）
 - **Python**：`>= 3.10`（執行 `scripts/package-*-evidence.py` 與 `scripts/validate-*-bundle.py`）
 - **視覺 QA 工具套件（選配，非本倉庫內建）**：`run-v3-qa.mjs` 與 `layer_pipeline.mjs` 來自團隊內部 V3 DemoLab 視覺品保工具目錄（獨立於本倉庫維護，執行前須預先安裝 `playwright >= 1.52`、`sharp >= 0.35` 與本機 Google Chrome／Chromium）。重跑時請以環境變數 `QA_TOOL_DIR` 指定該工具目錄、以 `QA_OUT_DIR` 指定截圖與報告輸出目錄，嚴禁於文件、腳本或輸出內寫入任何本機私有絕對路徑。
 - **本輪實測環境版本紀錄**：Node.js `v24.15.0`、Python `3.15.2`、Playwright `1.66.1`、`sharp 0.35.6`、Google Chrome `159.0.8154.113`、`run-v3-qa.mjs` SHA-256：`debdcde2d268365f7a144db850bed6bedbb5280522a8e6fb473ba6dbf0ca85ca`。
@@ -26,7 +27,7 @@
 ### 可直接執行的完整驗證命令
 
 ```sh
-# 1. 全量靜態檢查、證據包驗證、42 頁預渲染、防外洩文字閘門與全部單元／回歸測試
+# 1. 全量靜態檢查、證據包驗證、48 頁預渲染、防外洩文字閘門與全部單元／回歸測試
 npm_config_maxsockets=2 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 npm run check
 
 # 2. 驗證桌面 App 下載連結可達與檔案大小一致（加 --sha 可完整校驗 SHA-256）

@@ -21,9 +21,10 @@ import DownloadPage from './components/DownloadPage.jsx';
 import RulesPage from './components/RulesPage.jsx';
 import BlogIndexPage from './components/BlogIndexPage.jsx';
 import BlogArticlePage from './components/BlogArticlePage.jsx';
+import SlopsquattingScannerPage from './components/SlopsquattingScannerPage.jsx';
 
-// page: '' renders the landing page; 'rules', 'blog', 'blog/<slug>', 'download',
-// 'evidence', or 'terms' | 'privacy' | 'refund' | 'support' render inside the same shell.
+// page: '' renders the landing page; 'rules', 'offline-slopsquatting-scanner', 'blog', 'blog/<slug>',
+// 'download', 'evidence', or 'terms' | 'privacy' | 'refund' | 'support' render inside the same shell.
 export default function App({ locale = 'zh', page = '' }) {
   useReveal();
   const [reviewState, dispatchReview] = useReducer(reviewReducer, initialReviewState);
@@ -44,6 +45,8 @@ export default function App({ locale = 'zh', page = '' }) {
             <BlogArticlePage slug={page.slice('blog/'.length)} />
           ) : page === 'rules' ? (
             <RulesPage />
+          ) : page === 'offline-slopsquatting-scanner' ? (
+            <SlopsquattingScannerPage />
           ) : page === 'download' ? (
             <DownloadPage />
           ) : page ? (

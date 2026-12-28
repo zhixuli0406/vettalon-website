@@ -7,7 +7,7 @@ import { trackEvent } from '../analytics.js';
 import { copyText, selectNodeText } from '../utils/copyText.js';
 import { BlogBlocks, BlogInlineText } from './BlogRichText.jsx';
 
-const CLI_INSTALL_CMD = 'npm i -g vettalon@0.16.0';
+const CLI_INSTALL_CMD = 'npm i -g vettalon@0.17.0';
 
 export default function BlogArticlePage({ slug }) {
   const locale = useLocale();
@@ -212,14 +212,14 @@ export default function BlogArticlePage({ slug }) {
             </h2>
             <p className="blog-cta__lead">
               {en
-                ? 'Vettalon CLI v0.16.0 is Apache-2.0 open source for macOS & Linux (no Windows CLI build). Default toolchain audit and deps-check run locally offline with zero LLM calls.'
-                : 'Vettalon CLI v0.16.0 採 Apache-2.0 開源授權，支援 macOS & Linux（目前尚未提供 Windows 版 CLI）。預設 toolchain audit 與 deps-check 皆於本機離線執行、零 LLM 呼叫。'}
+                ? 'Install the latest public Apache-2.0 Vettalon CLI (v0.17.0; macOS & Linux, no Windows CLI build) to try these checks locally—individual articles above retain their original version baselines. Default toolchain audit and deps-check run offline with zero LLM calls.'
+                : '安裝最新公開版 Apache-2.0 Vettalon CLI（v0.17.0，支援 macOS & Linux，不含 Windows CLI；各篇正文維持其原始範例版本基準）。預設 toolchain audit 與 deps-check 皆於本機離線執行、零 LLM 呼叫。'}
             </p>
 
             <div className="blog-cta__install">
               <div className="blog-code">
                 <div className="blog-code__bar">
-                  <span className="blog-code__lang mono">CLI · macOS &amp; Linux</span>
+                  <span className="blog-code__lang mono">CLI v0.17.0 · macOS &amp; Linux</span>
                   <button
                     type="button"
                     className="blog-code__copy"

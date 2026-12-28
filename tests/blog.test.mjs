@@ -9,13 +9,15 @@ import { LEGAL_PAGES } from '../src/legal.js';
 import { render } from '../dist-server/entry-server.js';
 
 const EXPECTED_SLUGS = [
+  'github-actions-scan-cursor-rules-claude-md-sarif-vettalon',
+  'zero-llm-offline-ai-coding-agent-security-scanner-vettalon',
   'audit-ai-coding-agent-control-planes-github-prs-vettalon',
   'vettalon-v0110-offline-deps-check-35-agent-rules',
   'audit-claude-settings-json-hooks-anthropic-base-url-vettalon',
   'audit-mcp-json-uvx-npx-toolchain-pin-vettalon',
 ];
 
-test('blog posts registry matches the 4 approved slugs, uses pre-structured AST nodes, and computes positive reading minutes', () => {
+test('blog posts registry matches the 6 approved slugs, uses pre-structured AST nodes, and computes positive reading minutes', () => {
   assert.deepEqual(
     BLOG_POSTS.map((p) => p.slug),
     EXPECTED_SLUGS,
@@ -49,10 +51,11 @@ test('route parser handles /blog/, /en/blog/, and article slugs cleanly', () => 
   );
 });
 
-test('all 42 prerendered pages exist and SEO/GEO indexes include all 10 blog URLs', async () => {
+test('all 48 prerendered pages exist and SEO/GEO indexes include all 14 blog URLs', async () => {
   const expectedPages = [
     '',
     'rules',
+    'offline-slopsquatting-scanner',
     'blog',
     ...EXPECTED_SLUGS.map((s) => `blog/${s}`),
     'download',
@@ -60,7 +63,7 @@ test('all 42 prerendered pages exist and SEO/GEO indexes include all 10 blog URL
     'evidence',
     ...cases.map((c) => `evidence/${c.id}`),
   ];
-  assert.equal(expectedPages.length * 2, 42, 'expected 42 prerendered HTML pages across zh and en');
+  assert.equal(expectedPages.length * 2, 48, 'expected 48 prerendered HTML pages across zh and en');
 
   for (const localePrefix of ['', 'en/']) {
     for (const page of expectedPages) {
@@ -72,7 +75,7 @@ test('all 42 prerendered pages exist and SEO/GEO indexes include all 10 blog URL
 
   const sitemap = await readFile('dist/sitemap.xml', 'utf8');
   const locMatches = sitemap.match(/<loc>[^<]+<\/loc>/g) || [];
-  assert.equal(locMatches.length, 42, 'sitemap.xml must contain all 42 prerendered URLs');
+  assert.equal(locMatches.length, 48, 'sitemap.xml must contain all 48 prerendered URLs');
 
   const llms = await readFile('dist/llms.txt', 'utf8');
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
@@ -92,12 +95,12 @@ test('all 42 prerendered pages exist and SEO/GEO indexes include all 10 blog URL
   }
 });
 
-test('all 10 prerendered blog pages enforce canonical, hreflang, JSON-LD, nav active state, 3-entry CTA, and zero leaks', async () => {
+test('all 14 prerendered blog pages enforce canonical, hreflang, JSON-LD, nav active state, 3-entry CTA, and zero leaks', async () => {
   const forbiddenMainPatterns = [
     /DuDuClaw/i,
     /10\s*秒/,
     /\bin seconds\b/i,
-    /零誤報/,
+    /(?<!無法保證|不保證|絕非|不等於真實世界|不等於|不構成)零誤報/,
     /100%\s*攔截/,
     /CLI\s*支援\s*Windows/i,
     /第三部分/,
@@ -127,7 +130,7 @@ test('all 10 prerendered blog pages enforce canonical, hreflang, JSON-LD, nav ac
     const ld = JSON.parse(ldRaw);
     const blogNode = ld['@graph'].find((n) => Array.isArray(n['@type']) && n['@type'].includes('Blog') && n['@type'].includes('CollectionPage'));
     assert.ok(blogNode, `dist/${prefix}blog/index.html must emit Blog + CollectionPage JSON-LD`);
-    assert.equal(blogNode.blogPost.length, 4);
+    assert.equal(blogNode.blogPost.length, 6);
 
     const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
     const mainWithoutPre = mainHtml.replace(/<pre\b[\s\S]*?<\/pre>/g, '');
@@ -220,7 +223,7 @@ test('all 10 prerendered blog pages enforce canonical, hreflang, JSON-LD, nav ac
   }
 });
 
-test('all 10 blog OG PNG images exist with exact 1200x630 dimensions and 0644 permissions', async () => {
+test('all 14 blog OG PNG images exist with exact 1200x630 dimensions and 0644 permissions', async () => {
   const names = [
     'index-zh.png',
     'index-en.png',

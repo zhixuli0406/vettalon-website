@@ -961,7 +961,7 @@ test('R2-H-01 and R2-H-02: zero SmartScreen bypass wording and zero inline style
   }
 
   const htmlFiles = await collectHtml('dist');
-  assert.equal(htmlFiles.length, 42, `expected 42 prerendered HTML files under dist/, found ${htmlFiles.length}`);
+  assert.equal(htmlFiles.length, 48, `expected 48 prerendered HTML files under dist/, found ${htmlFiles.length}`);
   for (const file of htmlFiles) {
     const html = await readFile(file, 'utf8');
     const htmlWithoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');

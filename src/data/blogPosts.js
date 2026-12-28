@@ -1,6 +1,8 @@
 // Structured bilingual blog content for /blog/ and /en/blog/.
 // Pre-compiled AST node arrays only: zero runtime markdown parsing, zero raw HTML injection.
 
+import { SEO_GAP_BLOG_POSTS } from './blogPostsSeoGaps.js';
+
 export const BLOG_OG_VERSION = "v011blog";
 
 export const BLOG_INDEX_META = {
@@ -93,6 +95,7 @@ export function estimateReadingMinutes(localeData, locale) {
 }
 
 const RAW_POSTS = [
+  ...SEO_GAP_BLOG_POSTS,
   {
     "slug": "audit-ai-coding-agent-control-planes-github-prs-vettalon",
     "publishedAt": "2026-12-24",

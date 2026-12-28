@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BLOG_INDEX_META, BLOG_POSTS } from '../src/data/blogPosts.js';
+import { SLOPSQUATTING_COPY, SLOPSQUATTING_PAGE_ID } from '../src/data/slopsquattingScanner.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public/og/blog');
@@ -278,6 +279,24 @@ export function generateBlogOgImages() {
       tags: BLOG_INDEX_META.en.ogTags,
       routePath: '/en/blog/',
       out: join(outDir, 'index-en.png'),
+    },
+    {
+      name: `${SLOPSQUATTING_PAGE_ID}-zh`,
+      lang: 'zh',
+      category: SLOPSQUATTING_COPY.zh.meta.ogCategory,
+      title: SLOPSQUATTING_COPY.zh.meta.ogTitle,
+      tags: SLOPSQUATTING_COPY.zh.meta.ogTags,
+      routePath: `/${SLOPSQUATTING_PAGE_ID}/`,
+      out: join(outDir, `${SLOPSQUATTING_PAGE_ID}-zh.png`),
+    },
+    {
+      name: `${SLOPSQUATTING_PAGE_ID}-en`,
+      lang: 'en',
+      category: SLOPSQUATTING_COPY.en.meta.ogCategory,
+      title: SLOPSQUATTING_COPY.en.meta.ogTitle,
+      tags: SLOPSQUATTING_COPY.en.meta.ogTags,
+      routePath: `/en/${SLOPSQUATTING_PAGE_ID}/`,
+      out: join(outDir, `${SLOPSQUATTING_PAGE_ID}-en.png`),
     },
   ];
 

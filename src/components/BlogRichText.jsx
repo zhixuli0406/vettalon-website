@@ -23,8 +23,16 @@ function renderInlineNodes(nodes, keyPrefix = 'n') {
     }
 
     if (node.type === 'code') {
+      const isShortToken =
+        typeof node.value === 'string' &&
+        node.value.length <= 22 &&
+        !node.value.includes('/') &&
+        !node.value.includes('*');
+      const className = node.plain
+        ? `inline-code-plain mono${isShortToken ? ' inline-code--nowrap' : ''}`
+        : `inline-code mono${isShortToken ? ' inline-code--nowrap' : ''}`;
       return (
-        <code className="inline-code mono" key={key}>
+        <code className={className} key={key}>
           {node.value}
         </code>
       );
