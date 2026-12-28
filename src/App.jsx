@@ -1,10 +1,10 @@
-import { useReducer } from 'react';
+import { useReducer, useRef } from 'react';
 import { reviewReducer, initialReviewState } from './review-demo.js';
 import { ReviewCtx } from './prism/review-context.js';
 import { content } from './i18n.js';
 import { LocaleCtx } from './locale.js';
 import { useReveal } from './useReveal.js';
-import Nav from './components/Nav.jsx';
+import Nav, { InstrumentRuler } from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import Report from './components/Report.jsx';
 import Product from './components/Product.jsx';
@@ -29,13 +29,26 @@ export default function App({ locale = 'zh', page = '' }) {
   useReveal();
   const [reviewState, dispatchReview] = useReducer(reviewReducer, initialReviewState);
   const t = content[locale] ?? content.zh;
+  const dockRef = useRef(null);
+
+  const keepFocusAboveDock = ({ target }) => {
+    const dock = dockRef.current;
+    if (!dock || !target.matches(':focus-visible') || !target.closest('main, footer')) return;
+
+    const focus = target.getBoundingClientRect();
+    const overlay = dock.getBoundingClientRect();
+    const clearance = 8;
+    if (focus.bottom + clearance > overlay.top && focus.left < overlay.right && focus.right > overlay.left) {
+      window.scrollBy({ top: Math.ceil(focus.bottom + clearance - overlay.top), behavior: 'instant' });
+    }
+  };
   return (
     <LocaleCtx.Provider value={{ locale, t, page }}>
-      <div className="site">
+      <div className="site" onFocus={keepFocusAboveDock}>
         <a className="sr-only" href="#main-content">
           {locale === 'en' ? 'Skip to content' : '跳到主要內容'}
         </a>
-        <Nav />
+        <InstrumentRuler />
         <main id="main-content" tabIndex={-1}>
           {page.startsWith('evidence') ? (
             <EvidencePage page={page} />
@@ -66,6 +79,7 @@ export default function App({ locale = 'zh', page = '' }) {
           )}
         </main>
         <SiteFooter />
+        <Nav dockRef={dockRef} />
       </div>
     </LocaleCtx.Provider>
   );

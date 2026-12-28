@@ -1,4 +1,4 @@
-// Complete 40-rule catalog for `vettalon` CLI v0.16.0:
+// Complete 40-rule catalog for `vettalon` CLI v0.17.0:
 // - 35 control-plane rules (`vettalon toolchain`, rules_version: tc-rules-5)
 // - 5 dependency defense rules (`vettalon deps-check`, rules_version: dc-rules-1)
 // Grounded in the Apache-2.0 open-source specification.

@@ -128,7 +128,7 @@ export default function BlogArticlePage({ slug }) {
       data-blog-slug={post.slug}
       data-blog-lang={en ? 'en' : 'zh-TW'}
     >
-      <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
         <div className="subpage-stage__in blog-article__head">
           <a className="blog-back" href={blogIndexHref}>
             <ArrowLeft size={15} aria-hidden="true" />

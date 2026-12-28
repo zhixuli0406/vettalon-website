@@ -5,8 +5,8 @@ const copy = {
   zh: {
     heading: '開源 CLI 與商業桌面版能力對照',
     lead: '如實對照現行已發布版本之功能與平台邊界，未內嵌項目明示標註。',
-    caption: 'Vettalon 開源 CLI v0.16.0 與商業桌面版 0.7.0 能力與平台邊界對照表',
-    headers: ['項目', '開源 CLI (v0.16.0)', `商業桌面版 Pro / Team (${DESKTOP_VERSION})`],
+    caption: 'Vettalon 開源 CLI v0.17.0 與商業桌面版 0.7.0 能力與平台邊界對照表',
+    headers: ['項目', '開源 CLI (v0.17.0)', `商業桌面版 Pro / Team (${DESKTOP_VERSION})`],
     rows: [
       ['授權與費用', 'Apache-2.0 免費開源，可商用', 'Pro 買斷 US$149 / Team 年費 US$890（未稅，14 天內全額退款）'],
       ['支援作業系統', 'macOS (arm64 / x64) 與 Linux (x64 / arm64)；不含 Windows', 'Apple Silicon Mac、Windows x64、Linux amd64；不支援 Intel Mac'],
@@ -20,8 +20,8 @@ const copy = {
   en: {
     heading: 'Open-core CLI vs commercial desktop boundaries',
     lead: 'This matrix reflects shipped releases only. Unbundled or planned features are labeled explicitly.',
-    caption: 'Comparison of Vettalon open-source CLI v0.16.0 and commercial Desktop 0.7.0 capabilities and platform boundaries',
-    headers: ['Capability', 'Open-source CLI (v0.16.0)', `Commercial Desktop Pro / Team (${DESKTOP_VERSION})`],
+    caption: 'Comparison of Vettalon open-source CLI v0.17.0 and commercial Desktop 0.7.0 capabilities and platform boundaries',
+    headers: ['Capability', 'Open-source CLI (v0.17.0)', `Commercial Desktop Pro / Team (${DESKTOP_VERSION})`],
     rows: [
       ['License & pricing', 'Apache-2.0 open source, free for commercial use', 'Pro US$149 one-time / Team US$890/yr (excl. tax, 14-day full refund)'],
       ['Supported platforms', 'macOS (arm64 / x64) & Linux (x64 / arm64); no Windows', 'Apple Silicon Mac, Windows x64, Linux amd64; no Intel Mac'],

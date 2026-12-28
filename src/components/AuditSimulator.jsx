@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown, Copy, Play, Terminal } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Copy, RotateCcw, ScanLine } from 'lucide-react';
 import { useLocale } from '../locale.js';
 import { pagePath } from '../i18n.js';
 import { SIMULATOR_MODES, getSimulatorMode } from '../data/auditSimulator.js';
@@ -28,6 +28,7 @@ export default function AuditSimulator() {
   const [modeId, setModeId] = useState(SIMULATOR_MODES[0].id);
   const [selectedRuleId, setSelectedRuleId] = useState(SIMULATOR_MODES[0].findings[0].id);
   const [scanPhase, setScanPhase] = useState('done'); // 'scanning' | 'done'
+  const [scanState, setScanState] = useState('revealed'); // 'wireframe' | 'scanning' | 'revealed'
   const [visibleCount, setVisibleCount] = useState(SIMULATOR_MODES[0].findings.length);
   const [progress, setProgress] = useState(100);
   const [runCount, setRunCount] = useState(0);
@@ -66,20 +67,28 @@ export default function AuditSimulator() {
       setVisibleCount(total);
       setProgress(100);
       setScanPhase('done');
+      setScanState('revealed');
       return;
     }
 
     setScanPhase('scanning');
+    setScanState('wireframe');
     setVisibleCount(0);
     setProgress(25);
 
-    const stepMs = 135;
+    const startSweepId = window.setTimeout(() => {
+      if (!mountedRef.current) return;
+      setScanState('scanning');
+    }, 32);
+    scanTimersRef.current.push(startSweepId);
+
+    const stepMs = 170;
     targetMode.findings.forEach((_, idx) => {
       const tid = window.setTimeout(() => {
         if (!mountedRef.current) return;
         setVisibleCount(idx + 1);
         setProgress(quantizeProgress(Math.min(75, Math.round(((idx + 1) / total) * 50) + 25)));
-      }, stepMs * (idx + 1));
+      }, 48 + stepMs * (idx + 1));
       scanTimersRef.current.push(tid);
     });
 
@@ -88,7 +97,8 @@ export default function AuditSimulator() {
       setVisibleCount(total);
       setProgress(100);
       setScanPhase('done');
-    }, stepMs * (total + 1) + 40);
+      setScanState('revealed');
+    }, 48 + stepMs * (total + 1) + 90);
     scanTimersRef.current.push(finishId);
   };
 
@@ -163,8 +173,9 @@ export default function AuditSimulator() {
       data-audit-simulator="true"
       data-sim-mode={mode.id}
       data-sim-phase={scanPhase}
+      data-scan-state={scanState}
       data-sim-runs={runCount}
-      aria-label={en ? 'Interactive Offline Audit Simulator' : '互動離線審計終端模擬器'}
+      aria-label={en ? 'Optical Evidence Anatomy Bench (Client-side demo)' : '光學規則證據解剖台（前端示意）'}
     >
       <div className="audit-sim__topbar">
         <div className="audit-sim__tabs" role="tablist" aria-label={en ? 'Scan mode' : '掃描模式'}>
@@ -197,8 +208,8 @@ export default function AuditSimulator() {
           data-sim-run="true"
           onClick={handleReplay}
         >
-          <Play size={14} aria-hidden="true" />
-          <span>{en ? 'Run Offline Audit' : '執行離線稽核'}</span>
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>{en ? 'Replay scan (Client-side demo)' : '重播掃描（前端示意）'}</span>
         </button>
       </div>
 
@@ -210,13 +221,17 @@ export default function AuditSimulator() {
       >
         <div className="audit-sim__cmdbar sim-copy-row mono">
           <div className="audit-sim__cmdtext">
-            <Terminal size={14} aria-hidden="true" />
-            <code>$ {mode.command}</code>
+            <ScanLine size={14} aria-hidden="true" />
+            <code>
+              $ {mode.command.split(/(--\S+)/).map((part) => (
+                part.startsWith('--') ? <span key={part} className="audit-sim__flag">{part}</span> : part
+              ))}
+            </code>
           </div>
           <div className="audit-sim__cmdmeta">
             <span className="audit-sim__ruleset">
               <span className="v3-live-dot" aria-hidden="true" />
-              {`v0.16.0 · ${mode.ruleset} · offline`}
+              {`v0.17.0 · ${mode.ruleset} · SARIF 2.1.0`}
             </span>
             <button
               type="button"
@@ -245,121 +260,145 @@ export default function AuditSimulator() {
         </div>
 
         <div className="audit-sim__files mono">
-          <span className="audit-sim__files-label">{en ? 'Scanned locally:' : '本機掃描目標：'}</span>
+          <span className="audit-sim__files-label">{en ? 'Specimen targets:' : '解剖目標檔案：'}</span>
           {mode.scannedFiles.map((file) => (
             <span className="audit-sim__file-tag" key={file}>{file}</span>
           ))}
         </div>
 
-        <div className="audit-sim__findings" role="list" aria-label={en ? 'Matched rule findings' : '命中規則清單'}>
-          {mode.findings.map((finding, idx) => {
-            const isRevealed = idx < visibleCount;
-            const isExpanded = selectedRuleId === finding.id;
-            const isDrawerVisible = isRevealed && isExpanded;
-            const isHigh = finding.severity === 'CRITICAL' || finding.severity === 'HIGH';
-            const drawerId = `sim-diff-${mode.id}-${finding.id}`;
-            return (
-              <div
-                key={`${mode.id}-${finding.id}`}
-                role="listitem"
-                hidden={!isRevealed}
-                className={`audit-sim__item${isRevealed ? ' is-revealed' : ''}${isDrawerVisible ? ' is-open' : ''}`}
-              >
-                <button
-                  type="button"
-                  className="audit-sim__row"
-                  data-sim-finding={finding.id}
-                  disabled={!isRevealed}
-                  tabIndex={isRevealed ? 0 : -1}
-                  aria-expanded={isDrawerVisible}
-                  aria-controls={drawerId}
-                  onClick={() => handleToggleFinding(finding.id)}
-                >
-                  <span
-                    className={`audit-sim__sev mono audit-sim__sev--${finding.severity.toLowerCase()}`}
+        <div
+          className="scan-stage"
+          data-scan-stage="true"
+          data-scan-state={scanState}
+        >
+          <div className="scan-stage__wireframe" aria-hidden="true">
+            {mode.findings.map((finding, idx) => (
+              <div className="scan-stage__wf-row mono" key={`wf-${mode.id}-${finding.id}`}>
+                <span className="scan-stage__wf-slot" />
+                <span className="scan-stage__wf-id">{finding.id}</span>
+                <span className="scan-stage__wf-path">{finding.file}</span>
+                <span className="scan-stage__wf-sarif">{`sarif:runs[0].results[${idx}]`}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="scan-stage__evidence">
+            <div className="audit-sim__findings" role="list" aria-label={en ? 'Matched rule findings' : '命中規則清單'}>
+              {mode.findings.map((finding, idx) => {
+                const isRevealed = idx < visibleCount;
+                const isExpanded = selectedRuleId === finding.id;
+                const isDrawerVisible = isRevealed && isExpanded;
+                const isHigh = finding.severity === 'CRITICAL' || finding.severity === 'HIGH';
+                const drawerId = `sim-diff-${mode.id}-${finding.id}`;
+                const sarifNode = `sarif:runs[0].results[${idx}]`;
+                return (
+                  <div
+                    key={`${mode.id}-${finding.id}`}
+                    role="listitem"
+                    hidden={!isRevealed}
+                    className={`audit-sim__item${isRevealed ? ' is-revealed' : ''}${isDrawerVisible ? ' is-open' : ''}`}
                   >
-                    <span
-                      className={`v3-live-dot${isHigh ? ' v3-live-dot--danger' : ''}`}
-                      aria-hidden="true"
-                    />
-                    {finding.severity}
-                  </span>
-                  <span className="audit-sim__rule mono">{finding.id}</span>
-                  <span className="audit-sim__path mono">{finding.file}</span>
-                  <span className="audit-sim__msg">
-                    {en ? finding.summaryEn : finding.summaryZh}
-                  </span>
-                  <span className="audit-sim__chevron" aria-hidden="true">
-                    <ChevronDown size={16} />
-                  </span>
-                </button>
-
-                <div
-                  id={drawerId}
-                  className="audit-sim__diff"
-                  data-sim-diff-drawer={finding.id}
-                  hidden={!isDrawerVisible}
-                >
-                  <div className="audit-sim__diff-head">
-                    <div>
-                      <p className="audit-sim__diff-title">
-                        <span className="mono">{finding.id}</span>
-                        {' · '}
-                        {en ? finding.titleEn : finding.titleZh}
-                      </p>
-                      <p className="audit-sim__diff-file mono">{finding.diffTitle}</p>
-                    </div>
-                    <a
-                      className="audit-sim__rule-link mono"
-                      href={`${rulesBase}#${finding.id}`}
-                    >
-                      {en ? `Inspect ${finding.id} spec` : `查閱 ${finding.id} 規則規格`}
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  </div>
-
-                  <div className="audit-sim__diff-code mono">
-                    <div className="audit-sim__diff-block audit-sim__diff-block--before">
-                      <span className="audit-sim__diff-label">
-                        {en ? 'Before (flagged)' : '修補前（命中風險）'}
-                      </span>
-                      <pre><code>{finding.before.join('\n')}</code></pre>
-                    </div>
-                    <div className="audit-sim__diff-block audit-sim__diff-block--after">
-                      <span className="audit-sim__diff-label">
-                        {en ? 'After (hardened)' : '修補後（收斂邊界）'}
-                      </span>
-                      <pre><code>{finding.after.join('\n')}</code></pre>
-                    </div>
-                  </div>
-
-                  <p className="audit-sim__diff-note">
-                    {en ? finding.noteEn : finding.noteZh}
-                  </p>
-
-                  <div className="audit-sim__diff-foot sim-copy-row">
-                    <code className="mono">$ {finding.remediationCmd}</code>
                     <button
                       type="button"
-                      className="copy-bar__btn"
-                      onClick={(e) => handleCopyCommand(`fix-${finding.id}`, finding.remediationCmd, e)}
+                      className="audit-sim__row"
+                      data-sim-finding={finding.id}
+                      disabled={!isRevealed}
+                      tabIndex={isRevealed ? 0 : -1}
+                      aria-expanded={isDrawerVisible}
+                      aria-controls={drawerId}
+                      onClick={() => handleToggleFinding(finding.id)}
                     >
-                      {copyState.key === `fix-${finding.id}` && copyState.status === 'copied'
-                        ? <Check size={14} aria-hidden="true" />
-                        : <Copy size={14} aria-hidden="true" />}
-                      <span>
-                        {copyState.key === `fix-${finding.id}` && copyState.status === 'copied'
-                          ? (en ? 'Copied' : '已複製')
-                          : copyState.key === `fix-${finding.id}` && copyState.status === 'failed'
-                            ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
-                            : (en ? 'Copy CLI' : '複製 CLI 指令')}
+                      <span
+                        className={`audit-sim__sev mono audit-sim__sev--${finding.severity.toLowerCase()}`}
+                      >
+                        <span
+                          className={`v3-live-dot${isHigh ? ' v3-live-dot--danger' : ''}`}
+                          aria-hidden="true"
+                        />
+                        {finding.severity}
+                      </span>
+                      <span className="audit-sim__rule mono">{finding.id}</span>
+                      <span className="audit-sim__path mono">{finding.file}</span>
+                      <span className="audit-sim__msg">
+                        {en ? finding.summaryEn : finding.summaryZh}
+                      </span>
+                      <span className="audit-sim__chevron" aria-hidden="true">
+                        <ChevronDown size={16} />
                       </span>
                     </button>
+
+                    <div
+                      id={drawerId}
+                      className="audit-sim__diff"
+                      data-sim-diff-drawer={finding.id}
+                      hidden={!isDrawerVisible}
+                    >
+                      <div className="audit-sim__diff-head">
+                        <div>
+                          <p className="audit-sim__diff-title">
+                            <span className="mono">{finding.id}</span>
+                            {' · '}
+                            {en ? finding.titleEn : finding.titleZh}
+                          </p>
+                          <p className="audit-sim__diff-file mono">
+                            {`${finding.file} · ${sarifNode}`}
+                          </p>
+                        </div>
+                        <a
+                          className="audit-sim__rule-link mono"
+                          href={`${rulesBase}#${finding.id}`}
+                        >
+                          {en ? `Inspect ${finding.id} spec` : `查閱 ${finding.id} 規則規格`}
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </a>
+                      </div>
+
+                      <div className="audit-sim__diff-code mono">
+                        <div className="audit-sim__diff-block audit-sim__diff-block--before">
+                          <span className="audit-sim__diff-label">
+                            {en ? 'Before (flagged)' : '修補前（命中風險）'}
+                          </span>
+                          <pre><code>{finding.before.join('\n')}</code></pre>
+                        </div>
+                        <div className="audit-sim__diff-block audit-sim__diff-block--after">
+                          <span className="audit-sim__diff-label">
+                            {en ? 'After (hardened)' : '修補後（收斂邊界）'}
+                          </span>
+                          <pre><code>{finding.after.join('\n')}</code></pre>
+                        </div>
+                      </div>
+
+                      <p className="audit-sim__diff-note">
+                        {en ? finding.noteEn : finding.noteZh}
+                      </p>
+
+                      <div className="audit-sim__diff-foot sim-copy-row">
+                        <code className="mono">$ {finding.remediationCmd}</code>
+                        <button
+                          type="button"
+                          className="copy-bar__btn"
+                          onClick={(e) => handleCopyCommand(`fix-${finding.id}`, finding.remediationCmd, e)}
+                        >
+                          {copyState.key === `fix-${finding.id}` && copyState.status === 'copied'
+                            ? <Check size={14} aria-hidden="true" />
+                            : <Copy size={14} aria-hidden="true" />}
+                          <span>
+                            {copyState.key === `fix-${finding.id}` && copyState.status === 'copied'
+                              ? (en ? 'Copied' : '已複製')
+                              : copyState.key === `fix-${finding.id}` && copyState.status === 'failed'
+                                ? (en ? 'Copy failed — select manually' : '複製失敗，請手動選取')
+                                : (en ? 'Copy CLI' : '複製 CLI 指令')}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="scan-stage__beam" aria-hidden="true" />
         </div>
 
         <div className="audit-sim__footer mono" role="status" aria-live="polite">
@@ -382,8 +421,8 @@ export default function AuditSimulator() {
 
       <p className="audit-sim__caption">
         {en
-          ? 'Interactive rule walkthrough aligned with Vettalon CLI v0.16.0 (tc-rules-5 + dc-rules-1). Illustrative patterns only — click a finding to inspect the hardened diff or run the real CLI offline locally.'
-          : '互動離線規則演練，嚴格對齊 Vettalon CLI v0.16.0（tc-rules-5 + dc-rules-1）真實規則規格。點擊任一命中列檢視修補 Diff，或複製指令於本機離線實跑。'}
+          ? 'Interactive rule walkthrough aligned with Vettalon CLI v0.17.0 (tc-rules-5 + dc-rules-1). Illustrative patterns only — click a finding to inspect the hardened diff or run the real CLI offline locally.'
+          : '互動離線規則演練，嚴格對齊 Vettalon CLI v0.17.0（tc-rules-5 + dc-rules-1）真實規則規格。點擊任一命中列檢視修補 Diff，或複製指令於本機離線實跑。'}
       </p>
     </section>
   );

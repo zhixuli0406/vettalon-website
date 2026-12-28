@@ -1,0 +1,468 @@
+:root {
+  --instrument-bg: #08090b;
+  --instrument-fg: #f4f4f5;
+  --instrument-muted: #b4b7c0;
+  --instrument-line: #41454e;
+  --instrument-hit: #e11d48;
+  --instrument-hit-text: #ff627e;
+  --instrument-pass: #22d3ee;
+  --instrument-ruler-height: 24px;
+  --instrument-dock-space: calc(64px + env(safe-area-inset-bottom));
+  scroll-padding-block: var(--instrument-ruler-height) var(--instrument-dock-space);
+}
+
+.instrument-ruler,
+.instrument-dock {
+  color: var(--instrument-fg);
+  background: var(--instrument-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.instrument-ruler {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.7ch;
+  height: var(--instrument-ruler-height);
+  padding-inline: clamp(8px, 2.7vw, 38px);
+  border-bottom: 1px solid var(--instrument-line);
+  background-image:
+    repeating-linear-gradient(90deg, var(--instrument-line) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, var(--instrument-muted) 0 1px, transparent 1px 60px);
+  background-size: 100% 3px, 100% 5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  font-size: clamp(8px, 2.5vw, 12px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.instrument-ruler a {
+  text-decoration: none;
+}
+
+.instrument-ruler__brand {
+  font-weight: 800;
+}
+
+.instrument-ruler__locale {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-width: 44px;
+  height: 100%;
+  margin-inline-start: auto;
+}
+
+.instrument-ruler .nav__stamp {
+  display: inline;
+  padding: 0;
+  border: 0;
+  color: var(--instrument-muted);
+  font-size: inherit;
+}
+
+.instrument-dock {
+  position: fixed;
+  z-index: 30;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(100% - 16px, 880px);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) 48px;
+  transform: translateX(-50%);
+  border: 1px solid var(--instrument-line);
+}
+
+.instrument-dock > :is(a, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 0;
+  border-inline-end: 1px solid var(--instrument-line);
+  background: none;
+  color: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.instrument-dock > :last-child {
+  border-inline-end: 0;
+}
+
+.instrument-dock > [aria-current] {
+  color: var(--instrument-pass);
+}
+
+.instrument-dock > [aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--instrument-pass);
+}
+
+.instrument-dock > :is(a, button):hover,
+.instrument-ruler a:hover {
+  color: var(--instrument-pass);
+}
+
+.instrument-dock > :focus-visible,
+.instrument-ruler a:focus-visible {
+  outline: 2px solid var(--instrument-pass);
+  outline-offset: -2px;
+}
+
+.footer__in {
+  padding-bottom: calc(28px + var(--instrument-dock-space));
+}
+
+.optical-radar {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - var(--instrument-ruler-height));
+  min-height: calc(100svh - var(--instrument-ruler-height));
+  display: grid;
+  background: var(--instrument-bg);
+  color: var(--instrument-fg);
+  font-variant-numeric: tabular-nums;
+  --focus-ring: var(--instrument-pass);
+  --focus: var(--instrument-pass);
+}
+
+.optical-radar__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.optical-radar__content {
+  width: min(1600px, 100%);
+  margin-inline: auto;
+  padding: clamp(22px, 4.7svh, 58px) clamp(16px, 4.2vw, 72px) var(--instrument-dock-space);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(12px, 2svh, 24px);
+  min-width: 0;
+}
+
+.optical-radar__mast h1 {
+  margin: 0;
+  color: var(--instrument-fg);
+  font-family: inherit;
+  font-size: clamp(34px, 8.9vw, 156px);
+  font-weight: 900;
+  line-height: 0.99;
+  letter-spacing: -0.078em;
+  overflow-wrap: normal;
+}
+
+html[lang="zh-Hant"] .optical-radar__mast h1 {
+  font-size: clamp(26px, 10.5vw, 166px);
+  letter-spacing: -0.065em;
+}
+
+.optical-radar__heading > p {
+  margin-top: 0.55em;
+  color: var(--instrument-pass);
+  font-size: clamp(0.8125rem, 2.15vw, 2rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: 0.08em;
+}
+
+.optical-radar__lead {
+  max-width: 62ch;
+  margin-top: clamp(9px, 1.8svh, 18px);
+  color: var(--instrument-fg);
+  font-size: clamp(0.875rem, 1.4vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.optical-radar__nowrap,
+.optical-radar__copy code {
+  white-space: nowrap;
+}
+
+.optical-radar__specimen {
+  align-self: center;
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+.optical-radar__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--instrument-line);
+}
+
+.optical-radar__toolbar p,
+.optical-radar__diff p,
+.optical-radar__sarif > span {
+  color: var(--instrument-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+}
+
+.optical-radar__replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 5px;
+  border: 0;
+  background: var(--instrument-bg);
+  color: var(--instrument-fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.optical-radar__replay:hover {
+  color: var(--instrument-pass);
+}
+
+.optical-radar__targets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 4px 12px;
+}
+
+.optical-radar__target {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  gap: 0 8px;
+  min-height: 64px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--instrument-bg);
+  color: var(--instrument-hit-text);
+  text-align: start;
+}
+
+.optical-radar__target:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--instrument-hit);
+}
+
+.optical-radar__target:nth-child(2) {
+  transform: translateY(5px);
+}
+
+.optical-radar__target:nth-child(3) {
+  transform: translateY(10px);
+}
+
+.optical-radar__target strong {
+  font-size: 1.0625rem;
+  letter-spacing: 0.07em;
+}
+
+.optical-radar__target code {
+  grid-column: 2;
+  color: var(--instrument-fg);
+  font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+  overflow-wrap: anywhere;
+}
+
+.optical-radar__cross {
+  position: relative;
+  grid-row: span 2;
+  width: 15px;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(var(--instrument-hit), var(--instrument-hit)) center / 1px 100% no-repeat,
+    linear-gradient(var(--instrument-hit), var(--instrument-hit)) center / 100% 1px no-repeat;
+}
+
+.optical-radar [data-exposed="false"] {
+  visibility: hidden;
+}
+
+.optical-radar__diff {
+  display: grid;
+  gap: 3px;
+  max-width: 100%;
+  width: fit-content;
+  min-width: min(100%, 36ch);
+  min-height: 88px;
+  margin-top: 9px;
+  border-inline-start: 1px solid var(--instrument-line);
+  padding: 8px 12px;
+  background: var(--instrument-bg);
+  font-size: 0.8125rem;
+  line-height: 1.38;
+}
+
+.optical-radar__diff code {
+  overflow-wrap: anywhere;
+}
+
+.optical-radar__minus {
+  color: var(--instrument-hit-text);
+}
+
+.optical-radar__plus {
+  color: var(--instrument-pass);
+}
+
+.optical-radar__edge {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 6px 24px;
+}
+
+.optical-radar__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+}
+
+.optical-radar__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  width: fit-content;
+  background: var(--instrument-bg);
+  color: var(--instrument-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.optical-radar__links a:first-child,
+.optical-radar__links a:hover {
+  color: var(--instrument-pass);
+}
+
+.optical-radar__output {
+  position: relative;
+  width: min(100%, 390px);
+  min-width: 0;
+}
+
+.optical-radar__sarif {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 4px;
+  color: var(--instrument-hit-text);
+  font-size: clamp(0.875rem, 1.5vw, 1.2rem);
+  letter-spacing: 0.08em;
+}
+
+.optical-radar .optical-radar__copy {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 0 0 0 10px;
+  border-color: var(--instrument-line);
+  background: var(--instrument-bg);
+  color: var(--instrument-fg);
+}
+
+.optical-radar__copy code {
+  flex-basis: auto;
+  padding: 0;
+  mask-image: none;
+  font-size: clamp(0.69rem, 1.55vw, 0.95rem);
+}
+
+.optical-radar__copy .copy-bar__btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-inline-start: 1px solid var(--instrument-line);
+  color: var(--instrument-pass);
+}
+
+.optical-radar__copy-status {
+  position: absolute;
+  inset: 100% 0 auto;
+  color: var(--instrument-fg);
+  font-size: 0.75rem;
+  text-align: end;
+}
+
+@media (max-width: 680px) {
+  :root {
+    --instrument-dock-space: calc(105px + env(safe-area-inset-bottom));
+  }
+
+  .instrument-dock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .instrument-dock > :nth-child(-n+4) {
+    border-bottom: 1px solid var(--instrument-line);
+  }
+
+  .instrument-dock > :nth-child(4) {
+    border-inline-end: 0;
+  }
+
+  .optical-radar__edge {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .optical-radar__target {
+    padding-inline: 4px;
+    column-gap: 4px;
+  }
+
+  .optical-radar__cross {
+    grid-row: auto;
+    width: 10px;
+  }
+
+  .optical-radar__target code {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .instrument-ruler {
+    gap: 0.3ch;
+    padding-inline: 6px;
+  }
+
+  .instrument-ruler__locale {
+    min-width: 34px;
+  }
+}
+
+@media print {
+  .instrument-ruler,
+  .instrument-dock,
+  .optical-radar__canvas {
+    display: none;
+  }
+
+  .optical-radar {
+    min-height: 0;
+  }
+
+  .optical-radar__content {
+    padding-bottom: 24px;
+  }
+}

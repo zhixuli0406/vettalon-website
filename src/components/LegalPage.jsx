@@ -9,7 +9,7 @@ export default function LegalPage({ page }) {
   const doc = L[page];
   return (
     <div className="legal-shell">
-      <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
         <div className="subpage-stage__in">
           <a className="legal__back" href={pagePath(locale)}>← {L.back}</a>
           <div className="legal__head">

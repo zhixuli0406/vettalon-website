@@ -3,6 +3,7 @@ import { hydrateRoot, createRoot } from 'react-dom/client';
 import './styles/c1-tokens.css';
 import './index.css';
 import './prism/prism.css';
+import './styles/optical-radar.css';
 import App from './App.jsx';
 import { parseRoute } from './route.js';
 

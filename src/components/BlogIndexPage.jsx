@@ -11,7 +11,7 @@ export default function BlogIndexPage() {
 
   return (
     <div className="blog-shell">
-      <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
         <div className="subpage-stage__in blog-index__head">
           <h1 id="blog-index-title" className="blog-index__title">
             {meta.title}

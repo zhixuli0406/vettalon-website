@@ -285,6 +285,7 @@ test('trackEvent and blog-metrics never interrupt UI on analytics failure and en
 test('all copy UI components route through copyText, show explicit failure feedback, and keep existing 13 Plausible events backward-compatible', async () => {
   for (const file of [
     'src/components/Hero.jsx',
+    'src/components/OpticalRadar.jsx',
     'src/components/RulesPage.jsx',
     'src/components/BlogArticlePage.jsx',
     'src/components/BlogRichText.jsx',
@@ -297,11 +298,13 @@ test('all copy UI components route through copyText, show explicit failure feedb
     assert.doesNotMatch(src, /navigator\.clipboard\.writeText/, `${file} must not call navigator.clipboard.writeText directly`);
   }
 
-  // M4: Existing cli_copy_install and cli_copy_audit aggregation semantics stay 100% backward-compatible.
-  // Dedicated non-overlapping event names are used for newly instrumented surfaces.
+  const radarSrc = await readFile('src/components/OpticalRadar.jsx', 'utf8');
+  assert.match(radarSrc, /await copyText\(TOOLCHAIN_DEMO\.installCommand\)/);
+  assert.match(radarSrc, /trackEvent\('cli_copy_install', \{ source: 'hero', locale \}\)/);
+  assert.doesNotMatch(radarSrc, /['"]cta_copy_install['"]/);
   const heroSrc = await readFile('src/components/Hero.jsx', 'utf8');
-  assert.match(heroSrc, /handleCopy\('install', TOOLCHAIN_DEMO\.installCommand, 'cli_copy_install'/);
-  assert.match(heroSrc, /handleCopy\('audit', TOOLCHAIN_DEMO\.auditCommand, 'cli_copy_audit'/);
+  assert.match(heroSrc, /await copyText\(TOOLCHAIN_DEMO\.auditCommand\)/);
+  assert.match(heroSrc, /trackEvent\('cli_copy_audit', \{ source: 'hero', locale \}\)/);
 
   const rulesSrc = await readFile('src/components/RulesPage.jsx', 'utf8');
   assert.match(

@@ -1,5 +1,5 @@
 // Interactive Offline Audit Simulator data aligned strictly with src/data/rules.js
-// (tc-rules-5 35 rules + dc-rules-1 5 rules, Vettalon CLI v0.16.0).
+// (tc-rules-5 35 rules + dc-rules-1 5 rules, Vettalon CLI v0.17.0).
 // Every JSON diff snippet is strictly parseable JSON (zero comments, zero trailing commas).
 // All commands in this simulator remain 100% offline by default (no --online flags).
 

@@ -196,7 +196,7 @@ export default function EvidencePage({ page }) {
   const id = page.split('/')[1]; const item = id ? cases.find(c => c.id === id) : null;
   const paired = item?.id === 'aiohttp-cve-2024-23334' ? aiohttpPairedLabels[locale] : pairedLabels[locale];
   if (id) return <div className="evidence-shell">
-    <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+    <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
       <div className="subpage-stage__in">
         <a className="evidence__back" href={pagePath(locale,'evidence')}><ArrowLeft size={16} />{t.back}</a>
         {!item ? <><h1>{t.missing}</h1><p>{t.missingHelp}</p></> : <>
@@ -247,7 +247,7 @@ export default function EvidencePage({ page }) {
     spotlightTabRefs.current[targetIdx]?.focus();
   };
   return <div className="evidence-shell">
-    <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+    <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
       <div className="subpage-stage__in evidence__head">
         <h1>{t.title}</h1>
         <p className="evidence__lead">{t.lead}</p>

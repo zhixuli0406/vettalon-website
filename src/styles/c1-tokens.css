@@ -19,11 +19,11 @@
 :root {
   color-scheme: light;
 
-  /* 1.1 Neutral Primitives (Cold Obsidian & Surgical White) */
-  --v3-obsidian-950: #090A0D;
-  --v3-obsidian-900: #111318;
-  --v3-obsidian-850: #161A22;
-  --v3-obsidian-800: #1E2430;
+  /* 1.1 Neutral Primitives (Radix slateDark & Surgical White) */
+  --v3-obsidian-950: #111113;
+  --v3-obsidian-900: #18191B;
+  --v3-obsidian-850: #212225;
+  --v3-obsidian-800: #272A2D;
   --v3-white: #FFFFFF;
   --v3-cool-50: #F6F8FA;
   --v3-cool-100: #EEF2F6;
@@ -62,8 +62,8 @@
   --accent: #0E7490;
   --accent-text: #0E7490;        /* 5.36:1 on #FFFFFF, 5.03:1 on #F6F8FA */
   --accent-tint: rgba(14, 116, 144, 0.08);
-  --accent-hero: #22D3EE;        /* 10.95:1 on #090A0D, 10.28:1 on #111318 */
-  --accent-hero-ink: #090A0D;    /* 10.95:1 on #22D3EE */
+  --accent-hero: #22D3EE;        /* 10.1:1 on #111113, 9.4:1 on #18191B */
+  --accent-hero-ink: #111113;    /* 10.1:1 on #22D3EE */
   --accent-hero-tint: rgba(34, 211, 238, 0.14);
   --crimson: #BE123C;            /* 6.29:1 on #FFFFFF, 5.90:1 on #F6F8FA */
   --crimson-hero: #FB7185;       /* 7.36:1 on #090A0D, 6.90:1 on #111318 */
@@ -82,9 +82,9 @@
   --status-warning: #9A4507;     /* 6.50:1 on #FFFFFF */
   --status-danger: #BE123C;      /* 6.29:1 on #FFFFFF */
 
-  /* 1.6 Code & Terminal Surfaces (Unified Cold Obsidian in Both Modes) */
-  --code-bg: #0D1017;
-  --code-surface: #131823;
+  /* 1.6 Code & Terminal Surfaces (Unified Radix slateDark in Both Modes) */
+  --code-bg: #111113;
+  --code-surface: #18191B;
   --code-fg: #F4F6F9;
   --code-muted: #9BA3B0;
   --code-hi: #22D3EE;
@@ -269,19 +269,14 @@
 }
 
 /* ==========================================================================
-   4. OPTICAL PRECISION UTILITIES (24x24 Dot Grid, 1px Crosshairs, Panels)
+   4. OPTICAL PRECISION UTILITIES (Zero Dot-Grid, 1px Crosshairs, Panels)
    ========================================================================== */
-.v3-dot-grid {
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: var(--grid-step) var(--grid-step);
-}
-
+.v3-dot-grid,
 .hero-stage.v3-dot-grid,
 .subpage-stage.v3-dot-grid,
 .hero-stage .v3-dot-grid,
 .subpage-stage .v3-dot-grid {
-  background-image: radial-gradient(var(--hero-grid-dot) 1px, transparent 1px);
-  background-size: var(--grid-step) var(--grid-step);
+  background-image: none;
 }
 
 .v3-panel {

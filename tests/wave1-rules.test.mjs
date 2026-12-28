@@ -8,7 +8,7 @@ import { RULES_LEGAL_NOTICE } from '../src/data/rulesLegal.js';
 import { legal } from '../src/legal.js';
 import { render } from '../dist-server/entry-server.js';
 
-test('v0.16.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
+test('v0.17.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
   assert.equal(RULES_VERSION, 'tc-rules-5');
   assert.equal(DEPS_RULES_VERSION, 'dc-rules-1');
   assert.equal(RULES_CATALOG_VERSION, 'tc-rules-5 + dc-rules-1');
@@ -187,7 +187,7 @@ test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and c
   assert.ok(!indexHtml.includes('script.tagged-events.js'));
   assert.ok(!indexHtml.includes('data-domain='));
   assert.ok(indexHtml.includes('content="#FFFFFF"'));
-  assert.ok(indexHtml.includes('content="#090A0D"'));
+  assert.ok(indexHtml.includes('content="#111113"'));
   assert.ok(indexHtml.includes('<meta name="author" content="嘟嘟數位科技有限公司" />'));
   assert.ok(indexHtml.includes('"postalCode":"806002"'));
   assert.ok(indexHtml.includes('"taxID":"94139082"'));
@@ -255,7 +255,7 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(TOOLCHAIN_DEMO.verbatimStdout.zh.includes('嚴重度：high 5, info 3, low 1'));
 
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
-  assert.ok(llmsFull.includes('CLI v0.16.0 boundary'));
+  assert.ok(llmsFull.includes('CLI v0.17.0 boundary'));
   assert.ok(llmsFull.includes('Desktop App 0.7.0 boundary'));
   assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion), v0.11.0 (tc-rules-5 and deps-check / dc-rules-1), v0.12.0 (Verified-Only Gate), v0.13.0 (Policy-as-Code), or v0.14.0–v0.16.0 (offline MCP assessment and opt-in JS/TS AST slicing) core'));
   assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）、v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）、v0.12.0（Verified-Only 實證閘門）、v0.13.0（Policy-as-Code）與 v0.14.0–v0.16.0（離線 MCP 評估與選配 JS/TS AST 切片）核心'));
@@ -263,7 +263,7 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(!llmsFull.includes('toolchain audit UI'));
 });
 
-test('homepage JSON-LD separates Vettalon CLI 0.16.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
+test('homepage JSON-LD separates Vettalon CLI 0.17.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
   for (const file of ['dist/index.html', 'dist/en/index.html']) {
     const html = await readFile(file, 'utf8');
     const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -274,7 +274,7 @@ test('homepage JSON-LD separates Vettalon CLI 0.16.0 and Vettalon Desktop 0.7.0 
 
     const cli = apps.find((node) => node.name === 'Vettalon CLI');
     assert.ok(cli, `${file} missing Vettalon CLI node`);
-    assert.equal(cli.softwareVersion, '0.16.0');
+    assert.equal(cli.softwareVersion, '0.17.0');
     assert.match(cli.license, /LICENSE-2\.0/);
     assert.match(cli.operatingSystem, /macOS.*Linux/);
     assert.match(cli.operatingSystem, /Windows not supported/);
@@ -339,7 +339,8 @@ test('editions and contact wire the 3 new cookieless Plausible conversion events
   assert.match(contactSrc, /trackEvent\('cta_enterprise_contact', \{ source: 'contact', locale \}\)/);
 
   const heroSrc = await readFile('src/components/Hero.jsx', 'utf8');
-  assert.match(heroSrc, /'cli_copy_install'/);
+  const radarSrc = await readFile('src/components/OpticalRadar.jsx', 'utf8');
+  assert.match(radarSrc, /'cli_copy_install'/);
   assert.match(heroSrc, /'cli_copy_audit'/);
   assert.match(heroSrc, /trackEvent\('outbound_releases', \{ source: 'hero' \}\)/);
   assert.match(heroSrc, /trackEvent\('outbound_github', \{ source: 'hero' \}\)/);

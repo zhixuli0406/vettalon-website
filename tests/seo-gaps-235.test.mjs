@@ -115,7 +115,8 @@ test('Gap #2 landing page enforces Direction C hero, native HTML table, CLI-only
     ['en', 'dist/en/offline-slopsquatting-scanner/index.html'],
   ]) {
     const html = await readFile(file, 'utf8');
-    assert.ok(html.includes('hero-stage v3-dot-grid'), `${file} missing Direction C obsidian hero`);
+    assert.ok(html.includes('hero-stage scanner-hero'), `${file} missing Direction C slateDark hero`);
+    assert.ok(!html.includes('v3-dot-grid'), `${file} must not emit retired dot-grid class`);
     assert.ok(html.includes('data-qa-hero="true"'), `${file} missing data-qa-hero`);
     assert.ok(html.includes('data-qa-primary-cta="true"'), `${file} missing data-qa-primary-cta`);
     assert.ok(html.includes(`<meta property="og:image" content="https://vettalon.dudustudio.monster/og/blog/${SLOPSQUATTING_PAGE_ID}-${locale}.png?v=${SLOPSQUATTING_OG_VERSION}" />`), `${file} missing OG image`);

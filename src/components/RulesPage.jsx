@@ -158,7 +158,7 @@ export default function RulesPage() {
 
   return (
     <div className="rules-shell">
-      <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
         <div className="subpage-stage__in rules-head">
           <h1 className="rules-head__title">
             {en
@@ -167,8 +167,8 @@ export default function RulesPage() {
           </h1>
           <p className="rules-head__meta mono">
             {en
-              ? `Open Source · Apache-2.0 · CLI v0.16.0 · ${RULES_CATALOG_VERSION} (${RULES.length} rules) · macOS & Linux`
-              : `Open Source · Apache-2.0 · CLI v0.16.0 · ${RULES_CATALOG_VERSION}（${RULES.length} 條規則）· macOS & Linux`}
+              ? `Open Source · Apache-2.0 · CLI v0.17.0 · ${RULES_CATALOG_VERSION} (${RULES.length} rules) · macOS & Linux`
+              : `Open Source · Apache-2.0 · CLI v0.17.0 · ${RULES_CATALOG_VERSION}（${RULES.length} 條規則）· macOS & Linux`}
           </p>
           <p className="rules-head__lead">
             <InlineCodeText
@@ -521,8 +521,8 @@ export default function RulesPage() {
         <section className="rules-governance" id="policy-and-gate" aria-labelledby="policy-gate-title">
           <h2 id="policy-gate-title">
             {en
-              ? 'Policy-as-Code & Verified-Only CI Gate (CLI v0.16.0)'
-              : '單倉 Policy-as-Code 與 Verified-Only 實證閘門（CLI v0.16.0）'}
+              ? 'Policy-as-Code & Verified-Only CI Gate (CLI v0.17.0)'
+              : '單倉 Policy-as-Code 與 Verified-Only 實證閘門（CLI v0.17.0）'}
           </h2>
           <div className="rules-governance__grid">
             <div className="rules-governance__col v3-panel">

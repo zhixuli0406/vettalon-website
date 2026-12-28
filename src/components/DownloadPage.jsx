@@ -106,7 +106,7 @@ export default function DownloadPage() {
   const current = env && ORDER.includes(env.os) && env.arch !== 'x86' ? env.os : '';
   return (
     <div className="download-shell">
-      <header className="subpage-stage v3-dot-grid" data-hero-stage="true" data-qa-hero="true">
+      <header className="subpage-stage" data-hero-stage="true" data-qa-hero="true">
         <div className="subpage-stage__in download__head">
           <h1 className="download__title">{t.title}</h1>
           <p className="download__lead">{t.lead} <span className="download__version mono">{t.version(DESKTOP_VERSION)}</span></p>

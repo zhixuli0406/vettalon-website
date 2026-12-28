@@ -177,7 +177,7 @@ export default function SlopsquattingScannerPage() {
     <div className="scanner-page">
       {/* Section 1: Obsidian Hero Stage (Direction C) */}
       <section
-        className="hero-stage v3-dot-grid scanner-hero"
+        className="hero-stage scanner-hero"
         data-hero-stage="true"
         data-qa-hero="true"
         aria-labelledby="scanner-hero-title"

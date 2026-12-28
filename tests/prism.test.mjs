@@ -48,7 +48,7 @@ test('review paths remain joined while challenge branches become visible and hum
   assert.ok(human.weights[0] > human.weights[1] * 5 && human.weights[0] > human.weights[2] * 5);
 });
 
-test('both languages put the complete poster before the review chapter and retain readable SSR without a canvas', () => {
+test('both languages put the complete poster before the review chapter and retain readable SSR without a WebGL canvas', () => {
   for (const locale of ['zh', 'en']) {
     const html = render(locale, '');
     assert.ok(html.indexOf('id="prism-hero"') < html.indexOf('id="review"'));
@@ -58,7 +58,8 @@ test('both languages put the complete poster before the review chapter and retai
     assert.ok(html.includes('/brand/prism-poster-dark.png'));
     assert.ok(html.includes('data-prism-stage="0"'));
     assert.ok(html.includes('class="review-demo__fallback"'));
-    assert.ok(!html.includes('<canvas'));
+    const reviewSection = html.slice(html.indexOf('id="review"'));
+    assert.ok(!reviewSection.includes('<canvas'), 'SSR must use the review poster as the WebGL fallback');
     assert.ok(!html.includes('prism-controls__motion'), 'non-ready SSR must not expose inactive renderer controls');
     assert.ok(html.includes(locale === 'zh' ? '非掃描結果' : 'not scan output'));
   }

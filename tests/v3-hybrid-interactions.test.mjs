@@ -61,8 +61,19 @@ test('Design System v3 hybrid stage, audit simulator, signal flow, and zero lega
     const html = await readFile(file, 'utf8');
     assert.ok(html.includes('class="theme-vettalon" data-site="vettalon"'), `${file} missing .theme-vettalon root scope`);
     assert.ok(html.includes('content="#FFFFFF"'), `${file} missing light v3 theme-color`);
-    assert.ok(html.includes('content="#090A0D"'), `${file} missing dark v3 theme-color`);
-    assert.ok(html.includes('hero-stage v3-dot-grid'), `${file} missing full-bleed obsidian hero stage`);
+    assert.ok(html.includes('content="#111113"'), `${file} missing Radix slateDark theme-color`);
+    assert.ok(html.includes('hero--optical hero-stage'), `${file} missing optical radar hero stage`);
+    assert.match(html, /<canvas class="optical-radar__canvas" aria-hidden="true"><\/canvas>/);
+    assert.ok(html.includes('data-radar-state="revealed"'), 'SSR must show the complete radar');
+    assert.ok(html.includes('data-nav-dock="true"'), 'missing bottom instrument dock');
+    assert.ok(html.includes(locale === 'en' ? 'OFFLINE BY DEFAULT' : '預設離線'));
+    assert.doesNotMatch(html, /OFFLINE 100%/);
+    assert.ok(html.indexOf('data-nav-archetype') < html.indexOf('id="main-content"'));
+    assert.ok(html.indexOf('</main>') < html.indexOf('data-nav-dock'), 'the dock follows page content in tab order');
+    assert.ok(html.includes('data-optical-scanner="true"'), `${file} missing data-optical-scanner`);
+    assert.ok(html.includes('data-nav-archetype="instrument-ruler"'), `${file} missing instrument coordinate ruler`);
+    assert.ok(html.includes('data-scan-state="revealed"'), `${file} missing wireframe-scan-reveal static SSR state`);
+    assert.ok(!html.includes('v3-dot-grid'), `${file} must not emit retired dot-grid class`);
     assert.ok(html.includes('data-audit-simulator="true"'), `${file} missing interactive audit simulator`);
     for (const mode of SIMULATOR_MODES) {
       assert.ok(html.includes(`data-sim-tab="${mode.id}"`), `${file} missing simulator tab ${mode.id}`);
@@ -115,7 +126,8 @@ test('all bilingual subpages render compact .subpage-stage header, clean Evidenc
     'dist/en/blog/index.html',
   ]) {
     const html = await readFile(file, 'utf8');
-    assert.ok(html.includes('class="subpage-stage v3-dot-grid"'), `${file} missing compact obsidian .subpage-stage`);
+    assert.ok(html.includes('class="subpage-stage"'), `${file} missing compact slateDark .subpage-stage`);
+    assert.ok(!html.includes('v3-dot-grid'), `${file} must not emit retired dot-grid class`);
   }
 
   for (const locale of ['zh', 'en']) {
