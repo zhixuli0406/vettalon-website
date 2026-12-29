@@ -50,12 +50,12 @@ npm run preview -- --host 127.0.0.1 --port 18873 --strictPort
 
 ## 桌面 App 下載頁
 
-`/download/` 與 `/en/download/` 目前列出 Desktop 0.7.0 的 macOS（限 Apple Silicon）、Windows、Linux 安裝檔，載入後依瀏覽器判斷作業系統並推薦對應檔案。Mac 的晶片只能從 Chromium 的 client hints 或 WebGL 顯示卡名稱判斷；判斷為 Intel Mac 時改顯示不支援的警告，判斷不出來時仍提供下載並附上確認晶片的方法。價格區、Pro／Team 卡片、FAQ 與 JSON-LD 都標明桌面 App 不支援 Intel Mac。
+`/download/` 與 `/en/download/` 列出 Desktop 0.8.1 的三個安裝檔，分別為 Apple Silicon Mac（.dmg）、Windows x64（.exe）與 Linux x64（.deb）。載入後依瀏覽器判斷作業系統並推薦對應檔案。Mac 的晶片只能從 Chromium 的 client hints 或 WebGL 顯示卡名稱判斷。判斷為 Intel Mac 時顯示不支援的警告，判斷不出來時仍提供下載並附上確認晶片的方法。價格區、Pro／Team 卡片、FAQ 與 JSON-LD 都標明桌面 App 不支援 Intel Mac。
 
 安裝檔資訊集中在 `src/downloads.js`（版本、檔名、位元組數、SHA-256），文案在 `src/download-copy.js`。桌面版發佈後：
 
-1. 把 `DESKTOP_VERSION` 與四個檔案的大小、SHA-256 改成新 release 的值。
-2. `npm run check:downloads`：每個連結都要能公開下載且大小相符；草稿 release 會回 404，檢查失敗就不能部署。加 `--sha`（`node scripts/check-downloads.mjs --sha`）會完整下載並核對雜湊。
+1. 依公開 release 更新 `DESKTOP_VERSION` 與三個安裝檔的大小及 SHA-256。
+2. 執行 `npm run check:downloads`，完整下載每個安裝檔並比對大小與 SHA-256。
 3. `npm run check` 後再部署。
 
 ## 稜鏡與效能邊界

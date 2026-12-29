@@ -1,18 +1,17 @@
 // Desktop installers shown on /download/. One version for every platform;
-// update VERSION and FILES together when a desktop release is published
-// (`npm run check:downloads` confirms every link answers before a deploy).
+// update DESKTOP_VERSION and FILES together when a desktop release is published
+// (`npm run check:downloads` verifies the size and SHA-256 of each installer).
 // There is no Intel Mac build: the desktop app supports Apple Silicon only.
 
-export const DESKTOP_VERSION = '0.7.0';
+export const DESKTOP_VERSION = '0.8.1';
 const BASE = `https://github.com/zhixuli0406/vettalon-releases/releases/download/desktop-v${DESKTOP_VERSION}/`;
 
 const file = (name, bytes, sha256) => ({ name, bytes, sha256, url: BASE + name });
 
 export const FILES = {
-  mac: file(`Vettalon_${DESKTOP_VERSION}_aarch64.dmg`, 11458460, 'd3135b02f88a26866adbe4022a1cbd3fa140934821293b7bfb844b67a271ec57'),
-  windows: file(`Vettalon_${DESKTOP_VERSION}_x64-setup.exe`, 7699033, 'cfe313341ef8dfda02faf0437fc701d811266b8f9dcc512b1113125ff42f0da0'),
-  deb: file(`Vettalon_${DESKTOP_VERSION}_amd64.deb`, 12569358, 'b9de24de8b647de51c8e0fbeb15d2a58b5aa13d18181678d2fe8883067c3e95f'),
-  appimage: file(`Vettalon_${DESKTOP_VERSION}_amd64.AppImage`, 89750008, 'c8b947dd6530ec0cbf0ae5bc3444b96ae9944bf06dd7cf128b1d3503968c52f0'),
+  mac: file(`Vettalon_${DESKTOP_VERSION}_aarch64.dmg`, 13812714, 'cc02cd5954d2588771f2b8a1cf02e2d99d7e3a17f3932808b2ed618fa95cb9e1'),
+  windows: file(`Vettalon_${DESKTOP_VERSION}_x64-setup.exe`, 9270353, 'f36f5291ca93b9fc8326579e7b35372f80e792f5a20e9a01d2eac854a6c5ce30'),
+  deb: file(`Vettalon_${DESKTOP_VERSION}_amd64.deb`, 15150928, '383209dedce4eb7fa6b317f7bbf44d1aa7cfc321cfa09ec482f2323b4c080b03'),
 };
 
 export const formatSize = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;

@@ -20,6 +20,7 @@ test('release copy describes source-bound verification in both locales', () => {
       ? /報告分列發生可能性與影響程度/
       : /Reports separate likelihood and impact/);
     assert.match(downloadCopy[locale].lead, new RegExp(DESKTOP_VERSION.replaceAll('.', '\\.')));
+    assert.match(downloadCopy[locale].lead, /Core 0\.19\.0.*Tree-sitter/);
   }
 });
 
@@ -28,4 +29,6 @@ test('hero copy states the supported scope and working-tree boundary', async () 
   assert.match(hero, /Python/);
   assert.match(hero, /不改你的工作目錄/);
   assert.match(hero, /without changing your working tree/);
+  assert.match(hero, /Core 0\.19\.0，內建離線 Tree-sitter 掃描/);
+  assert.match(hero, /Core 0\.19\.0 with built-in offline Tree-sitter scanning/);
 });

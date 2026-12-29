@@ -3,20 +3,20 @@
 // built on Ubuntu 22.04. PDF export drives a locally installed Chromium.
 
 import { PLAN } from './plan.js';
-import { DESKTOP_VERSION } from './downloads.js';
+import { DESKTOP_VERSION, FILES } from './downloads.js';
 
 export const downloadCopy = {
   zh: {
     title: '下載 Vettalon 桌面 App',
-    metaDescription: `下載 Vettalon Pro／Team 桌面 App ${DESKTOP_VERSION}：macOS（限 Apple Silicon，不支援 Intel Mac）、Windows 10／11、Linux。安裝後輸入授權金鑰即可啟用。`,
+    metaDescription: `下載 Vettalon Pro／Team 桌面 App ${DESKTOP_VERSION}，內含 Core 0.19.0。支援 macOS（限 Apple Silicon，不支援 Intel Mac）、Windows 10／11 與 Linux（.deb）。`,
     eyebrow: 'Vettalon Pro／Team 桌面 App',
-    lead: `${DESKTOP_VERSION} 支援來源綁定的 PoC 重現與修補檢查、每階段全新容器，以及 AI 引擎不可用時的 incomplete 判定。驗證目前限支援的 Python command／path／SQL 目標。安裝後輸入購買時 email 收到的授權金鑰即可啟用。`,
+    lead: `桌面版 ${DESKTOP_VERSION} 搭載 Core 0.19.0，內建離線 Tree-sitter 掃描。安裝包隨附第三方授權聲明，可在設定中離線查看。Linux 提供 .deb 安裝包。`,
     version: (v) => `版本 ${v}`,
     detecting: '正在判斷你的作業系統…',
     pick: '選擇下方的作業系統下載。',
     allPlatforms: '所有平台',
     download: '下載',
-    downloadFor: { mac: '下載 macOS 版', windows: '下載 Windows 版', deb: '下載 .deb', appimage: '下載 AppImage' },
+    downloadFor: { mac: '下載 macOS 版', windows: '下載 Windows 版', deb: '下載 .deb' },
     detected: { mac: '偵測到 Mac', windows: '偵測到 Windows', linux: '偵測到 Linux' },
     macUnknownArch: '僅支援 Apple Silicon（M1 以上）。不確定的話，點左上角蘋果選單 →「關於這台 Mac」，「晶片」顯示 Apple M 開頭就能使用。',
     intel: {
@@ -31,18 +31,18 @@ export const downloadCopy = {
     platforms: {
       mac: { name: 'macOS', req: ['Apple Silicon 晶片（M1 以上）', 'macOS 11 Big Sur 以上', '已通過 Apple 公證'], files: [{ key: 'mac', label: 'DMG 安裝檔' }] },
       windows: { name: 'Windows', req: ['Windows 10／11，64 位元（x64）', '缺少 WebView2 時，安裝程式會自動下載'], files: [{ key: 'windows', label: '安裝程式（.exe）' }] },
-      linux: { name: 'Linux', req: ['x86_64', '以 Ubuntu 22.04 建置，較舊的發行版可能無法執行'], files: [{ key: 'deb', label: 'Debian／Ubuntu（.deb）' }, { key: 'appimage', label: '其他發行版（AppImage）' }] },
+      linux: { name: 'Linux', req: ['x86_64', '以 Ubuntu 22.04 建置，較舊的發行版可能無法執行'], files: [{ key: 'deb', label: 'Debian／Ubuntu（.deb）' }] },
     },
     sha: 'SHA-256',
     install: {
       title: '安裝與啟用',
       steps: {
         mac: '打開 DMG，把 Vettalon 拖進「應用程式」資料夾。',
-        windows: '下載後請先核對上方或 GitHub Releases 官方 SHA256SUMS 雜湊值，確認安裝檔完整一致後再執行；亦可使用開源 npm 套件或自原始碼編譯驗證命令列工具。',
-        linux: '.deb 用 sudo apt install ./檔名.deb 安裝；AppImage 先 chmod +x 再執行。',
+        windows: '執行前，請計算安裝檔的 SHA-256，與本頁上方的數值或 GitHub Release 上該檔案的 SHA-256 雜湊值比對。',
+        linux: `使用 sudo apt install ./${FILES.deb.name} 安裝。`,
       },
       activate: `第一次開啟時，貼上購買後 email 收到的授權金鑰。Pro 限單人最多啟用 ${PLAN.proDevices} 台裝置，Team 供同一組織最多 ${PLAN.teamSeats} 位具名使用者使用。`,
-      update: `App 會自動檢查並下載更新，通過簽章驗證後先問你再安裝；側欄的「檢查更新」可以立即檢查。安全更新至少免費 ${PLAN.supportYears} 年，不需要 Update Plan。`,
+      update: `macOS 與 Windows 的啟動更新預設關閉，可在設定中開啟。隔離網路模式會停用更新連線。Linux 請用系統套件管理員安裝更新。安全更新至少免費 ${PLAN.supportYears} 年，不需要 Update Plan。`,
     },
     notes: {
       title: '下載前請確認',
@@ -61,15 +61,15 @@ export const downloadCopy = {
   },
   en: {
     title: 'Download the Vettalon desktop app',
-    metaDescription: `Download Vettalon Pro / Team desktop app ${DESKTOP_VERSION} for macOS (Apple Silicon only, Intel Macs are not supported), Windows 10/11 and Linux. Activate it with your license key.`,
+    metaDescription: `Download Vettalon Pro / Team desktop app ${DESKTOP_VERSION} with Core 0.19.0 for macOS (Apple Silicon only, Intel Macs are not supported), Windows 10/11 and Linux (.deb).`,
     eyebrow: 'Vettalon Pro / Team desktop app',
-    lead: `Version ${DESKTOP_VERSION} supports source-bound PoC reproduction and fix checks, fresh containers for every phase, and an incomplete verdict when no AI engine is available. Verification currently supports selected Python command, path, and SQL targets. After installing, enter the license key emailed to you at purchase.`,
+    lead: `Desktop ${DESKTOP_VERSION} bundles Core 0.19.0 with built-in offline Tree-sitter scanning. The installers include third-party notices you can read offline in Settings. Linux is available as a .deb package.`,
     version: (v) => `Version ${v}`,
     detecting: 'Checking your operating system…',
     pick: 'Pick your operating system below.',
     allPlatforms: 'All platforms',
     download: 'Download',
-    downloadFor: { mac: 'Download for macOS', windows: 'Download for Windows', deb: 'Download .deb', appimage: 'Download AppImage' },
+    downloadFor: { mac: 'Download for macOS', windows: 'Download for Windows', deb: 'Download .deb' },
     detected: { mac: 'Mac detected', windows: 'Windows detected', linux: 'Linux detected' },
     macUnknownArch: 'Apple Silicon (M1 or later) only. To check, open the Apple menu > About This Mac: a chip named "Apple M…" is supported.',
     intel: {
@@ -84,18 +84,18 @@ export const downloadCopy = {
     platforms: {
       mac: { name: 'macOS', req: ['Apple Silicon (M1 or later)', 'macOS 11 Big Sur or later', 'Notarized by Apple'], files: [{ key: 'mac', label: 'DMG installer' }] },
       windows: { name: 'Windows', req: ['Windows 10/11, 64-bit (x64)', 'Installs WebView2 if it is missing'], files: [{ key: 'windows', label: 'Installer (.exe)' }] },
-      linux: { name: 'Linux', req: ['x86_64', 'Built on Ubuntu 22.04; older distributions may not run it'], files: [{ key: 'deb', label: 'Debian / Ubuntu (.deb)' }, { key: 'appimage', label: 'Other distributions (AppImage)' }] },
+      linux: { name: 'Linux', req: ['x86_64', 'Built on Ubuntu 22.04; older distributions may not run it'], files: [{ key: 'deb', label: 'Debian / Ubuntu (.deb)' }] },
     },
     sha: 'SHA-256',
     install: {
       title: 'Install and activate',
       steps: {
         mac: 'Open the DMG and drag Vettalon into Applications.',
-        windows: 'Verify the installer against the SHA-256 checksum above or the official GitHub Releases SHA256SUMS before running it; you can also verify the open-source CLI via npm or by building from source.',
-        linux: 'Install the .deb with sudo apt install ./file.deb, or chmod +x the AppImage and run it.',
+        windows: 'Before running the installer, compute its SHA-256 and compare it with the checksum above or the digest for that file on the GitHub Release.',
+        linux: `Install with sudo apt install ./${FILES.deb.name}.`,
       },
       activate: `On first launch, paste the license key from your purchase email. Pro covers one user on up to ${PLAN.proDevices} devices; Team covers up to ${PLAN.teamSeats} named users within one organisation.`,
-      update: `The app checks for and downloads updates automatically and asks before installing a signature-checked update; Check for updates in the sidebar checks right away. Security updates stay free for at least ${PLAN.supportYears} years, no Update Plan needed.`,
+      update: `On macOS and Windows, startup updates are off by default and can be enabled in Settings. Air-gapped mode blocks updater requests. On Linux, install updates through your system package manager. Security updates stay free for at least ${PLAN.supportYears} years, no Update Plan needed.`,
     },
     notes: {
       title: 'Before you download',

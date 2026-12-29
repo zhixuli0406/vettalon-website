@@ -933,11 +933,12 @@ test('unified publication-text-gate covers dist/ and docs/feature-map.md and blo
 });
 
 test('R2-H-01 and R2-H-02: zero SmartScreen bypass wording and zero inline style= attributes across all prerendered HTML pages', async () => {
-  // Verify download copy guides SHA256SUMS verification without SmartScreen bypass phrases.
+  // Verify download copy points to the published installer digests.
   for (const locale of ['zh', 'en']) {
     const winStep = downloadCopy[locale].install.steps.windows;
     assert.doesNotMatch(winStep, /SmartScreen|仍要執行|Run anyway|其他資訊|More info/i, `${locale} windows step must not instruct SmartScreen bypass`);
-    assert.match(winStep, /SHA256SUMS|SHA-256/, `${locale} windows step must guide SHA-256 checksum verification`);
+    assert.match(winStep, /SHA-256.*GitHub Release/, `${locale} windows step must guide SHA-256 checksum verification`);
+    assert.doesNotMatch(winStep, /SHA256SUMS/, `${locale} windows step must use the release asset digest`);
   }
 
   // Verify AuditSimulator uses discrete data-progress attribute with matching CSS rules instead of inline style.

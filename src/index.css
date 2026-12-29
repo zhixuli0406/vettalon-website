@@ -545,7 +545,6 @@ main { flex: 1; }
 .download__version { margin-left: 6px; font-size: var(--fs-small); color: var(--text-muted); white-space: nowrap; }
 .download__suggest { margin-top: 32px; display: grid; justify-items: start; gap: 12px; }
 .download__suggest .eyebrow { margin: 0; }
-.download__pair { display: flex; flex-wrap: wrap; gap: 12px; }
 .download__btn { min-height: 52px; }
 .download__meta { font-size: var(--fs-small); color: var(--text-muted); overflow-wrap: anywhere; }
 .download__hint { margin-top: 28px; max-width: 62ch; font-size: var(--fs-small); color: var(--text-muted); }

@@ -6,6 +6,7 @@ import { AGENTS } from '../src/data/agents.js';
 import { TOOLCHAIN_DEMO } from '../src/data/toolchainDemo.js';
 import { RULES_LEGAL_NOTICE } from '../src/data/rulesLegal.js';
 import { legal } from '../src/legal.js';
+import { DESKTOP_VERSION } from '../src/downloads.js';
 import { render } from '../dist-server/entry-server.js';
 
 test('v0.17.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
@@ -256,14 +257,14 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
 
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
   assert.ok(llmsFull.includes('CLI v0.17.0 boundary'));
-  assert.ok(llmsFull.includes('Desktop App 0.7.0 boundary'));
-  assert.ok(llmsFull.includes('does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion), v0.11.0 (tc-rules-5 and deps-check / dc-rules-1), v0.12.0 (Verified-Only Gate), v0.13.0 (Policy-as-Code), or v0.14.0–v0.16.0 (offline MCP assessment and opt-in JS/TS AST slicing) core'));
-  assert.ok(llmsFull.includes('尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）、v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）、v0.12.0（Verified-Only 實證閘門）、v0.13.0（Policy-as-Code）與 v0.14.0–v0.16.0（離線 MCP 評估與選配 JS/TS AST 切片）核心'));
+  assert.ok(llmsFull.includes(`Desktop App ${DESKTOP_VERSION} boundary`));
+  assert.ok(llmsFull.includes('Bundles Core 0.19.0 with built-in offline Tree-sitter scanning'));
+  assert.ok(llmsFull.includes('搭載 Core 0.19.0，內建離線 Tree-sitter 掃描'));
   assert.ok(!llmsFull.includes('工具鏈稽核介面'));
   assert.ok(!llmsFull.includes('toolchain audit UI'));
 });
 
-test('homepage JSON-LD separates Vettalon CLI 0.17.0 and Vettalon Desktop 0.7.0 SoftwareApplication nodes', async () => {
+test('homepage JSON-LD separates Vettalon CLI 0.17.0 and Vettalon Desktop SoftwareApplication nodes', async () => {
   for (const file of ['dist/index.html', 'dist/en/index.html']) {
     const html = await readFile(file, 'utf8');
     const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -288,18 +289,14 @@ test('homepage JSON-LD separates Vettalon CLI 0.17.0 and Vettalon Desktop 0.7.0 
 
     const desktop = apps.find((node) => node.name === 'Vettalon Desktop (Pro / Team)');
     assert.ok(desktop, `${file} missing Vettalon Desktop node`);
-    assert.equal(desktop.softwareVersion, '0.7.0');
+    assert.equal(desktop.softwareVersion, DESKTOP_VERSION);
     assert.match(desktop.operatingSystem, /Apple Silicon/);
     assert.match(desktop.operatingSystem, /Intel Macs not supported/);
     assert.match(desktop.operatingSystem, /Windows/);
     assert.ok(desktop.downloadUrl);
     assert.equal(desktop.offers.length, 2);
     assert.match(desktop.description, /30/);
-    assert.match(desktop.description, /v0\.10\.0/);
-    assert.match(desktop.description, /v0\.11\.0/);
-    assert.match(desktop.description, /v0\.13\.0/);
-    assert.match(desktop.description, /v0\.16\.0/);
-    assert.match(desktop.description, /deps-check/);
+    assert.match(desktop.description, /Core 0\.19\.0.*Tree-sitter/);
   }
 });
 
@@ -319,6 +316,12 @@ test('v3 overhaul enforces subtractive SVG flow, native semantic tables, zero fo
     assert.ok(html.includes('id="open-core-matrix"'), `${file} missing Open-Core vs Desktop native comparison table`);
     assert.ok(html.includes('<table class="data-table agent-table">'), `${file} must render 7-agent matrix as native HTML table`);
     assert.ok(html.includes('<table class="data-table">'), `${file} must render Open-Core vs Desktop matrix as native HTML table`);
+    const comparison = html.match(/<section[^>]+id="open-core-matrix"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const caption = comparison.match(/<caption class="sr-only">([^<]+)<\/caption>/)?.[1] ?? '';
+    assert.ok(caption.includes(DESKTOP_VERSION), `${file} comparison caption must name the current Desktop version`);
+    const policyRow = [...comparison.matchAll(/<tr>(.*?)<\/tr>/g)].find(([, row]) => row.includes('Policy-as-Code'))?.[1] ?? '';
+    const desktopPolicy = [...policyRow.matchAll(/<td>([^<]+)<\/td>/g)].at(-1)?.[1] ?? '';
+    assert.match(desktopPolicy, /vettalon\.policy\.toml.*vettalon\.gate\/1/, `${file} desktop column must describe supported scan policy and gate`);
     assert.ok(!html.includes('class="hero__facts"'), `${file} must not render decorative hero KPI strip`);
     assert.ok(!html.includes('class="hero__badge"'), `${file} must not render hero eyebrow pill`);
   }
