@@ -22,12 +22,13 @@ const { downloadCopy } = await import(join(root, 'src/download-copy.js'));
 const { DESKTOP_VERSION } = await import(join(root, 'src/downloads.js'));
 const { RULES, RULES_VERSION, DEPS_RULES_VERSION, RULES_CATALOG_VERSION } = await import(join(root, 'src/data/rules.js'));
 const { AGENTS } = await import(join(root, 'src/data/agents.js'));
-const { BLOG_INDEX_META, BLOG_OG_VERSION, BLOG_POSTS, getBlogPost } = await import(join(root, 'src/data/blogPosts.js'));
+const { BLOG_INDEX_META, BLOG_INDEX_OG_VERSION, BLOG_OG_VERSION, BLOG_POSTS, getBlogPost } = await import(join(root, 'src/data/blogPosts.js'));
 const { SLOPSQUATTING_CLI_VERSION, SLOPSQUATTING_COPY, SLOPSQUATTING_OG_VERSION, SLOPSQUATTING_PAGE_ID } = await import(
   join(root, 'src/data/slopsquattingScanner.js'),
 );
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const CLI_VERSION = '0.19.0';
 
 function orgFor(locale) {
   const isEn = locale === 'en';
@@ -56,7 +57,7 @@ function cliApp(locale) {
     name: 'Vettalon CLI',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'macOS, Linux (Windows not supported)',
-    softwareVersion: '0.17.0',
+    softwareVersion: CLI_VERSION,
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
     description: isEn
       ? 'Open-source Apache-2.0 Rust CLI (macOS & Linux only, no license check). toolchain audit/pin (7 AI coding agent control planes, 35 tc-rules-5 rules), deps-check (5 dc-rules-1 Slopsquatting and phantom-dependency rules), single-repo Policy-as-Code (vettalon.policy.toml), and Verified-Only Gate (vettalon.gate/1, N = V + U) run 100% offline with zero LLM calls by default; DC004, DC005, and MC008 are opt-in --online public registry checks; optional --profile deep sends selected code to user-configured models (or local Ollama) and hunt queries public registries and OSV.'
@@ -249,11 +250,11 @@ function metaFor(locale, page) {
     return locale === 'en'
       ? {
           title: '40 AI Coding Agent & Dependency Security Rules (tc-rules-5 + dc-rules-1) | Vettalon',
-          description: 'Complete reference for all 40 rules in Vettalon CLI v0.17.0: 35 toolchain audit rules (tc-rules-5: ST001-ST005, TC001-TC015, MC001-MC008, PN001-PN004, CF001-CF003) across 7 AI coding agents, 5 deps-check rules (dc-rules-1: DC001-DC005), single-repo Policy-as-Code (vettalon.policy.toml), and Verified-Only Gate (vettalon.gate/1). 100% offline by default; DC004, DC005, and MC008 are opt-in --online.',
+          description: 'Complete reference for all 40 rules in Vettalon CLI v0.19.0: 35 toolchain audit rules (tc-rules-5: ST001-ST005, TC001-TC015, MC001-MC008, PN001-PN004, CF001-CF003) across 7 AI coding agents, 5 deps-check rules (dc-rules-1: DC001-DC005), single-repo Policy-as-Code (vettalon.policy.toml), and Verified-Only Gate (vettalon.gate/1). 100% offline by default; DC004, DC005, and MC008 are opt-in --online.',
         }
       : {
           title: '40 條 AI Agent 控制面與依賴防禦規則百科（tc-rules-5 + dc-rules-1）｜Vettalon',
-          description: '完整收錄 Vettalon CLI v0.17.0 全部 40 條規則：toolchain audit 35 條（tc-rules-5：ST001–ST005、TC001–TC015、MC001–MC008、PN001–PN004、CF001–CF003）、deps-check 5 條（dc-rules-1：DC001–DC005）、單倉 Policy-as-Code（vettalon.policy.toml）與 Verified-Only 實證閘門（vettalon.gate/1）。預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online。',
+          description: '完整收錄 Vettalon CLI v0.19.0 全部 40 條規則：toolchain audit 35 條（tc-rules-5：ST001–ST005、TC001–TC015、MC001–MC008、PN001–PN004、CF001–CF003）、deps-check 5 條（dc-rules-1：DC001–DC005）、單倉 Policy-as-Code（vettalon.policy.toml）與 Verified-Only 實證閘門（vettalon.gate/1）。預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online。',
         };
   }
   if (page === SLOPSQUATTING_PAGE_ID) {
@@ -293,7 +294,7 @@ function headFor(locale, page) {
   const ogType = isBlogArticle ? 'article' : 'website';
   const ogImage =
     page === 'blog'
-      ? `${SITE_URL}/og/blog/index-${locale}.png?v=${BLOG_OG_VERSION}`
+      ? `${SITE_URL}/og/blog/index-${locale}.png?v=${BLOG_INDEX_OG_VERSION}`
       : page === SLOPSQUATTING_PAGE_ID
         ? `${SITE_URL}/og/blog/${SLOPSQUATTING_PAGE_ID}-${locale}.png?v=${SLOPSQUATTING_OG_VERSION}`
         : isBlogArticle && blogPost
@@ -411,6 +412,12 @@ function llms(locale) {
   const L = (zh, en) => (locale === 'en' ? en : zh);
   const tcRules = RULES.filter((r) => r.category !== 'DC');
   const dcRules = RULES.filter((r) => r.category === 'DC');
+  const currentCliLabel = (text) => text.replace('CLI v0.11.0', `CLI v${CLI_VERSION}`);
+  // Current Desktop capabilities are described separately above the pricing summary.
+  const pricingNote = currentCliLabel(c.editions.note).replace(
+    L(/；付費桌面 App 目前為 .+?(?=。價格以美元計)/, /; the commercial desktop app is currently .+?(?=\. Prices in USD)/),
+    '',
+  );
   return (
     `# Vettalon\n\n` +
     `> ${c.meta.description}\n\n` +
@@ -419,10 +426,11 @@ function llms(locale) {
     `${L('離線 Slopsquatting 掃描器指南（npm / PyPI / Cargo）', 'Offline Slopsquatting Scanner Guide (npm, PyPI, Cargo)')}: ${SITE_URL}${pagePath(locale, SLOPSQUATTING_PAGE_ID)}\n` +
     `${L('技術文章', 'Technical blog')}: ${SITE_URL}${pagePath(locale, 'blog')}\n` +
     `${L('原始碼', 'Source')}: ${GITHUB}\n` +
+    `${L('安裝 CLI', 'Install CLI')}: ${downloadCopy[locale].cli.cmd}\n` +
     `${L('桌面 App 下載', 'Desktop app download')}: ${SITE_URL}${downloadPath(locale)} (${downloadCopy[locale].metaDescription})\n\n` +
     `## ${L('7 大 AI Agent 控制面與依賴防禦 40 條規則', '7 AI Agent Control Planes & Dependency Defense — 40 Rules')} (${RULES_CATALOG_VERSION})\n` +
-    `${L('CLI v0.17.0 邊界', 'CLI v0.17.0 boundary')}: ${L('Apache-2.0 開源、macOS & Linux（不含 Windows）、無授權檢核；toolchain audit/pin（35 條 tc-rules-5，含 TC015、MC008 與 MC002 npm/PyPI 擴展）、vettalon deps-check .（5 條 dc-rules-1）、單倉 Policy-as-Code（vettalon.policy.toml，schema_version = 1，canonical policy_digest）、Verified-Only 實證閘門（vettalon.gate/1，exit 0/1/2，SARIF 2.1.0 分母守恆 N = V + U）、離線 Docker MCP 評估、選配 JS/TS AST 切片與預設本機靜態掃描預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online 查詢公開登錄處；--profile deep 依設定連雲端模型或本機 Ollama；hunt 查詢公開套件登錄處與 OSV', 'Open Source Apache-2.0, macOS & Linux only (no Windows), zero license check; toolchain audit/pin (35 tc-rules-5 rules including TC015, MC008, and MC002 npm/PyPI launchers), vettalon deps-check . (5 dc-rules-1 rules), single-repo Policy-as-Code (vettalon.policy.toml, schema_version = 1, canonical policy_digest), Verified-Only Gate (vettalon.gate/1, exit 0/1/2, SARIF 2.1.0 conservation N = V + U), offline Docker MCP assessment, opt-in JS/TS AST slicing, and default local static scan run 100% offline with zero LLM calls by default; DC004, DC005, and MC008 are opt-in --online public registry checks; --profile deep contacts user-configured cloud models or local Ollama; hunt queries public registries and OSV')}\n` +
-    `${L('GitHub Actions 狀態', 'GitHub Actions status')}: ${L('vettalon-action v1.3.0（@v1）已正式上線，支援四模式（scan、toolchain、deps-check、verification-gate）、policy 輸入、選配 JS/TS AST 切片（ast-slice-mode：off／shadow／strict）、40 碼 commit SHA 釘選與完整 0/1/2 退出碼契約；遇 exit 2 錯誤嚴禁上傳 SARIF（macOS／Linux runner，Windows 明確拒跑）', 'vettalon-action v1.3.0 (@v1) supports four modes (scan, toolchain, deps-check, verification-gate), policy input, opt-in JS/TS AST slicing (ast-slice-mode: off/shadow/strict), 40-char commit SHA pinning, and the full 0/1/2 exit code contract; exit 2 blocks SARIF upload (macOS & Linux runners; Windows runners fail closed)')}\n` +
+    `${L(`CLI v${CLI_VERSION} 邊界`, `CLI v${CLI_VERSION} boundary`)}: ${L('Apache-2.0 開源、macOS & Linux（不含 Windows）、無授權檢核；toolchain audit/pin（35 條 tc-rules-5，含 TC015、MC008 與 MC002 npm/PyPI 擴展）、vettalon deps-check .（5 條 dc-rules-1）、單倉 Policy-as-Code（vettalon.policy.toml，schema_version = 1，canonical policy_digest）、Verified-Only 實證閘門（vettalon.gate/1，exit 0/1/2，SARIF 2.1.0 分母守恆 N = V + U）、離線 Docker MCP 評估、選配 JS/TS AST 切片與預設本機靜態掃描預設 100% 離線零 LLM 呼叫；DC004、DC005 與 MC008 為 opt-in --online 查詢公開登錄處；--profile deep 依設定連雲端模型或本機 Ollama；hunt 查詢公開套件登錄處與 OSV', 'Open Source Apache-2.0, macOS & Linux only (no Windows), zero license check; toolchain audit/pin (35 tc-rules-5 rules including TC015, MC008, and MC002 npm/PyPI launchers), vettalon deps-check . (5 dc-rules-1 rules), single-repo Policy-as-Code (vettalon.policy.toml, schema_version = 1, canonical policy_digest), Verified-Only Gate (vettalon.gate/1, exit 0/1/2, SARIF 2.1.0 conservation N = V + U), offline Docker MCP assessment, opt-in JS/TS AST slicing, and default local static scan run 100% offline with zero LLM calls by default; DC004, DC005, and MC008 are opt-in --online public registry checks; --profile deep contacts user-configured cloud models or local Ollama; hunt queries public registries and OSV')}\n` +
+    `${L('GitHub Actions 狀態', 'GitHub Actions status')}: ${L('vettalon-action v1.3.1（@v1）已正式上線，支援四模式（scan、toolchain、deps-check、verification-gate）、policy 輸入、選配 JS/TS AST 切片（ast-slice-mode：off／shadow／strict）、40 碼 commit SHA 釘選與完整 0/1/2 退出碼契約；遇 exit 2 錯誤嚴禁上傳 SARIF（macOS／Linux runner，Windows 明確拒跑）', 'vettalon-action v1.3.1 (@v1) supports four modes (scan, toolchain, deps-check, verification-gate), policy input, opt-in JS/TS AST slicing (ast-slice-mode: off/shadow/strict), 40-char commit SHA pinning, and the full 0/1/2 exit code contract; exit 2 blocks SARIF upload (macOS & Linux runners; Windows runners fail closed)')}\n` +
     `${L(`桌面 App ${DESKTOP_VERSION} 邊界`, `Desktop App ${DESKTOP_VERSION} boundary`)}: ${L('搭載 Core 0.19.0，內建離線 Tree-sitter 掃描。支援 Apple Silicon Mac、Windows 與 Linux（.deb），不支援 Intel Mac。線上授權於啟用時及每 30 天核對一次。', 'Bundles Core 0.19.0 with built-in offline Tree-sitter scanning. Supports Apple Silicon Macs, Windows, and Linux (.deb). Online licenses are checked at activation and every 30 days.')}\n` +
     `${L('涵蓋 Agent', 'Covered agents')}: ${AGENTS.map((a) => `${a.id} (${a.kinds.join('/')})`).join(', ')}\n\n` +
     `### ${L(`控制面規則（${RULES_VERSION}，${tcRules.length} 條）`, `Control-Plane Rules (${RULES_VERSION}, ${tcRules.length} rules)`)}\n` +
@@ -432,8 +440,8 @@ function llms(locale) {
     `\n\n## ${L('核心能力', 'Capabilities')}\n` +
     c.product.cards.map((x) => `- ${x.name}: ${x.desc}`).join('\n') +
     `\n\n## ${L('價格', 'Pricing')}\n` +
-    c.editions.cards.map((x) => `- ${x.name}: ${x.price}. ${x.priceNote}`).join('\n') +
-    `\n${c.editions.note}\n${c.editions.support.rule}\n` +
+    c.editions.cards.map((x) => `- ${currentCliLabel(x.name)}: ${x.price}. ${x.priceNote}`).join('\n') +
+    `\n${pricingNote}\n${c.editions.support.rule}\n` +
     `${L('服務條款', 'Terms')}: ${SITE_URL}${pagePath(locale, 'terms')} · ` +
     `${L('隱私權政策', 'Privacy')}: ${SITE_URL}${pagePath(locale, 'privacy')} · ` +
     `${L('退款政策', 'Refunds')}: ${SITE_URL}${pagePath(locale, 'refund')} · ` +

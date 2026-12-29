@@ -2,11 +2,13 @@
 // /offline-slopsquatting-scanner/ and /en/offline-slopsquatting-scanner/
 // Uses pre-structured inline AST arrays via BlogRichText (zero runtime markdown parsing, zero raw HTML).
 
+import { DESKTOP_VERSION } from '../downloads.js';
+
 export const SLOPSQUATTING_PAGE_ID = 'offline-slopsquatting-scanner';
-export const SLOPSQUATTING_CLI_VERSION = '0.17.0';
-export const SLOPSQUATTING_INSTALL_CMD = 'npm i -g vettalon@0.17.0';
-export const SLOPSQUATTING_RELEASE_URL = 'https://github.com/zhixuli0406/vettalon/releases/tag/v0.17.0';
-export const SLOPSQUATTING_OG_VERSION = 'v017gap2';
+export const SLOPSQUATTING_CLI_VERSION = '0.19.0';
+export const SLOPSQUATTING_INSTALL_CMD = 'npm i -g vettalon@0.19.0';
+export const SLOPSQUATTING_RELEASE_URL = 'https://github.com/zhixuli0406/vettalon/releases/tag/v0.19.0';
+export const SLOPSQUATTING_OG_VERSION = 'v019gap2';
 
 const t = (value) => ({ type: 'text', value });
 const c = (value) => ({ type: 'code', value });
@@ -22,7 +24,7 @@ export const SLOPSQUATTING_COPY = {
       title: '離線 Slopsquatting 依賴掃描器（npm / PyPI / Cargo）｜Vettalon CLI',
       description:
         '在執行 npm install、pip install 或 cargo build 前，用開源 Rust CLI 離線解析三生態系清單並對帳 JS/TS 與 Python 字面匯入，標記未宣告匯入、名稱相似與本機索引命中。',
-      ogCategory: 'CLI v0.17.0 · OFFLINE BY DEFAULT',
+      ogCategory: 'CLI v0.19.0 · OFFLINE BY DEFAULT',
       ogTitle: '離線 Slopsquatting 依賴掃描器\nnpm / PyPI / Cargo\nVettalon CLI',
       ogTags: ['dc-rules-1 (5)', 'Zero LLM', 'macOS & Linux'],
     },
@@ -49,7 +51,7 @@ export const SLOPSQUATTING_COPY = {
         t(' 明示啟用。'),
       ],
       primaryCtaLabel: '複製安裝指令',
-      secondaryCta: '查看 GitHub Release（v0.17.0）',
+      secondaryCta: '查看 GitHub Release（v0.19.0）',
       copyDone: '已複製指令',
       copyFail: '複製失敗，請手動選取',
       copyFailHint: '目前瀏覽器封鎖自動複製；已為你選取安裝指令，請直接手動複製。',
@@ -60,8 +62,8 @@ export const SLOPSQUATTING_COPY = {
         t('預設離線模式與選配 '),
         c('--online'),
         t(' 皆使用同一份開源 Rust 執行檔（Apache-2.0，'),
-        c('vettalon@0.17.0'),
-        t('），所有能力與限制皆以實測行為對照呈現。'),
+        c('vettalon@0.19.0'),
+        t('）。下表沿用 v0.17.0 的實測基準說明各項檢查的能力與限制。'),
       ],
       headers: [
         [t('檢查面向')],
@@ -179,7 +181,7 @@ export const SLOPSQUATTING_COPY = {
           ],
           [
             t('支援 '),
-            c('vettalon-action v1.3.0'),
+            c('vettalon-action v1.3.1'),
             t('（'),
             c('mode: deps-check'),
             t('，不完整回傳 '),
@@ -276,7 +278,7 @@ export const SLOPSQUATTING_COPY = {
       heading: '本機與 GitHub Actions 快速指令',
       localTitle: '本機 CLI（macOS & Linux）',
       bashCode: `# 1. 安裝（macOS arm64/x64 與 Linux x64/arm64；無原生 Windows CLI；安裝本身需連網）
-npm i -g vettalon@0.17.0
+npm i -g vettalon@0.19.0
 
 # 2. 專案根目錄執行預設離線依賴檢查（安裝完成後 100% 離線）
 #    提示：請先檢查預設 Text 輸出的 Incomplete: …（或改跑 --format json 檢查 incomplete_reasons；例如缺本機 npm 惡意套件索引時，可能退出 0 並回報 mal_index_absent:npm）
@@ -294,7 +296,7 @@ vettalon deps-check --online
 vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @other-policy-scope`,
       ciTitle: [
         t('GitHub Actions（'),
-        c('vettalon-action v1.3.0'),
+        c('vettalon-action v1.3.1'),
         t('，以完整 commit SHA 與 CLI 版本鎖定；Linux / macOS runner）'),
       ],
       ciNote: [
@@ -306,9 +308,9 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
         c('2'),
         t(' 並禁止上傳 SARIF。'),
       ],
-      yamlCode: `- uses: zhixuli0406/vettalon-action@9991193c0c88e2df47fee5d594795c824dd95f1d # v1.3.0
+      yamlCode: `- uses: zhixuli0406/vettalon-action@5dc4aa825a1d4953553211797b423ea21f8135f1 # v1.3.1
   with:
-    version: v0.17.0
+    version: v0.19.0
     mode: deps-check
     fail-on: high
     upload-sarif: 'false'`,
@@ -343,16 +345,16 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
         {
           q: [t('支援哪些作業系統？獨立桌面版也有嗎？')],
           a: [
-            c('vettalon@0.17.0'),
+            c('vettalon@0.19.0'),
             t(' CLI 與 npm 套件目前支援 '),
             s('macOS（arm64／x64）與 Linux（x64／arm64）'),
-            t('，尚不支援原生 Windows CLI。獨立桌面端（Desktop）目前公開版本仍為 '),
-            c('desktop-v0.7.0'),
-            t('（支援 Windows x64／Apple Silicon／Linux amd64，不支援 Intel Mac），啟動時會自動檢查更新，且須於'),
+            t('，尚不支援原生 Windows CLI。桌面版 '),
+            c(`desktop-v${DESKTOP_VERSION}`),
+            t(' 支援 Windows x64、Apple Silicon 和 Linux amd64（.deb），不支援 Intel Mac。線上授權於'),
             s('首次啟用'),
-            t('及每 30 天連網驗證授權，目前尚未內嵌 '),
+            t('及每 30 天核對一次。本指南的 '),
             c('deps-check'),
-            t(' 介面。'),
+            t(' 指令由開源 CLI 執行。'),
           ],
         },
         {
@@ -383,7 +385,7 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
       title: 'Offline Slopsquatting Scanner (npm, PyPI, Cargo) | Vettalon',
       description:
         'Offline Rust CLI to parse npm, PyPI & Cargo manifests, reconcile JS/TS & Python imports, and flag undeclared or lookalike packages before install.',
-      ogCategory: 'CLI v0.17.0 · OFFLINE BY DEFAULT',
+      ogCategory: 'CLI v0.19.0 · OFFLINE BY DEFAULT',
       ogTitle: 'Offline Slopsquatting Scanner\nnpm · PyPI · Cargo\nVettalon CLI',
       ogTags: ['dc-rules-1 (5)', 'Zero LLM', 'macOS & Linux'],
     },
@@ -408,7 +410,7 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
         t('.'),
       ],
       primaryCtaLabel: 'Copy install command',
-      secondaryCta: 'View v0.17.0 on GitHub',
+      secondaryCta: 'View v0.19.0 on GitHub',
       copyDone: 'Copied',
       copyFail: 'Copy failed — select manually',
       copyFailHint: 'Automatic copy is blocked by this browser. The install command is selected so you can copy it manually.',
@@ -419,8 +421,8 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
         t('Both default offline mode and opt-in '),
         c('--online'),
         t(' run from the same Apache-2.0 Rust binary ('),
-        c('vettalon@0.17.0'),
-        t('), with explicit boundaries for every check.'),
+        c('vettalon@0.19.0'),
+        t('). The table describes each check’s behavior and limits using v0.17.0 as the test baseline.'),
       ],
       headers: [
         [t('Capability')],
@@ -540,7 +542,7 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
           ],
           [
             t('Integrates with '),
-            c('vettalon-action v1.3.0'),
+            c('vettalon-action v1.3.1'),
             t(' ('),
             c('mode: deps-check'),
             t('; incomplete runs exit '),
@@ -639,7 +641,7 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
       heading: 'Quickstart Commands',
       localTitle: 'Local CLI (macOS & Linux)',
       bashCode: `# 1. Install on macOS (arm64/x64) or Linux (x64/arm64); no native Windows CLI; installation requires network access
-npm i -g vettalon@0.17.0
+npm i -g vettalon@0.19.0
 
 # 2. Run default offline dependency check (100% offline after install)
 #    Tip: inspect "Incomplete: ..." in default Text output, or run --format json to inspect incomplete_reasons
@@ -659,7 +661,7 @@ vettalon deps-check --online
 vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @other-policy-scope`,
       ciTitle: [
         t('GitHub Actions ('),
-        c('vettalon-action v1.3.0'),
+        c('vettalon-action v1.3.1'),
         t(', pinned to full commit SHA and CLI version; Linux / macOS runners)'),
       ],
       ciNote: [
@@ -671,9 +673,9 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
         c('2'),
         t(' and blocks SARIF upload by contract.'),
       ],
-      yamlCode: `- uses: zhixuli0406/vettalon-action@9991193c0c88e2df47fee5d594795c824dd95f1d # v1.3.0
+      yamlCode: `- uses: zhixuli0406/vettalon-action@5dc4aa825a1d4953553211797b423ea21f8135f1 # v1.3.1
   with:
-    version: v0.17.0
+    version: v0.19.0
     mode: deps-check
     fail-on: high
     upload-sarif: 'false'`,
@@ -708,16 +710,16 @@ vettalon deps-check --online --exclude-scope @my-internal-org --exclude-scope @o
         {
           q: [t('Which platforms are supported? Is this in the Desktop app?')],
           a: [
-            c('vettalon@0.17.0'),
+            c('vettalon@0.19.0'),
             t(' CLI and npm packages support '),
             s('macOS (arm64/x64) and Linux (x64/arm64)'),
             t(' only (no native Windows CLI yet). The separate '),
-            c('desktop-v0.7.0'),
-            t(' app (Windows x64 / Apple Silicon / Linux amd64; no Intel Mac) checks for updates on startup and requires an online license check on '),
+            c(`desktop-v${DESKTOP_VERSION}`),
+            t(' app supports Windows x64, Apple Silicon, and Linux amd64 (.deb), with online license checks at '),
             s('first activation'),
-            t(' and every 30 days; it does not yet embed '),
+            t(' and every 30 days. This guide runs '),
             c('deps-check'),
-            t('.'),
+            t(' through the open-source CLI.'),
           ],
         },
         {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { parseRoute } from '../src/route.js';
+import { DESKTOP_VERSION } from '../src/downloads.js';
 import {
   SLOPSQUATTING_CLI_VERSION,
   SLOPSQUATTING_INSTALL_CMD,
@@ -96,7 +97,7 @@ test('all 6 new pages enforce self canonical, bidirectional hreflang, language s
   }
 });
 
-test('Gap #2 landing page enforces Direction C hero, native HTML table, CLI-only inline SVG, empirical v0.17.0 details, SoftwareApplication JSON-LD, OG image, and Plausible events', async () => {
+test('Gap #2 landing page preserves empirical details and exposes current release pins, SoftwareApplication JSON-LD, OG image, and Plausible events', async () => {
   const scannerSrc = await readFile('src/components/SlopsquattingScannerPage.jsx', 'utf8');
   assert.match(scannerSrc, /copyText/);
   assert.match(scannerSrc, /selectNodeText/);
@@ -133,19 +134,20 @@ test('Gap #2 landing page enforces Direction C hero, native HTML table, CLI-only
     assert.doesNotMatch(svg, /Desktop|桌面/i, `${file} SVG must depict CLI behavior only, never Desktop`);
     assert.doesNotMatch(svg, /\sstyle\s*=/i, `${file} SVG must not contain inline style=`);
 
-    // Empirical facts from approved R3 spec
+    // Current release pins and empirical facts from the approved R3 spec.
     for (const token of [
       SLOPSQUATTING_INSTALL_CMD,
-      'vettalon-action@9991193c0c88e2df47fee5d594795c824dd95f1d',
-      'v1.3.0',
-      'version: v0.17.0',
+      'vettalon-action@5dc4aa825a1d4953553211797b423ea21f8135f1 # v1.3.1',
+      'version: v0.19.0',
+      'vettalon/releases/tag/v0.19.0',
+      'v0.17.0',
       "upload-sarif: 'false'",
       'Incomplete: …',
       'incomplete_reasons',
       'mal_index_absent:npm',
       '--exclude-scope',
       'registries.private_npm_scopes',
-      'desktop-v0.7.0',
+      `desktop-v${DESKTOP_VERSION}`,
       locale === 'zh' ? '首次啟用' : 'first activation',
       'VerifiedGate',
     ]) {
@@ -156,7 +158,7 @@ test('Gap #2 landing page enforces Direction C hero, native HTML table, CLI-only
     // Visible FAQ has 3 items
     assert.equal((html.match(/class="scanner-faq__item"/g) || []).length, 3, `${file} must render 3 visible FAQ items`);
 
-    // JSON-LD SoftwareApplication with version 0.17.0
+    // JSON-LD SoftwareApplication with version 0.19.0
     const ldRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
     assert.ok(ldRaw, `${file} missing JSON-LD`);
     const ld = JSON.parse(ldRaw);
@@ -201,6 +203,8 @@ test('Gap #3 and #5 blog pages emit TechArticle softwareVersion 0.15.0, exact em
       const ld = JSON.parse(ldRaw);
       assert.equal(ld['@type'], 'TechArticle');
       assert.equal(ld.about?.softwareVersion, '0.15.0');
+      const footerCta = html.match(/<section class="blog-cta"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+      assert.ok(footerCta.includes('npm i -g vettalon@0.19.0'), `${file} footer CTA must align to v0.19.0`);
     }
   }
 
@@ -210,8 +214,7 @@ test('Gap #3 and #5 blog pages emit TechArticle softwareVersion 0.15.0, exact em
   assert.ok(gap3Zh.includes('20a54ba4fe2d2af492fef501d7302566194159fa'));
   assert.ok(gap3Zh.includes('N = V + U'));
   assert.ok(gap3Zh.includes('vettalon.policy.toml'));
-  assert.ok(gap3Zh.includes('v0.17.0') && gap3En.includes('v0.17.0'), 'Gap #3 must align latest release reference to v0.17.0');
-  assert.ok(gap3Zh.includes('npm i -g vettalon@0.17.0') && gap3En.includes('npm i -g vettalon@0.17.0'), 'Blog footer CTA must align to v0.17.0');
+  assert.ok(gap3Zh.includes('v0.19.0') && gap3En.includes('v0.19.0'), 'Gap #3 must align latest release reference to v0.19.0');
 
   // Gap #5 specific facts (7 AST slicing caps, 48 clean-room cases, Codex M1/M2/M3 privacy & Desktop boundaries)
   const gap5Zh = await readFile('dist/blog/zero-llm-offline-ai-coding-agent-security-scanner-vettalon/index.html', 'utf8');

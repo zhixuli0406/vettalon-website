@@ -9,7 +9,7 @@ import { legal } from '../src/legal.js';
 import { DESKTOP_VERSION } from '../src/downloads.js';
 import { render } from '../dist-server/entry-server.js';
 
-test('v0.17.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
+test('v0.19.0 rules encyclopedia contains all 40 rules across 6 categories (tc-rules-5 + dc-rules-1)', () => {
   assert.equal(RULES_VERSION, 'tc-rules-5');
   assert.equal(DEPS_RULES_VERSION, 'dc-rules-1');
   assert.equal(RULES_CATALOG_VERSION, 'tc-rules-5 + dc-rules-1');
@@ -154,7 +154,7 @@ test('prerendered /rules/ and /en/rules/ expose all 40 rule anchors, badge, and 
     assert.ok(llms.includes(id), `llms-full.txt missing ${id}`);
   }
   assert.ok(llms.includes('vettalon deps-check .'));
-  assert.ok(llms.includes('vettalon-action v1.3.0'));
+  assert.ok(llms.includes('vettalon-action v1.3.1'));
 });
 
 test('legal pages enforce Kaohsiung jurisdiction, Polar MoR, TypeSafe Jev, and cookieless Plausible', async () => {
@@ -256,7 +256,7 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(TOOLCHAIN_DEMO.verbatimStdout.zh.includes('嚴重度：high 5, info 3, low 1'));
 
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
-  assert.ok(llmsFull.includes('CLI v0.17.0 boundary'));
+  assert.ok(llmsFull.includes('CLI v0.19.0 boundary'));
   assert.ok(llmsFull.includes(`Desktop App ${DESKTOP_VERSION} boundary`));
   assert.ok(llmsFull.includes('Bundles Core 0.19.0 with built-in offline Tree-sitter scanning'));
   assert.ok(llmsFull.includes('搭載 Core 0.19.0，內建離線 Tree-sitter 掃描'));
@@ -264,7 +264,7 @@ test('launch visual kit assets exist with exact dimensions and clean SVG badge',
   assert.ok(!llmsFull.includes('toolchain audit UI'));
 });
 
-test('homepage JSON-LD separates Vettalon CLI 0.17.0 and Vettalon Desktop SoftwareApplication nodes', async () => {
+test('homepage JSON-LD separates Vettalon CLI 0.19.0 and Vettalon Desktop SoftwareApplication nodes', async () => {
   for (const file of ['dist/index.html', 'dist/en/index.html']) {
     const html = await readFile(file, 'utf8');
     const jsonLdRaw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -275,7 +275,7 @@ test('homepage JSON-LD separates Vettalon CLI 0.17.0 and Vettalon Desktop Softwa
 
     const cli = apps.find((node) => node.name === 'Vettalon CLI');
     assert.ok(cli, `${file} missing Vettalon CLI node`);
-    assert.equal(cli.softwareVersion, '0.17.0');
+    assert.equal(cli.softwareVersion, '0.19.0');
     assert.match(cli.license, /LICENSE-2\.0/);
     assert.match(cli.operatingSystem, /macOS.*Linux/);
     assert.match(cli.operatingSystem, /Windows not supported/);

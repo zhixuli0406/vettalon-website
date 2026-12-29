@@ -49,7 +49,7 @@ export const content = {
     meta: {
       title: 'Vettalon｜離線稽核 AI Agent 控制面後門與多模型安全覆核',
       description:
-        'Vettalon 是開源 Rust 單檔資安稽核 CLI v0.17.0（Apache-2.0，macOS & Linux）：toolchain audit/pin（35 條 tc-rules-5 規則，7 大 AI Agent）、deps-check（5 條 dc-rules-1 Slopsquatting／幽靈依賴規則）、單倉 Policy-as-Code（vettalon.policy.toml）與 Verified-Only 實證閘門（vettalon.gate/1，N = V + U）。toolchain audit/pin 與 deps-check 預設離線、零 LLM 呼叫。DC004、DC005 與 MC008 僅在指定 --online 時查詢公開登錄處。另可搭配 vettalon-action v1.3.0 四模式 CI 閘門。',
+        'Vettalon 是開源 Rust 單檔資安稽核 CLI v0.19.0（Apache-2.0，macOS & Linux）：toolchain audit/pin（35 條 tc-rules-5 規則，7 大 AI Agent）、deps-check（5 條 dc-rules-1 Slopsquatting／幽靈依賴規則）、單倉 Policy-as-Code（vettalon.policy.toml）與 Verified-Only 實證閘門（vettalon.gate/1，N = V + U）。toolchain audit/pin 與 deps-check 預設離線、零 LLM 呼叫。DC004、DC005 與 MC008 僅在指定 --online 時查詢公開登錄處。另可搭配 vettalon-action v1.3.1 四模式 CI 閘門。',
       keywords:
         'Vettalon, AI Agent 資安, Claude Code 安全, Cursor rules 後門, MCP 安全稽核, toolchain audit, deps-check, Slopsquatting, Policy-as-Code, Verified-Only Gate, SAST, 供應鏈安全, Dudu Technology Ltd., 嘟嘟數位科技有限公司',
     },
@@ -99,8 +99,8 @@ export const content = {
         },
         {
           name: '來源綁定重現與實證導向過濾閘門',
-          desc: '從報告選定 finding，在隔離副本中重現效果或檢查候選 diff 是否擋住攻擊並通過指定測試；CLI v0.17.0 內建 Verified-Only 實證閘門（vettalon.gate/1，N = V + U）與單倉 Policy-as-Code（vettalon.policy.toml），在真實 Docker 沙箱通過五情境零殘留驗收。',
-          points: ['每個階段使用斷網的新容器，輸出獨立收據與 policy_digest', '不修改工作目錄或 finding 狀態，exit 0／1／2 嚴格分離', '來源綁定重現目前限 Python command／path／SQL 目標'],
+          desc: '從報告選定 finding，在隔離副本中重現效果或檢查候選 diff 是否擋住攻擊並通過指定測試。CLI v0.19.0 內建 Verified-Only 實證閘門（vettalon.gate/1，N = V + U）與單倉 Policy-as-Code（vettalon.policy.toml）。先前的 Docker 沙箱驗收涵蓋五種情境，結果均為零殘留。',
+          points: ['每個階段使用斷網的新容器，輸出獨立收據與 policy_digest', '不修改工作目錄或 finding 狀態，exit 0／1／2 嚴格分離', '來源綁定重現支援部分 Python、JavaScript 與 TypeScript 的 command／path／SQL 目標'],
         },
       ],
     },
@@ -111,7 +111,7 @@ export const content = {
         { n: '01', t: 'Intake', d: '統計語言、找進入點、讀 git 歷史把常出安全修補的檔案標為熱點，再依風險排序模組。' },
         { n: '02', t: '多模型找洞', d: '前 N 個高風險模組分配給各 finder；高風險模組自動再交一家不同家族覆審。' },
         { n: '03', t: '對抗式覆核', d: '每個候選交給不同家族的 verifier 試圖駁倒。覆核模型組成只算有給出判定的覆核。換一家廠商不代表判斷獨立，能實際執行的就以執行結果為準。' },
-        { n: '04', t: '來源綁定驗證', d: '對符合條件的 Python finding，以綁定來源的結構化目標分別執行攻擊、良性控制與全新重跑；未知結果或控制組失敗都不算驗證成功。' },
+        { n: '04', t: '來源綁定驗證', d: '以符合條件的 Python finding 為例，使用綁定來源的結構化目標分別執行攻擊、良性控制與全新重跑；未知結果或控制組失敗都不算驗證成功。' },
         { n: '05', t: '報告與可核對收據', d: '輸出 JSON／SARIF，並為重現或修補檢查另寫收據，綁定來源、目標、容器映像與候選 diff。檢查不會修改工作目錄，也不會自動改變 finding 狀態。' },
       ],
     },
@@ -181,7 +181,7 @@ export const content = {
         { q: '為什麼要多個模型？', a: '不同家族模型可用不同角度挑戰候選，留下可供人工判斷的理由。實際偵測成效仍須用有公開輸入、對照與逐案結果的測試衡量。' },
         { q: '選配的 Jev 排序會外洩程式碼嗎？', a: '不會。Jev（由 TypeSafe AI, Inc. 營運，預設端點 api.typesafe.ai）只排序模組審查順序，送出的只有結構中繼資料（路徑、大小、git 熱點數），送出前逐檔比對原始碼 fail-closed。預設關閉，要明確開啟才連網。' },
         { q: '供應鏈獵捕會送出我的私有碼嗎？', a: '獵捕處理公開相依套件，會連套件登錄處並向 OSV 查詢 name@version；AI 審查可能把選取的套件原始碼送到你設定的模型。它不會自動送出漏洞通報，揭露草稿由人決定。' },
-        { q: '開源版和企業版差在哪？', a: `開源核心 CLI v0.17.0（macOS 與 Linux，不含 Windows）提供 toolchain audit/pin（35 條）、deps-check（5 條）、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門（vettalon.gate/1）、scan、供應鏈獵捕，以及限定 Python 目標的來源綁定重現與修補檢查，且免授權檢核。Pro／Team 現行桌面 App 為 ${DESKTOP_VERSION}，搭載 Core 0.19.0，內建離線 Tree-sitter 掃描，並提供桌面介面、本機儀表板、企業報告與授權管理。` },
+        { q: '開源版和企業版差在哪？', a: `開源核心 CLI v0.19.0（macOS 與 Linux，不含 Windows）提供 toolchain audit/pin（35 條）、deps-check（5 條）、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門（vettalon.gate/1）、scan、供應鏈獵捕，以及部分 Python、JavaScript 與 TypeScript 目標的來源綁定重現與修補檢查，且免授權檢核。Pro／Team 現行桌面 App 為 ${DESKTOP_VERSION}，搭載 Core 0.19.0，內建離線 Tree-sitter 掃描，並提供桌面介面、本機儀表板、企業報告與授權管理。` },
         { q: 'Vettalon 會直接套用修補嗎？', a: '不會。Fix check 只在隔離副本套用候選 diff，檢查攻擊效果是否消失、指定測試是否仍通過，並另寫驗證收據。你的工作目錄與原本的 finding 狀態都不會被更動。' },
         { q: 'Pro 的授權驗證會連網嗎？', a: '只有啟用時，以及之後每 30 天一次。送出的是授權金鑰、一組裝置 ID（本機識別碼的雜湊值，無法還原）和版本號，不含程式碼或報告；其餘時間可以完全離線使用。開源核心 vettalon 不做授權檢查。' },
         { q: 'Intel Mac 可以用嗎？', a: '桌面 App 不行，只支援 Apple Silicon（M1 以上）的 Mac，Windows 與 Linux 不受影響。購買前請點左上角蘋果選單 →「關於這台 Mac」確認：顯示「晶片 Apple M…」可以使用，顯示「處理器 … Intel」則無法使用。免費的開源 CLI 仍可在 Intel Mac 上執行。' },
@@ -214,7 +214,7 @@ export const content = {
     meta: {
       title: 'Vettalon | Offline AI Agent Control-Plane Audit & Security Review',
       description:
-        'Vettalon is an open-source Rust security audit CLI v0.17.0 (Apache-2.0, macOS & Linux): toolchain audit/pin (35 tc-rules-5 rules across 7 AI coding agents), deps-check (5 dc-rules-1 Slopsquatting & phantom-dependency rules), single-repo Policy-as-Code (vettalon.policy.toml), and Verified-Only Gate (vettalon.gate/1, N = V + U) are available. Toolchain audit/pin and deps-check run offline by default with zero LLM calls. DC004, DC005, and MC008 query public registries only with --online. CI integration uses four-mode vettalon-action v1.3.0.',
+        'Vettalon is an open-source Rust security audit CLI v0.19.0 (Apache-2.0, macOS & Linux): toolchain audit/pin (35 tc-rules-5 rules across 7 AI coding agents), deps-check (5 dc-rules-1 Slopsquatting & phantom-dependency rules), single-repo Policy-as-Code (vettalon.policy.toml), and Verified-Only Gate (vettalon.gate/1, N = V + U) are available. Toolchain audit/pin and deps-check run offline by default with zero LLM calls. DC004, DC005, and MC008 query public registries only with --online. CI integration uses four-mode vettalon-action v1.3.1.',
       keywords:
         'Vettalon, AI coding agent security, Claude Code security, Cursor rules backdoor, MCP security audit, toolchain audit, deps-check, Slopsquatting, Policy-as-Code, Verified-Only Gate, SAST, supply chain security, Dudu Technology Ltd.',
     },
@@ -264,8 +264,8 @@ export const content = {
         },
         {
           name: 'Source-bound reproduction, Policy-as-Code & Evidence-Backed Gate',
-          desc: 'Select a finding from a report, reproduce its effect in an isolated copy, or run fix checks against a candidate diff. CLI v0.17.0 includes Verified-Only Gate (vettalon.gate/1, N = V + U) and single-repo Policy-as-Code (vettalon.policy.toml) verified for zero residue in real Docker containers.',
-          points: ['Fresh network-disabled container for each phase with separate receipts and policy_digest', 'No working-tree or finding-status changes; strict exit 0/1/2 contract', 'Source-bound reproduction currently supports Python command, path, and SQL targets'],
+          desc: 'Select a finding from a report, reproduce its effect in an isolated copy, or run fix checks against a candidate diff. CLI v0.19.0 includes Verified-Only Gate (vettalon.gate/1, N = V + U) and single-repo Policy-as-Code (vettalon.policy.toml). Earlier validation in Docker containers found zero residue across five scenarios.',
+          points: ['Fresh network-disabled container for each phase with separate receipts and policy_digest', 'No working-tree or finding-status changes; strict exit 0/1/2 contract', 'Source-bound reproduction supports selected command, path, and SQL targets in Python, JavaScript, and TypeScript'],
         },
       ],
     },
@@ -276,7 +276,7 @@ export const content = {
         { n: '01', t: 'Intake', d: 'Census languages, find entry points, read git history to flag files that keep getting security fixes, then rank modules by risk.' },
         { n: '02', t: 'Multi-model finding', d: 'The top-ranked modules are dealt to finders; high-risk modules get a second read from a different family.' },
         { n: '03', t: 'Adversarial review', d: 'Each candidate goes to a verifier from another family that tries to refute it. The verifier mix counts only reviews that gave a verdict. Another vendor does not make the judgement independent; where a finding can be run, the run decides.' },
-        { n: '04', t: 'Source-bound verification', d: 'For supported Python findings, run the attack, benign control, and a fresh rerun against a source-bound structured target. Unknown results and failed controls never count as verified.' },
+        { n: '04', t: 'Source-bound verification', d: 'For example, with a supported Python finding, run the attack, benign control, and a fresh rerun against a source-bound structured target. Unknown results and failed controls never count as verified.' },
         { n: '05', t: 'Reports and reviewable receipts', d: 'Export JSON or SARIF and write a separate receipt for reproduction or fix checks, bound to the source, target, container image, and candidate diff. Checks do not modify the working tree or automatically change finding status.' },
       ],
     },
@@ -346,7 +346,7 @@ export const content = {
         { q: 'Why multiple models?', a: 'Different model families can challenge a candidate from different angles and preserve their reasons for human review. Detection performance still needs public inputs, controls, and per-case results to measure it.' },
         { q: 'Does the optional Jev ranker leak code?', a: 'No. Jev (operated by TypeSafe AI, Inc., default endpoint api.typesafe.ai) only reorders which modules are audited first, and sends structural metadata only (paths, sizes, git hotspot counts), checked against the source file-by-file and failing closed before each request. It is off by default and only reaches the network when you explicitly enable it.' },
         { q: 'Does supply-chain hunting send my private code?', a: "Hunting works on public dependency packages, reaches package registries, and queries OSV with name@version. AI review may send selected package code to your configured model. It does not submit vulnerability reports automatically; a human decides what to do with each draft." },
-        { q: 'Open-source vs enterprise?', a: `The open-source CLI v0.17.0 (macOS & Linux, no Windows) provides toolchain audit/pin (35 rules), deps-check (5 rules), single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate (vettalon.gate/1), scan, supply-chain hunting, and source-bound reproduction and fix checks for supported Python targets with no license check. Commercial Desktop Pro/Team is currently ${DESKTOP_VERSION}, with Core 0.19.0 and built-in offline Tree-sitter scanning. It provides a desktop UI, local dashboard, enterprise reports, and license management.` },
+        { q: 'Open-source vs enterprise?', a: `The open-source CLI v0.19.0 (macOS & Linux, no Windows) provides toolchain audit/pin (35 rules), deps-check (5 rules), single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate (vettalon.gate/1), scan, supply-chain hunting, and source-bound reproduction and fix checks for supported Python, JavaScript, and TypeScript targets with no license check. Commercial Desktop Pro/Team is currently ${DESKTOP_VERSION}, with Core 0.19.0 and built-in offline Tree-sitter scanning. It provides a desktop UI, local dashboard, enterprise reports, and license management.` },
         { q: 'Does Vettalon apply the fix to my code?', a: 'No. Fix check applies the candidate diff only to an isolated copy, verifies that the attack is blocked and the requested tests still pass, then writes a separate receipt. Your working tree and original finding status remain unchanged.' },
         { q: 'Does the Pro license check go online?', a: 'Only when you activate, and then once every 30 days. It sends the license key, a device ID (a one-way hash of the system identifier of this computer) and the app version, never code or reports; the rest of the time Pro works fully offline. The open-source vettalon core never checks a license.' },
         { q: 'Does it run on Intel Macs?', a: 'The desktop app does not. It needs a Mac with Apple Silicon (M1 or later); Windows and Linux are unaffected. Before buying, open the Apple menu > About This Mac: "Chip Apple M…" is supported, "Processor … Intel" is not. The free open-source CLI still runs on Intel Macs.' },

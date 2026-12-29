@@ -231,7 +231,7 @@ export default function AuditSimulator() {
           <div className="audit-sim__cmdmeta">
             <span className="audit-sim__ruleset">
               <span className="v3-live-dot" aria-hidden="true" />
-              {`v0.17.0 · ${mode.ruleset} · SARIF 2.1.0`}
+              {`v0.19.0 · ${mode.ruleset} · SARIF 2.1.0`}
             </span>
             <button
               type="button"
@@ -421,8 +421,8 @@ export default function AuditSimulator() {
 
       <p className="audit-sim__caption">
         {en
-          ? 'Interactive rule walkthrough aligned with Vettalon CLI v0.17.0 (tc-rules-5 + dc-rules-1). Illustrative patterns only — click a finding to inspect the hardened diff or run the real CLI offline locally.'
-          : '互動離線規則演練，嚴格對齊 Vettalon CLI v0.17.0（tc-rules-5 + dc-rules-1）真實規則規格。點擊任一命中列檢視修補 Diff，或複製指令於本機離線實跑。'}
+          ? 'Interactive rule walkthrough aligned with Vettalon CLI v0.19.0 (tc-rules-5 + dc-rules-1). Illustrative patterns only — click a finding to inspect the hardened diff or run the real CLI offline locally.'
+          : '互動離線規則演練，嚴格對齊 Vettalon CLI v0.19.0（tc-rules-5 + dc-rules-1）真實規則規格。點擊任一命中列檢視修補 Diff，或複製指令於本機離線實跑。'}
       </p>
     </section>
   );

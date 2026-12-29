@@ -15,7 +15,7 @@ import ReviewDemo from './ReviewDemo.jsx';
 
 const copy = {
   zh: {
-    lead: 'Apache-2.0 開源 Rust CLI v0.17.0（macOS & Linux），預設本機離線掃描 7 大 Agent 設定、40 條規則與 vettalon.policy.toml，零 LLM 呼叫。',
+    lead: 'Apache-2.0 開源 Rust CLI v0.19.0（macOS & Linux），預設本機離線掃描 7 大 Agent 設定、40 條規則與 vettalon.policy.toml，零 LLM 呼叫。',
     desktop: `桌面版 ${DESKTOP_VERSION} 搭載 Core 0.19.0，內建離線 Tree-sitter 掃描，可找出 JavaScript、TypeScript 與 Python 的命令執行及路徑風險候選。`,
     releasesLabel: 'GitHub Releases',
     sourceLabel: 'GitHub 原始碼',
@@ -25,7 +25,7 @@ const copy = {
     intro: `不同家族模型交叉反證；對符合目前 Python 限定格式的候選，CLI 與桌面 App ${DESKTOP_VERSION} 可綁定原始碼重現或隔離檢查修補，不改你的工作目錄。`,
   },
   en: {
-    lead: 'Apache-2.0 Rust CLI v0.17.0 (macOS & Linux). Scan 7 AI agent control planes, 40 rules, and vettalon.policy.toml locally with zero LLM calls.',
+    lead: 'Apache-2.0 Rust CLI v0.19.0 (macOS & Linux). Scan 7 AI agent control planes, 40 rules, and vettalon.policy.toml locally with zero LLM calls.',
     desktop: `Desktop ${DESKTOP_VERSION} bundles Core 0.19.0 with built-in offline Tree-sitter scanning for potential command execution and path risks in JavaScript, TypeScript, and Python.`,
     releasesLabel: 'GitHub Releases',
     sourceLabel: 'GitHub Source',
@@ -126,7 +126,7 @@ export default function Hero() {
                     rel="noopener noreferrer"
                     onClick={() => trackEvent('outbound_action', { source: 'hero' })}
                   >
-                    vettalon-action@v1.3.0
+                    vettalon-action@v1.3.1
                   </a>{' '}
                   <span className="mono">(4 modes, blocks SARIF upload on exit 2)</span>.
                 </>
@@ -139,7 +139,7 @@ export default function Hero() {
                     rel="noopener noreferrer"
                     onClick={() => trackEvent('outbound_action', { source: 'hero' })}
                   >
-                    vettalon-action@v1.3.0
+                    vettalon-action@v1.3.1
                   </a>{' '}
                   <span className="mono">（四模式，遇 exit 2 嚴禁上傳 SARIF）</span>。
                 </>

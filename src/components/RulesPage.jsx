@@ -167,8 +167,8 @@ export default function RulesPage() {
           </h1>
           <p className="rules-head__meta mono">
             {en
-              ? `Open Source · Apache-2.0 · CLI v0.17.0 · ${RULES_CATALOG_VERSION} (${RULES.length} rules) · macOS & Linux`
-              : `Open Source · Apache-2.0 · CLI v0.17.0 · ${RULES_CATALOG_VERSION}（${RULES.length} 條規則）· macOS & Linux`}
+              ? `Open Source · Apache-2.0 · CLI v0.19.0 · ${RULES_CATALOG_VERSION} (${RULES.length} rules) · macOS & Linux`
+              : `Open Source · Apache-2.0 · CLI v0.19.0 · ${RULES_CATALOG_VERSION}（${RULES.length} 條規則）· macOS & Linux`}
           </p>
           <p className="rules-head__lead">
             <InlineCodeText
@@ -521,8 +521,8 @@ export default function RulesPage() {
         <section className="rules-governance" id="policy-and-gate" aria-labelledby="policy-gate-title">
           <h2 id="policy-gate-title">
             {en
-              ? 'Policy-as-Code & Verified-Only CI Gate (CLI v0.17.0)'
-              : '單倉 Policy-as-Code 與 Verified-Only 實證閘門（CLI v0.17.0）'}
+              ? 'Policy-as-Code & Verified-Only CI Gate (CLI v0.19.0)'
+              : '單倉 Policy-as-Code 與 Verified-Only 實證閘門（CLI v0.19.0）'}
           </h2>
           <div className="rules-governance__grid">
             <div className="rules-governance__col v3-panel">
@@ -606,11 +606,11 @@ export default function RulesPage() {
           <p className="rules-badge__ci-note">
             {en ? (
               <>
-                CI status: <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> (<code className="mono">v1.3.0</code>) supports four modes (<code className="mono">scan</code>, <code className="mono">toolchain</code>, <code className="mono">deps-check</code>, <code className="mono">verification-gate</code>), <code className="mono">policy</code> input, opt-in JS/TS AST slicing (<code className="mono">ast-slice-mode</code>), 40-char commit SHA pinning, and blocks SARIF upload on <code className="mono">exit 2</code> (macOS &amp; Linux runners; Windows runners exit with an explicit refusal).
+                CI status: <a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a> (<code className="mono">v1.3.1</code>) supports four modes (<code className="mono">scan</code>, <code className="mono">toolchain</code>, <code className="mono">deps-check</code>, <code className="mono">verification-gate</code>), <code className="mono">policy</code> input, opt-in JS/TS AST slicing (<code className="mono">ast-slice-mode</code>), 40-char commit SHA pinning, and blocks SARIF upload on <code className="mono">exit 2</code> (macOS &amp; Linux runners; Windows runners exit with an explicit refusal).
               </>
             ) : (
               <>
-                CI 整合狀態：<a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a>（<code className="mono">v1.3.0</code>）正式支援四模式（<code className="mono">scan</code>、<code className="mono">toolchain</code>、<code className="mono">deps-check</code>、<code className="mono">verification-gate</code>）、<code className="mono">policy</code> 輸入、選配 JS/TS AST 切片（<code className="mono">ast-slice-mode</code>）與 40 碼 SHA 釘選；遇 <code className="mono">exit 2</code> 錯誤嚴禁上傳 SARIF（macOS／Linux runner，Windows runner 明確拒跑）。
+                CI 整合狀態：<a href={GITHUB_ACTION} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('outbound_action', { source: 'rules_badge' })}>vettalon-action@v1</a>（<code className="mono">v1.3.1</code>）正式支援四模式（<code className="mono">scan</code>、<code className="mono">toolchain</code>、<code className="mono">deps-check</code>、<code className="mono">verification-gate</code>）、<code className="mono">policy</code> 輸入、選配 JS/TS AST 切片（<code className="mono">ast-slice-mode</code>）與 40 碼 SHA 釘選；遇 <code className="mono">exit 2</code> 錯誤嚴禁上傳 SARIF（macOS／Linux runner，Windows runner 明確拒跑）。
               </>
             )}
           </p>

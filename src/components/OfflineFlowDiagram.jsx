@@ -5,7 +5,7 @@ const copy = {
   zh: {
     heading: '零 LLM 離線稽核訊號架構',
     lead: '點擊節點檢視資料流脈衝與網路邊界：toolchain audit/pin 與 deps-check 預設 100% 本機離線，選配連網明確隔離。',
-    ariaLabel: 'Vettalon v0.17.0 toolchain audit/pin 與 deps-check 預設離線與選配連網資料流架構圖：Local Rules、Zero LLM、Policy Gate 與 Opt-in Network',
+    ariaLabel: 'Vettalon v0.19.0 toolchain audit/pin 與 deps-check 預設離線與選配連網資料流架構圖：Local Rules、Zero LLM、Policy Gate 與 Opt-in Network',
     controlsLabel: '選擇架構節點以檢視資料流與邊界',
     offlineTag: '預設 100% 離線主幹（toolchain audit/pin · deps-check）',
     optinTag: '選配連網分支（預設關閉）',
@@ -31,7 +31,7 @@ const copy = {
         label: 'Policy Gate',
         sub: 'vettalon.gate/1 · exit 0/1/2',
         items: ['vettalon.policy.toml (schema v1)', 'SARIF 2.1.0 N = V + U · exit 2 禁傳'],
-        detail: '依固定優先序套用單倉政策並輸出 canonical policy_digest；vettalon-action v1.3.0 遇 exit 2 嚴禁上傳 SARIF。',
+        detail: '依固定優先序套用單倉政策並輸出 canonical policy_digest；vettalon-action v1.3.1 遇 exit 2 嚴禁上傳 SARIF。',
         flags: 'vettalon verification gate | --format sarif',
       },
       {
@@ -48,7 +48,7 @@ const copy = {
   en: {
     heading: 'Zero-LLM offline audit signal flow',
     lead: 'Click any node to pulse the data path and inspect boundaries: toolchain audit/pin and deps-check run 100% offline by default.',
-    ariaLabel: 'Vettalon v0.17.0 interactive data flow diagram: Local Rules, Zero LLM, Policy Gate, and Opt-in Network (--rank jev / --online / --profile deep / hunt)',
+    ariaLabel: 'Vettalon v0.19.0 interactive data flow diagram: Local Rules, Zero LLM, Policy Gate, and Opt-in Network (--rank jev / --online / --profile deep / hunt)',
     controlsLabel: 'Select an architecture node to inspect its data flow and boundary',
     offlineTag: 'Default 100% offline path (toolchain audit/pin · deps-check)',
     optinTag: 'Opt-in network branch (off by default)',
@@ -74,7 +74,7 @@ const copy = {
         label: 'Policy Gate',
         sub: 'vettalon.gate/1 · exit 0/1/2',
         items: ['vettalon.policy.toml (schema v1)', 'SARIF 2.1.0 N = V + U · exit 2 blocks upload'],
-        detail: 'Applies repo Policy-as-Code with canonical policy_digest; vettalon-action v1.3.0 blocks SARIF upload on exit 2.',
+        detail: 'Applies repo Policy-as-Code with canonical policy_digest; vettalon-action v1.3.1 blocks SARIF upload on exit 2.',
         flags: 'vettalon verification gate | --format sarif',
       },
       {

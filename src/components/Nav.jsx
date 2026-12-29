@@ -42,7 +42,7 @@ export function InstrumentRuler() {
       <a className="instrument-ruler__brand" href={pagePath(locale)}>VETTALON</a>
       <span aria-hidden="true">//</span>
       <span className="nav__stamp mono">
-        <span>CLI v0.17.0</span><span> · ACT v1.3.0</span><span> · {t.nav.offlineMode}</span>
+        <span>CLI v0.19.0</span><span> · ACT v1.3.1</span><span> · {t.nav.offlineMode}</span>
       </span>
       <a
         className="instrument-ruler__locale"

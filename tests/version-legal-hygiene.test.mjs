@@ -26,23 +26,23 @@ const stripTags = (html) =>
     .replaceAll('&gt;', '>')
     .replaceAll('&amp;', '&');
 
-test('non-#editions surfaces align strictly to CLI v0.17.0 and vettalon-action v1.3.0 with zero stale v0.11.0 leftovers', async () => {
+test('non-#editions surfaces align strictly to CLI v0.19.0 and vettalon-action v1.3.1', async () => {
   const rulesSrc = await readFile('src/data/rules.js', 'utf8');
   assert.doesNotMatch(rulesSrc, /v0\.11\.0/, 'src/data/rules.js must not retain stale v0.11.0 header');
-  assert.match(rulesSrc, /v0\.17\.0/, 'src/data/rules.js must reference CLI v0.17.0');
+  assert.match(rulesSrc, /v0\.19\.0/, 'src/data/rules.js must reference CLI v0.19.0');
 
-  assert.equal(TOOLCHAIN_DEMO.installCommand, 'npm i -g vettalon@0.17.0');
-  assert.match(TOOLCHAIN_DEMO.caption.zh, /v0\.17\.0/);
-  assert.match(TOOLCHAIN_DEMO.caption.en, /v0\.17\.0/);
+  assert.equal(TOOLCHAIN_DEMO.installCommand, 'npm i -g vettalon@0.19.0');
+  assert.match(TOOLCHAIN_DEMO.caption.zh, /v0\.19\.0/);
+  assert.match(TOOLCHAIN_DEMO.caption.en, /v0\.19\.0/);
 
   for (const locale of ['zh', 'en']) {
-    assert.match(BLOG_INDEX_META[locale].eyebrow, /CLI v0\.17\.0/);
-    assert.match(BLOG_INDEX_META[locale].ogCategory, /CLI v0\.17\.0/);
+    assert.match(BLOG_INDEX_META[locale].eyebrow, /CLI v0\.19\.0/);
+    assert.match(BLOG_INDEX_META[locale].ogCategory, /CLI v0\.19\.0/);
     assert.doesNotMatch(BLOG_INDEX_META[locale].eyebrow, /v0\.11\.0/);
     assert.doesNotMatch(BLOG_INDEX_META[locale].ogCategory, /v0\.11\.0/);
 
-    assert.equal(downloadCopy[locale].cli.cmd, 'npm i -g vettalon@0.17.0');
-    assert.match(downloadCopy[locale].cli.body, /v0\.17\.0/);
+    assert.equal(downloadCopy[locale].cli.cmd, 'npm i -g vettalon@0.19.0');
+    assert.match(downloadCopy[locale].cli.body, /v0\.19\.0/);
     assert.doesNotMatch(downloadCopy[locale].cli.body, /v0\.11\.0|v0\.13\.0/);
 
     const nonEditionsCopy = JSON.stringify({
@@ -54,9 +54,9 @@ test('non-#editions surfaces align strictly to CLI v0.17.0 and vettalon-action v
       contact: content[locale].contact,
       footer: content[locale].footer,
     });
-    assert.doesNotMatch(nonEditionsCopy, /v0\.11\.0|v0\.13\.0|v1\.2\.0/, `${locale} non-editions i18n copy has stale version`);
-    assert.match(nonEditionsCopy, /v0\.17\.0/, `${locale} non-editions i18n copy must reference v0.17.0`);
-    assert.match(nonEditionsCopy, /vettalon-action v1\.3\.0/, `${locale} non-editions i18n copy must reference vettalon-action v1.3.0`);
+    assert.doesNotMatch(nonEditionsCopy, /v0\.11\.0|v0\.13\.0|v0\.17\.0|v1\.2\.0|v1\.3\.0/, `${locale} non-editions i18n copy has stale version`);
+    assert.match(nonEditionsCopy, /v0\.19\.0/, `${locale} non-editions i18n copy must reference v0.19.0`);
+    assert.match(nonEditionsCopy, /vettalon-action v1\.3\.1/, `${locale} non-editions i18n copy must reference vettalon-action v1.3.1`);
   }
 
   // Homepage rendered <main> excluding the byte-frozen #editions section must have zero stale v0.11.0 or v0.13.0 references.
@@ -66,10 +66,15 @@ test('non-#editions surfaces align strictly to CLI v0.17.0 and vettalon-action v
     const withoutEditions = mainHtml.replace(/<section class="sect editions" id="editions"[\s\S]*?<\/section>/, '');
     assert.doesNotMatch(withoutEditions, /\bv?0\.11\.0\b|\bv?0\.13\.0\b|\bv1\.2\.0\b/, `${file} non-#editions main has stale CLI/action version`);
     assert.doesNotMatch(withoutEditions, /CLI v0\.16\.0|vettalon@0\.16\.0/, `${file} presents a stale current CLI release`);
-    assert.ok(withoutEditions.includes('v0.17.0'), `${file} non-#editions main missing v0.17.0`);
-    assert.ok(withoutEditions.includes('npm i -g vettalon@0.17.0'), `${file} missing npm i -g vettalon@0.17.0`);
-    assert.ok(withoutEditions.includes('v1.3.0'), `${file} missing vettalon-action v1.3.0`);
-    assert.match(html, /class="nav__stamp mono"[^>]*><span>CLI v0\.17\.0<\/span>/, `${file} nav version`);
+    assert.ok(withoutEditions.includes('v0.19.0'), `${file} non-#editions main missing v0.19.0`);
+    assert.ok(withoutEditions.includes('npm i -g vettalon@0.19.0'), `${file} missing npm i -g vettalon@0.19.0`);
+    assert.ok(withoutEditions.includes('v1.3.1'), `${file} missing vettalon-action v1.3.1`);
+    assert.match(html, /class="nav__stamp mono"[^>]*><span>CLI v0\.19\.0<\/span><span> · ACT v1\.3\.1<\/span>/, `${file} nav versions`);
+    const languageScope = locale === 'zh' ? 'Python、JavaScript 與 TypeScript' : 'Python, JavaScript, and TypeScript';
+    const editionFaq = content[locale].faq.items.find(({ a }) => a.includes('CLI v0.19.0'));
+    assert.ok(editionFaq?.a.includes(languageScope), `${file} edition FAQ must cover all supported target languages`);
+    const matrix = mainHtml.match(/<section\b[^>]*id="open-core-matrix"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.ok(matrix.includes(languageScope), `${file} CLI comparison must cover all supported target languages`);
 
     // Frozen #editions section must match origin/main byte-for-byte.
     const editionsHtml = html.match(/<section class="sect editions" id="editions"[\s\S]*?<\/section>/)?.[0] ?? '';
@@ -86,18 +91,32 @@ test('non-#editions surfaces align strictly to CLI v0.17.0 and vettalon-action v
       const file = `${localePath}/${page}/index.html`;
       const html = await readFile(file, 'utf8');
       const mainHtml = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
-      assert.match(html, /class="nav__stamp mono"[^>]*><span>CLI v0\.17\.0<\/span>/, `${file} nav version`);
+      assert.match(html, /class="nav__stamp mono"[^>]*><span>CLI v0\.19\.0<\/span><span> · ACT v1\.3\.1<\/span>/, `${file} nav versions`);
       assert.doesNotMatch(mainHtml, /\bv?0\.11\.0\b|\bv1\.2\.0\b|CLI v0\.16\.0|vettalon@0\.16\.0/, `${file} has a stale current version`);
-      assert.ok(mainHtml.includes('v0.17.0'), `${file} must reference CLI v0.17.0`);
+      assert.ok(mainHtml.includes('v0.19.0'), `${file} must reference CLI v0.19.0`);
     }
   }
 
   const llms = await readFile('dist/llms.txt', 'utf8');
   const llmsFull = await readFile('dist/llms-full.txt', 'utf8');
-  assert.ok(llms.includes('CLI v0.17.0 邊界'));
-  assert.ok(llms.includes('vettalon-action v1.3.0'));
-  assert.ok(llmsFull.includes('CLI v0.17.0 boundary'));
-  assert.ok(llmsFull.includes('vettalon-action v1.3.0'));
+  assert.ok(llms.includes('CLI v0.19.0 邊界'));
+  assert.ok(llms.includes('vettalon-action v1.3.1（@v1）'));
+  assert.ok(llms.includes('npm i -g vettalon@0.19.0'));
+  assert.ok(llmsFull.includes('CLI v0.19.0 boundary'));
+  assert.ok(llmsFull.includes('vettalon-action v1.3.1 (@v1)'));
+  assert.ok(llmsFull.includes('npm i -g vettalon@0.19.0'));
+
+  for (const [file, text, expectedSections] of [
+    ['dist/llms.txt', llms, 1],
+    ['dist/llms-full.txt', llmsFull, 2],
+  ]) {
+    const pricingSections = [...text.matchAll(/^## (?:價格|Pricing)\n([\s\S]*?)(?=^## )/gm)];
+    assert.equal(pricingSections.length, expectedSections, `${file} pricing section count`);
+    for (const [, pricing] of pricingSections) {
+      assert.doesNotMatch(pricing, /\bv0\.11\.0\b/, `${file} pricing contains the old CLI version`);
+      assert.equal((pricing.match(/\bCLI v0\.19\.0\b/g) ?? []).length, 2, `${file} pricing must label the CLI card and boundary with the current version`);
+    }
+  }
 });
 
 test('/terms/, /refund/, and /support/ explicitly name Polar Software, Inc. (MoR) and /terms/ §6 & §8 name Verified-Only Gate (vettalon.gate/1)', async () => {

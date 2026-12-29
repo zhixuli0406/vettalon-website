@@ -4,16 +4,17 @@
 import { SEO_GAP_BLOG_POSTS } from './blogPostsSeoGaps.js';
 
 export const BLOG_OG_VERSION = "v011blog";
+export const BLOG_INDEX_OG_VERSION = "v019blog";
 
 export const BLOG_INDEX_META = {
   "zh": {
-    "eyebrow": "Open Source · Apache-2.0 · 工程技術文章 · CLI v0.17.0",
+    "eyebrow": "Open Source · Apache-2.0 · 工程技術文章 · CLI v0.19.0",
     "title": "技術文章",
     "lead": "聚焦 AI Coding Agent 控制面稽核、GitHub Actions PR 檢查、離線依賴防禦（deps-check）與本機 MCP 設定釘選的實作紀錄與規則解析。",
     "metaTitle": "技術文章｜Vettalon",
     "metaDescription": "Vettalon 工程技術文章：離線稽核 AI Coding Agent 控制面設定檔、GitHub Actions PR 檢查、deps-check 依賴防禦與 MCP 設定釘選實戰。",
     "ogTitle": "Vettalon 技術文章\nAI Agent 控制面與依賴防禦實戰",
-    "ogCategory": "ENGINEERING BLOG · CLI v0.17.0",
+    "ogCategory": "ENGINEERING BLOG · CLI v0.19.0",
     "ogTags": [
       "tc-rules-5 (35)",
       "dc-rules-1 (5)",
@@ -21,13 +22,13 @@ export const BLOG_INDEX_META = {
     ]
   },
   "en": {
-    "eyebrow": "Open Source · Apache-2.0 · Engineering Blog · CLI v0.17.0",
+    "eyebrow": "Open Source · Apache-2.0 · Engineering Blog · CLI v0.19.0",
     "title": "Technical Blog",
     "lead": "Practical engineering guides on auditing AI coding agent control planes offline, adding GitHub Actions PR checks, catching package typos with deps-check, and pinning local MCP configs.",
     "metaTitle": "Technical Blog | Vettalon",
     "metaDescription": "Vettalon engineering articles covering offline AI coding agent control-plane audits, GitHub Actions PR gates, offline deps-check defense, and MCP config pinning.",
     "ogTitle": "Vettalon Engineering Blog\nOffline AI Agent & Supply-Chain Audits",
-    "ogCategory": "ENGINEERING BLOG · CLI v0.17.0",
+    "ogCategory": "ENGINEERING BLOG · CLI v0.19.0",
     "ogTags": [
       "tc-rules-5 (35)",
       "dc-rules-1 (5)",

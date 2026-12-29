@@ -121,7 +121,7 @@ test('all 14 prerendered blog pages enforce canonical, hreflang, JSON-LD, nav ac
     assert.ok(html.includes('<link rel="alternate" hreflang="zh-Hant" href="https://vettalon.dudustudio.monster/blog/" />'));
     assert.ok(html.includes('<link rel="alternate" hreflang="en" href="https://vettalon.dudustudio.monster/en/blog/" />'));
     assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://vettalon.dudustudio.monster/blog/" />'));
-    assert.ok(html.includes(`<meta property="og:image" content="https://vettalon.dudustudio.monster/og/blog/index-${locale}.png?v=v011blog" />`));
+    assert.ok(html.includes(`<meta property="og:image" content="https://vettalon.dudustudio.monster/og/blog/index-${locale}.png?v=v019blog" />`));
     assert.ok(html.includes(`<a href="${locale === 'en' ? '/en/blog/' : '/blog/'}" aria-current="page">`));
     assert.match(html, new RegExp(`href="${locale === 'en' ? '/blog/' : '/en/blog/'}"\\s+hreflang="${locale === 'en' ? 'zh-Hant' : 'en'}"`, 'i'));
 
