@@ -12,7 +12,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:publication": "node --test tests/publication.test.mjs",
     "check": "npm run lint && npm run build && npm test",
-    "check:downloads": "node scripts/check-downloads.mjs"
+    "check:downloads": "node scripts/check-downloads.mjs --sha"
   },
   "dependencies": {
     "lucide-react": "^1.27.0",

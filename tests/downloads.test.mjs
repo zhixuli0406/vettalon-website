@@ -12,7 +12,7 @@ const LINUX_FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 
 
 test('every installer is a published asset of the one desktop version, with no Intel Mac build', () => {
   const base = `https://github.com/zhixuli0406/vettalon-releases/releases/download/desktop-v${DESKTOP_VERSION}/`;
-  assert.deepEqual(Object.keys(FILES).sort(), ['appimage', 'deb', 'mac', 'windows']);
+  assert.deepEqual(Object.keys(FILES).sort(), ['deb', 'mac', 'windows']);
   for (const f of Object.values(FILES)) {
     assert.equal(f.url, base + f.name);
     assert.match(f.name, new RegExp(`^Vettalon_${DESKTOP_VERSION.replaceAll('.', '\\.')}_`));
@@ -21,6 +21,13 @@ test('every installer is a published asset of the one desktop version, with no I
     assert.doesNotMatch(f.name, /x64\.dmg|x86_64-apple|intel/i);
   }
   assert.match(FILES.mac.name, /_aarch64\.dmg$/);
+  assert.match(FILES.windows.name, /_x64-setup\.exe$/);
+  assert.match(FILES.deb.name, /_amd64\.deb$/);
+  for (const locale of ['zh', 'en']) {
+    assert.deepEqual(Object.values(downloadCopy[locale].platforms).flatMap(({ files }) => files.map(({ key }) => key)), ['mac', 'windows', 'deb']);
+    assert.match(downloadCopy[locale].install.steps.linux, /sudo apt install/);
+    assert.ok(downloadCopy[locale].install.steps.linux.includes(FILES.deb.name));
+  }
 });
 
 test('the chip decides the Mac answer; the Safari user agent alone is unknown', () => {
@@ -49,8 +56,7 @@ test('pricing, FAQ and the download page say Intel Macs are not supported', () =
     assert.ok(c.faq.items.some((item) => /Intel/.test(item.q)));
     assert.match(downloadCopy[locale].metaDescription, /Intel/);
     assert.match(downloadCopy[locale].metaDescription, new RegExp(DESKTOP_VERSION.replaceAll('.', '\\.')));
-    assert.match(c.editions.download.label, new RegExp(DESKTOP_VERSION.replaceAll('.', '\\.')));
-    assert.ok(c.footer.groups.flatMap((group) => group.links).some((link) => link.href === c.editions.download.href && link.t.includes(DESKTOP_VERSION)));
+    assert.ok(c.footer.groups.flatMap((group) => group.links).some((link) => link.href === c.editions.download.href && link.t === c.editions.download.label));
     assert.equal(c.editions.download.href, locale === 'en' ? '/en/download/' : '/download/');
   }
 });

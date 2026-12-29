@@ -16,6 +16,7 @@ import ReviewDemo from './ReviewDemo.jsx';
 const copy = {
   zh: {
     lead: 'Apache-2.0 開源 Rust CLI v0.17.0（macOS & Linux），預設本機離線掃描 7 大 Agent 設定、40 條規則與 vettalon.policy.toml，零 LLM 呼叫。',
+    desktop: `桌面版 ${DESKTOP_VERSION} 搭載 Core 0.19.0，內建離線 Tree-sitter 掃描，可找出 JavaScript、TypeScript 與 Python 的命令執行及路徑風險候選。`,
     releasesLabel: 'GitHub Releases',
     sourceLabel: 'GitHub 原始碼',
     reportLabel: '真實輸出',
@@ -25,6 +26,7 @@ const copy = {
   },
   en: {
     lead: 'Apache-2.0 Rust CLI v0.17.0 (macOS & Linux). Scan 7 AI agent control planes, 40 rules, and vettalon.policy.toml locally with zero LLM calls.',
+    desktop: `Desktop ${DESKTOP_VERSION} bundles Core 0.19.0 with built-in offline Tree-sitter scanning for potential command execution and path risks in JavaScript, TypeScript, and Python.`,
     releasesLabel: 'GitHub Releases',
     sourceLabel: 'GitHub Source',
     reportLabel: 'Real output',
@@ -59,6 +61,7 @@ export default function Hero() {
       <section className="hero-stage hero-workbench" aria-label={en ? 'Offline CLI walkthrough' : '離線 CLI 演練'}>
         <div className="hero__in">
           <p className="hero__lead">{t.lead}</p>
+          <p className="hero__lead">{t.desktop}</p>
           <div className="hero__sublinks">
             <a
               className="link"

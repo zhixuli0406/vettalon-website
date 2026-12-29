@@ -72,11 +72,8 @@ function Suggestion({ env, t }) {
     return (
       <div className="download__suggest">
         <p className="download__detected">{t.detected.linux}</p>
-        <div className="download__pair">
-          <FileButton fileKey="deb" label={t.downloadFor.deb} primary qaPrimary />
-          <FileButton fileKey="appimage" label={t.downloadFor.appimage} />
-        </div>
-        <p className="download__meta">{t.platforms.linux.req[0]} · .deb {size('deb')} · AppImage {size('appimage')}</p>
+        <FileButton fileKey="deb" label={t.downloadFor.deb} primary qaPrimary />
+        <p className="download__meta">{t.platforms.linux.req[0]} · .deb · {size('deb')}</p>
       </div>
     );
   }

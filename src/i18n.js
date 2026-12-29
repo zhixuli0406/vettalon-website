@@ -31,6 +31,8 @@ export const downloadPath = (locale) => pagePath(locale, 'download');
 export const countLabel = (label, count) =>
   typeof label === 'string' ? label : (count === 1 ? label.one : label.other);
 
+// Keep the reviewed plans and footer copy on their frozen version.
+const FROZEN_DESKTOP_VERSION = '0.7.0';
 const P = PLAN;
 
 export const LOCALES = ['zh', 'en'];
@@ -131,7 +133,7 @@ export const content = {
     },
     editions: {
       tag: '版本與授權',
-      lead: `CLI v0.11.0（scan、hunt、toolchain audit/pin、deps-check）全屬 Apache-2.0 開源核心且無授權檢核，其中 toolchain audit/pin（35 條 tc-rules-5）與 deps-check（5 條 dc-rules-1）預設 100% 離線（DC004／DC005／MC008 為 opt-in --online）；Pro 與 Team 提供現行桌面 App ${DESKTOP_VERSION}、本機儀表板與企業報告。`,
+      lead: `CLI v0.11.0（scan、hunt、toolchain audit/pin、deps-check）全屬 Apache-2.0 開源核心且無授權檢核，其中 toolchain audit/pin（35 條 tc-rules-5）與 deps-check（5 條 dc-rules-1）預設 100% 離線（DC004／DC005／MC008 為 opt-in --online）；Pro 與 Team 提供現行桌面 App ${FROZEN_DESKTOP_VERSION}、本機儀表板與企業報告。`,
       cards: [
         {
           name: 'vettalon（開源核心 CLI v0.11.0）',
@@ -145,32 +147,32 @@ export const content = {
         },
         {
           name: 'Vettalon Pro',
-          type: `個人 · 桌面 App ${DESKTOP_VERSION}`,
+          type: `個人 · 桌面 App ${FROZEN_DESKTOP_VERSION}`,
           price: P.proPrice,
           priceNote: `一次買斷，永久使用。含 ${P.updateMonths} 個月的功能更新與新版本，之後 Update Plan ${P.proRenewal}／年，不續也能繼續用。安全更新至少免費 ${P.supportYears} 年，不需要 Update Plan。`,
-          desc: `桌面 App（現行版本 ${DESKTOP_VERSION}）、dashboard 與企業報告聚焦程式碼掃描與覆核交付；現行 ${DESKTOP_VERSION} 尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心，且啟用及每 30 天須連線驗證授權。你可以從 finding 畫面執行來源綁定重現或檢查候選修補，再把更新後的報告帶回介面審查。`,
-          points: [`桌面 App ${DESKTOP_VERSION}＋本機 dashboard（尚未內嵌 CLI v0.10.0 工具鏈控制面擴充與 v0.11.0 tc-rules-5／deps-check 核心）`, '來源綁定 PoC／修補檢查，目前限支援的 Python 目標', '企業報告 PDF／Word／HTML', `單人授權，最多 ${P.proDevices} 台裝置（啟用與每 30 天授權檢核）`, `安全更新至少免費到購買日起第 ${P.supportYears} 年同月月底`, '桌面 App 支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac'],
+          desc: `桌面 App（現行版本 ${FROZEN_DESKTOP_VERSION}）、dashboard 與企業報告聚焦程式碼掃描與覆核交付；現行 ${FROZEN_DESKTOP_VERSION} 尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心，且啟用及每 30 天須連線驗證授權。你可以從 finding 畫面執行來源綁定重現或檢查候選修補，再把更新後的報告帶回介面審查。`,
+          points: [`桌面 App ${FROZEN_DESKTOP_VERSION}＋本機 dashboard（尚未內嵌 CLI v0.10.0 工具鏈控制面擴充與 v0.11.0 tc-rules-5／deps-check 核心）`, '來源綁定 PoC／修補檢查，目前限支援的 Python 目標', '企業報告 PDF／Word／HTML', `單人授權，最多 ${P.proDevices} 台裝置（啟用與每 30 天授權檢核）`, `安全更新至少免費到購買日起第 ${P.supportYears} 年同月月底`, '桌面 App 支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac'],
           cta: '購買 Pro',
           href: BUY_PRO,
         },
         {
           name: 'Vettalon Team',
-          type: `團隊 · 桌面 App ${DESKTOP_VERSION}`,
+          type: `團隊 · 桌面 App ${FROZEN_DESKTOP_VERSION}`,
           price: P.teamPrice,
           priceNote: `年費，含 ${P.teamSeats} 席。`,
-          desc: `給資安或開發團隊。Pro 的全部功能（桌面 App 現行版本 ${DESKTOP_VERSION}，尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心），同一組織最多 ${P.teamSeats} 人使用，訂閱期間持續更新並有優先 email 支援。`,
+          desc: `給資安或開發團隊。Pro 的全部功能（桌面 App 現行版本 ${FROZEN_DESKTOP_VERSION}，尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心），同一組織最多 ${P.teamSeats} 人使用，訂閱期間持續更新並有優先 email 支援。`,
           points: ['Pro 全部功能（含每 30 天授權檢核）', `最多 ${P.teamSeats} 位具名使用者`, '訂閱期間所有更新', '優先 email 支援', '桌面 App 不支援 Intel Mac'],
           cta: '購買 Team',
           href: BUY_TEAM,
         },
       ],
-      note: `版本邊界說明：開源 CLI v0.11.0 支援 macOS 與 Linux（不含 Windows，無授權檢核；toolchain audit/pin 與 deps-check 及預設本機靜態掃描預設 100% 離線，DC004／DC005／MC008 為 opt-in --online，--profile deep 依設定連雲端模型或本機 Ollama，hunt 查詢公開套件登錄處與 OSV）；付費桌面 App 目前為 ${DESKTOP_VERSION}（支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac；啟用與每 30 天授權檢核，尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心）。價格以美元計，未含稅，結帳時依所在地計算。付款完成後，授權金鑰會寄到你的 email，桌面 App 從下載頁安裝。首次購買與續訂 ${P.refundDays} 天內可全額退款。台灣企業與政府採購可來信索取新台幣報價。`,
+      note: `版本邊界說明：開源 CLI v0.11.0 支援 macOS 與 Linux（不含 Windows，無授權檢核；toolchain audit/pin 與 deps-check 及預設本機靜態掃描預設 100% 離線，DC004／DC005／MC008 為 opt-in --online，--profile deep 依設定連雲端模型或本機 Ollama，hunt 查詢公開套件登錄處與 OSV）；付費桌面 App 目前為 ${FROZEN_DESKTOP_VERSION}（支援 Apple Silicon Mac、Windows、Linux，不支援 Intel Mac；啟用與每 30 天授權檢核，尚未內嵌 CLI v0.10.0（toolchain audit 控制面擴充）與 v0.11.0（tc-rules-5 與 deps-check／dc-rules-1）核心）。價格以美元計，未含稅，結帳時依所在地計算。付款完成後，授權金鑰會寄到你的 email，桌面 App 從下載頁安裝。首次購買與續訂 ${P.refundDays} 天內可全額退款。台灣企業與政府採購可來信索取新台幣報價。`,
       support: {
         rule: `每筆購買的安全更新至少免費到購買日起第 ${P.supportYears} 年同一個月的月底，不需要 Update Plan。Update Plan 只涵蓋新功能與新的主要版本。`,
         today: (end) => `今天購買，安全更新至少到 ${end}。`,
         link: { label: '支援期與安全更新', href: pagePath('zh', 'support') },
       },
-      download: { label: `下載桌面 App ${DESKTOP_VERSION}`, href: downloadPath('zh') },
+      download: { label: `下載桌面 App ${FROZEN_DESKTOP_VERSION}`, href: downloadPath('zh') },
     },
     faq: {
       tag: '常見問題',
@@ -179,7 +181,7 @@ export const content = {
         { q: '為什麼要多個模型？', a: '不同家族模型可用不同角度挑戰候選，留下可供人工判斷的理由。實際偵測成效仍須用有公開輸入、對照與逐案結果的測試衡量。' },
         { q: '選配的 Jev 排序會外洩程式碼嗎？', a: '不會。Jev（由 TypeSafe AI, Inc. 營運，預設端點 api.typesafe.ai）只排序模組審查順序，送出的只有結構中繼資料（路徑、大小、git 熱點數），送出前逐檔比對原始碼 fail-closed。預設關閉，要明確開啟才連網。' },
         { q: '供應鏈獵捕會送出我的私有碼嗎？', a: '獵捕處理公開相依套件，會連套件登錄處並向 OSV 查詢 name@version；AI 審查可能把選取的套件原始碼送到你設定的模型。它不會自動送出漏洞通報，揭露草稿由人決定。' },
-        { q: '開源版和企業版差在哪？', a: `開源核心 CLI v0.17.0（macOS 與 Linux，不含 Windows）提供 toolchain audit/pin（35 條）、deps-check（5 條）、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門（vettalon.gate/1）、scan、供應鏈獵捕，以及限定 Python 目標的來源綁定重現與修補檢查，且免授權檢核。Pro／Team 現行桌面 App 為 ${DESKTOP_VERSION}，提供桌面介面、本機 dashboard、企業報告與授權管理（尚未內嵌 CLI v0.10.0–v0.16.0 工具鏈控制面、deps-check、Verified-Only 閘門、Policy-as-Code、離線 MCP 評估與 AST 切片核心）。` },
+        { q: '開源版和企業版差在哪？', a: `開源核心 CLI v0.17.0（macOS 與 Linux，不含 Windows）提供 toolchain audit/pin（35 條）、deps-check（5 條）、單倉 Policy-as-Code（vettalon.policy.toml）、Verified-Only 實證閘門（vettalon.gate/1）、scan、供應鏈獵捕，以及限定 Python 目標的來源綁定重現與修補檢查，且免授權檢核。Pro／Team 現行桌面 App 為 ${DESKTOP_VERSION}，搭載 Core 0.19.0，內建離線 Tree-sitter 掃描，並提供桌面介面、本機儀表板、企業報告與授權管理。` },
         { q: 'Vettalon 會直接套用修補嗎？', a: '不會。Fix check 只在隔離副本套用候選 diff，檢查攻擊效果是否消失、指定測試是否仍通過，並另寫驗證收據。你的工作目錄與原本的 finding 狀態都不會被更動。' },
         { q: 'Pro 的授權驗證會連網嗎？', a: '只有啟用時，以及之後每 30 天一次。送出的是授權金鑰、一組裝置 ID（本機識別碼的雜湊值，無法還原）和版本號，不含程式碼或報告；其餘時間可以完全離線使用。開源核心 vettalon 不做授權檢查。' },
         { q: 'Intel Mac 可以用嗎？', a: '桌面 App 不行，只支援 Apple Silicon（M1 以上）的 Mac，Windows 與 Linux 不受影響。購買前請點左上角蘋果選單 →「關於這台 Mac」確認：顯示「晶片 Apple M…」可以使用，顯示「處理器 … Intel」則無法使用。免費的開源 CLI 仍可在 Intel Mac 上執行。' },
@@ -199,7 +201,7 @@ export const content = {
     footer: {
       tagline: '離線稽核 AI Coding Agent 控制面與多模型程式碼安全覆核。',
       groups: [
-        { title: '產品', links: [{ t: '規則百科（40 條）', href: pagePath('zh', 'rules') }, { t: '離線 Slopsquatting 掃描器', href: pagePath('zh', 'offline-slopsquatting-scanner') }, { t: '證據牆', href: pagePath('zh', 'evidence') }, { t: '技術文章', href: pagePath('zh', 'blog') }, { t: 'GitHub 原始碼', href: GITHUB }, { t: '版本授權', href: pagePath('zh') + '#editions' }, { t: `下載桌面 App ${DESKTOP_VERSION}`, href: downloadPath('zh') }] },
+        { title: '產品', links: [{ t: '規則百科（40 條）', href: pagePath('zh', 'rules') }, { t: '離線 Slopsquatting 掃描器', href: pagePath('zh', 'offline-slopsquatting-scanner') }, { t: '證據牆', href: pagePath('zh', 'evidence') }, { t: '技術文章', href: pagePath('zh', 'blog') }, { t: 'GitHub 原始碼', href: GITHUB }, { t: '版本授權', href: pagePath('zh') + '#editions' }, { t: `下載桌面 App ${FROZEN_DESKTOP_VERSION}`, href: downloadPath('zh') }] },
         { title: '原廠生態', links: VENDOR_LINKS },
         { title: '聯絡', links: [{ t: EMAIL, href: 'mailto:' + EMAIL }] },
         { title: '法律', links: [{ t: '服務條款', href: pagePath('zh', 'terms') }, { t: '隱私權政策', href: pagePath('zh', 'privacy') }, { t: '退款政策', href: pagePath('zh', 'refund') }, { t: '支援期與安全更新', href: pagePath('zh', 'support') }] },
@@ -296,7 +298,7 @@ export const content = {
     },
     editions: {
       tag: 'Editions & licensing',
-      lead: `CLI v0.11.0 (scan, hunt, toolchain audit/pin, and deps-check) is Apache-2.0 open source with no license check—toolchain audit/pin (35 tc-rules-5 rules) and deps-check (5 dc-rules-1 rules) run 100% offline by default (DC004, DC005, and MC008 are opt-in --online). Pro and Team provide the current desktop app (${DESKTOP_VERSION}), local dashboard, and enterprise reports.`,
+      lead: `CLI v0.11.0 (scan, hunt, toolchain audit/pin, and deps-check) is Apache-2.0 open source with no license check—toolchain audit/pin (35 tc-rules-5 rules) and deps-check (5 dc-rules-1 rules) run 100% offline by default (DC004, DC005, and MC008 are opt-in --online). Pro and Team provide the current desktop app (${FROZEN_DESKTOP_VERSION}), local dashboard, and enterprise reports.`,
       cards: [
         {
           name: 'vettalon core (CLI v0.11.0)',
@@ -310,32 +312,32 @@ export const content = {
         },
         {
           name: 'Vettalon Pro',
-          type: `Individual · Desktop ${DESKTOP_VERSION}`,
+          type: `Individual · Desktop ${FROZEN_DESKTOP_VERSION}`,
           price: P.proPrice,
           priceNote: `One-time purchase, yours to keep. Includes ${P.updateMonths} months of feature updates and new versions; after that the Update Plan is ${P.proRenewal}/year, or keep using your version. Security updates stay free for at least ${P.supportYears} years, no Update Plan needed.`,
-          desc: `The desktop app (current release ${DESKTOP_VERSION}), local dashboard, and enterprise reports focus on code audit and review delivery; Desktop ${DESKTOP_VERSION} does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core, and checks its license online at activation and every 30 days. Run source-bound reproduction or check a candidate fix from a finding, then bring the updated report back into the interface for review.`,
-          points: [`Desktop app ${DESKTOP_VERSION} + local dashboard (CLI v0.10.0 toolchain control-plane expansion and v0.11.0 tc-rules-5 / deps-check core not yet bundled)`, 'Source-bound PoC and fix checks for supported Python targets', 'Enterprise reports: PDF / Word / HTML', `One user, up to ${P.proDevices} devices (online license check at activation and every 30 days)`, `Free security updates until at least the end of the same month ${P.supportYears} years after purchase`, 'Desktop app runs on Apple Silicon Macs, Windows and Linux; Intel Macs are not supported'],
+          desc: `The desktop app (current release ${FROZEN_DESKTOP_VERSION}), local dashboard, and enterprise reports focus on code audit and review delivery; Desktop ${FROZEN_DESKTOP_VERSION} does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core, and checks its license online at activation and every 30 days. Run source-bound reproduction or check a candidate fix from a finding, then bring the updated report back into the interface for review.`,
+          points: [`Desktop app ${FROZEN_DESKTOP_VERSION} + local dashboard (CLI v0.10.0 toolchain control-plane expansion and v0.11.0 tc-rules-5 / deps-check core not yet bundled)`, 'Source-bound PoC and fix checks for supported Python targets', 'Enterprise reports: PDF / Word / HTML', `One user, up to ${P.proDevices} devices (online license check at activation and every 30 days)`, `Free security updates until at least the end of the same month ${P.supportYears} years after purchase`, 'Desktop app runs on Apple Silicon Macs, Windows and Linux; Intel Macs are not supported'],
           cta: 'Get Pro',
           href: BUY_PRO,
         },
         {
           name: 'Vettalon Team',
-          type: `Team · Desktop ${DESKTOP_VERSION}`,
+          type: `Team · Desktop ${FROZEN_DESKTOP_VERSION}`,
           price: P.teamPrice,
           priceNote: `Per year, ${P.teamSeats} seats included.`,
-          desc: `For security and engineering teams. Everything in Pro (current desktop release ${DESKTOP_VERSION}; does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core) for up to ${P.teamSeats} people in one organisation, with updates and priority email support for the whole term.`,
+          desc: `For security and engineering teams. Everything in Pro (current desktop release ${FROZEN_DESKTOP_VERSION}; does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core) for up to ${P.teamSeats} people in one organisation, with updates and priority email support for the whole term.`,
           points: ['Everything in Pro (includes 30-day online license check)', `Up to ${P.teamSeats} named users`, 'All updates during the term', 'Priority email support', 'Desktop app does not support Intel Macs'],
           cta: 'Get Team',
           href: BUY_TEAM,
         },
       ],
-      note: `Version boundary: open-source CLI v0.11.0 runs on macOS and Linux only (no Windows, no license check; toolchain audit/pin, deps-check, and default local static scans run 100% offline by default, DC004/DC005/MC008 are opt-in --online, --profile deep contacts user-configured cloud models or local Ollama, and hunt queries public package registries and OSV); the commercial desktop app is currently ${DESKTOP_VERSION} (Apple Silicon Macs, Windows, Linux; Intel Macs are not supported; online license check at activation and every 30 days; does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core). Prices in USD, excluding tax, which is calculated at checkout for your location. Your license key is emailed once payment completes; install the desktop app from the download page. Full refund within ${P.refundDays} days of a first purchase or renewal. Businesses and government agencies in Taiwan can request a TWD quote.`,
+      note: `Version boundary: open-source CLI v0.11.0 runs on macOS and Linux only (no Windows, no license check; toolchain audit/pin, deps-check, and default local static scans run 100% offline by default, DC004/DC005/MC008 are opt-in --online, --profile deep contacts user-configured cloud models or local Ollama, and hunt queries public package registries and OSV); the commercial desktop app is currently ${FROZEN_DESKTOP_VERSION} (Apple Silicon Macs, Windows, Linux; Intel Macs are not supported; online license check at activation and every 30 days; does not yet embed the CLI v0.10.0 (toolchain audit control-plane expansion) or v0.11.0 (tc-rules-5 and deps-check / dc-rules-1) core). Prices in USD, excluding tax, which is calculated at checkout for your location. Your license key is emailed once payment completes; install the desktop app from the download page. Full refund within ${P.refundDays} days of a first purchase or renewal. Businesses and government agencies in Taiwan can request a TWD quote.`,
       support: {
         rule: `Security updates are free for every purchase until at least the end of the same calendar month ${P.supportYears} years after the purchase date, with no Update Plan needed. The Update Plan covers new features and new major versions only.`,
         today: (end) => `Buy today and security updates are free until at least ${end}.`,
         link: { label: 'Support and security updates', href: pagePath('en', 'support') },
       },
-      download: { label: `Download desktop app ${DESKTOP_VERSION}`, href: downloadPath('en') },
+      download: { label: `Download desktop app ${FROZEN_DESKTOP_VERSION}`, href: downloadPath('en') },
     },
     faq: {
       tag: 'FAQ',
@@ -344,7 +346,7 @@ export const content = {
         { q: 'Why multiple models?', a: 'Different model families can challenge a candidate from different angles and preserve their reasons for human review. Detection performance still needs public inputs, controls, and per-case results to measure it.' },
         { q: 'Does the optional Jev ranker leak code?', a: 'No. Jev (operated by TypeSafe AI, Inc., default endpoint api.typesafe.ai) only reorders which modules are audited first, and sends structural metadata only (paths, sizes, git hotspot counts), checked against the source file-by-file and failing closed before each request. It is off by default and only reaches the network when you explicitly enable it.' },
         { q: 'Does supply-chain hunting send my private code?', a: "Hunting works on public dependency packages, reaches package registries, and queries OSV with name@version. AI review may send selected package code to your configured model. It does not submit vulnerability reports automatically; a human decides what to do with each draft." },
-        { q: 'Open-source vs enterprise?', a: `The open-source CLI v0.17.0 (macOS & Linux, no Windows) provides toolchain audit/pin (35 rules), deps-check (5 rules), single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate (vettalon.gate/1), scan, supply-chain hunting, and source-bound reproduction and fix checks for supported Python targets with no license check. Commercial Desktop Pro/Team is currently ${DESKTOP_VERSION}, adding the desktop UI, local dashboard, enterprise reports, and license management (it does not yet embed the CLI v0.10.0 to v0.16.0 toolchain control-plane, deps-check, Verified-Only Gate, Policy-as-Code, offline MCP assessment, or AST slicing core).` },
+        { q: 'Open-source vs enterprise?', a: `The open-source CLI v0.17.0 (macOS & Linux, no Windows) provides toolchain audit/pin (35 rules), deps-check (5 rules), single-repo Policy-as-Code (vettalon.policy.toml), Verified-Only Gate (vettalon.gate/1), scan, supply-chain hunting, and source-bound reproduction and fix checks for supported Python targets with no license check. Commercial Desktop Pro/Team is currently ${DESKTOP_VERSION}, with Core 0.19.0 and built-in offline Tree-sitter scanning. It provides a desktop UI, local dashboard, enterprise reports, and license management.` },
         { q: 'Does Vettalon apply the fix to my code?', a: 'No. Fix check applies the candidate diff only to an isolated copy, verifies that the attack is blocked and the requested tests still pass, then writes a separate receipt. Your working tree and original finding status remain unchanged.' },
         { q: 'Does the Pro license check go online?', a: 'Only when you activate, and then once every 30 days. It sends the license key, a device ID (a one-way hash of the system identifier of this computer) and the app version, never code or reports; the rest of the time Pro works fully offline. The open-source vettalon core never checks a license.' },
         { q: 'Does it run on Intel Macs?', a: 'The desktop app does not. It needs a Mac with Apple Silicon (M1 or later); Windows and Linux are unaffected. Before buying, open the Apple menu > About This Mac: "Chip Apple M…" is supported, "Processor … Intel" is not. The free open-source CLI still runs on Intel Macs.' },
@@ -364,7 +366,7 @@ export const content = {
     footer: {
       tagline: 'Offline AI coding agent control-plane auditing and cross-family security review.',
       groups: [
-        { title: 'Product', links: [{ t: 'Rules (40)', href: pagePath('en', 'rules') }, { t: 'Offline Slopsquatting Scanner', href: pagePath('en', 'offline-slopsquatting-scanner') }, { t: 'Evidence wall', href: pagePath('en', 'evidence') }, { t: 'Blog', href: pagePath('en', 'blog') }, { t: 'Source on GitHub', href: GITHUB }, { t: 'Editions', href: pagePath('en') + '#editions' }, { t: `Download desktop app ${DESKTOP_VERSION}`, href: downloadPath('en') }] },
+        { title: 'Product', links: [{ t: 'Rules (40)', href: pagePath('en', 'rules') }, { t: 'Offline Slopsquatting Scanner', href: pagePath('en', 'offline-slopsquatting-scanner') }, { t: 'Evidence wall', href: pagePath('en', 'evidence') }, { t: 'Blog', href: pagePath('en', 'blog') }, { t: 'Source on GitHub', href: GITHUB }, { t: 'Editions', href: pagePath('en') + '#editions' }, { t: `Download desktop app ${FROZEN_DESKTOP_VERSION}`, href: downloadPath('en') }] },
         { title: 'Ecosystem', links: VENDOR_LINKS },
         { title: 'Contact', links: [{ t: EMAIL, href: 'mailto:' + EMAIL }] },
         { title: 'Legal', links: [{ t: 'Terms of Service', href: pagePath('en', 'terms') }, { t: 'Privacy Policy', href: pagePath('en', 'privacy') }, { t: 'Refund Policy', href: pagePath('en', 'refund') }, { t: 'Support and security updates', href: pagePath('en', 'support') }] },
