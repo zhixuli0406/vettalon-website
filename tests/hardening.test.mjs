@@ -642,16 +642,16 @@ test('legal, privacy, download, and FAQ copy include accurate legal A-area discl
       `${locale} hunt para must explicitly disclaim --online private-scope guarantee`,
     );
 
-    // Paragraph 6: Desktop 0.7.0 updater (HTTPS latest.json on startup + manual checks; Minisign verifies downloaded update package and signed version; no disable toggle).
+    // Paragraph 6: Desktop 0.8.1 updater defaults and user-triggered checks.
     assert.match(
       pUpdater,
-      locale === 'zh' ? /支援內建更新的平台啟動時，會透過 HTTPS 自動連線/ : /On platforms supporting in-app updates, Desktop 0\.7\.0 automatically checks for updates over HTTPS on startup/,
-      `${locale} updater para must state HTTPS startup check on platforms supporting in-app updates`,
+      locale === 'zh' ? /Desktop 0\.8\.1）的自動更新檢查預設關閉/ : /Automatic update checks are off by default in Desktop 0\.8\.1/,
+      `${locale} updater para must state that automatic checks are off by default`,
     );
     assert.match(
       pUpdater,
-      locale === 'zh' ? /使用期間亦可手動檢查/ : /manual checks during use/,
-      `${locale} updater para must state manual checks during use`,
+      locale === 'zh' ? /於支援內建更新的平台，只有在使用者明確啟用自動檢查或主動要求手動檢查時，App 才會透過 HTTPS/ : /On platforms supporting in-app updates, the app checks for updates over HTTPS.*only if you explicitly enable automatic checks or request a manual check/,
+      `${locale} updater para must state when HTTPS checks can run on supported platforms`,
     );
     assert.match(
       pUpdater,
@@ -661,7 +661,7 @@ test('legal, privacy, download, and FAQ copy include accurate legal A-area discl
     assert.match(pUpdater, /release-assets\.githubusercontent\.com/, `${locale} updater para missing release-assets endpoint`);
     assert.match(
       pUpdater,
-      locale === 'zh' ? /下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本/ : /after downloading an update package from `release-assets\.githubusercontent\.com`, Minisign verifies the downloaded update package and its signed version/,
+      locale === 'zh' ? /下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本/ : /After downloading an update package from `release-assets\.githubusercontent\.com`, Minisign verifies the downloaded update package and its signed version/,
       `${locale} updater para must state Minisign verifies downloaded update package and its signed version (not latest.json)`,
     );
     assert.doesNotMatch(
@@ -676,8 +676,8 @@ test('legal, privacy, download, and FAQ copy include accurate legal A-area discl
     );
     assert.match(
       pUpdater,
-      locale === 'zh' ? /Desktop 0\.7\.0 版本尚未提供關閉自動更新檢查之設定開關/ : /Desktop 0\.7\.0 does not currently provide a setting to disable automatic update checks/,
-      `${locale} updater para must honestly state Desktop 0.7.0 has no auto-update disable toggle`,
+      locale === 'zh' ? /離線／氣隙模式不會發出任何對外更新檢查請求/ : /In offline or air-gapped mode, the app makes no outbound update checks/,
+      `${locale} updater para must state that offline or air-gapped mode blocks outbound update checks`,
     );
 
     // Section 3: Polar activate/validate/deactivate + ~/.vettalon local cache.
@@ -771,7 +771,7 @@ test('legal, privacy, download, and FAQ copy include accurate legal A-area discl
     assert.ok(sec2Paras[1].includes('deps-check --online') && sec2Paras[1].includes('api.osv.dev'), `${file} sec2 p1 missing --online endpoints`);
     assert.ok(sec2Paras[4].includes('mal-index update') && sec2Paras[4].includes('osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip') && sec2Paras[4].includes('--from-file'), `${file} sec2 p4 missing mal-index update disclosure`);
     assert.ok(sec2Paras[5].includes('hunt') && sec2Paras[5].includes('api.osv.dev') && (locale === 'zh' ? sec2Paras[5].includes('第三方套件之原始碼與上下文') : sec2Paras[5].includes('third-party package source code and context')), `${file} sec2 p5 missing hunt source-transmission disclosure`);
-    assert.ok(sec2Paras[6].includes('latest.json') && sec2Paras[6].includes('release-assets.githubusercontent.com') && sec2Paras[6].includes('Minisign') && (locale === 'zh' ? sec2Paras[6].includes('下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本') : sec2Paras[6].includes('Minisign verifies the downloaded update package and its signed version')), `${file} sec2 p6 missing accurate Desktop 0.7.0 updater & Minisign verification disclosure`);
+    assert.ok(sec2Paras[6].includes('latest.json') && sec2Paras[6].includes('release-assets.githubusercontent.com') && sec2Paras[6].includes('Minisign') && (locale === 'zh' ? sec2Paras[6].includes('下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本') : sec2Paras[6].includes('Minisign verifies the downloaded update package and its signed version')), `${file} sec2 p6 missing accurate Desktop 0.8.1 updater & Minisign verification disclosure`);
     assert.ok(sec3Text.includes('~/.vettalon') && sec3Text.includes('label'), `${file} sec3 missing Polar label / ~/.vettalon`);
     assert.ok(sec4Text.includes('blog-metrics.js') && sec4Text.includes('Plausible Analytics'), `${file} sec4 missing blog-metrics.js / Plausible`);
     assert.doesNotMatch(html, forbiddenBArea, `${file} must not contain B-area or unverified claims`);
@@ -787,6 +787,30 @@ test('legal, privacy, download, and FAQ copy include accurate legal A-area discl
     assert.ok(articleText.includes('break-glass'), `${file} missing break-glass`);
     assert.ok(articleText.includes(locale === 'zh' ? 'CE 符合性評鑑' : 'CE conformity assessment'), `${file} missing CE conformity assessment disclaimer`);
     assert.doesNotMatch(html, forbiddenBArea, `${file} must not contain B-area or unverified claims`);
+  }
+
+  for (const [locale, file] of [['zh', 'dist/support/index.html'], ['en', 'dist/en/support/index.html']]) {
+    const html = await readFile(file, 'utf8');
+    const articleMatch = html.match(/<article class="legal">([\s\S]*?)<\/article>/);
+    assert.ok(articleMatch, `${file} missing <article class="legal">`);
+    const articleText = stripTags(articleMatch[1]);
+    const updateParagraph = [...articleMatch[1].matchAll(/<p>([\s\S]*?)<\/p>/g)]
+      .map((match) => stripTags(match[1]))
+      .find((paragraph) => paragraph.includes(locale === 'zh' ? '預設關閉' : 'off by default'));
+    assert.ok(updateParagraph, `${file} missing desktop update paragraph`);
+    assert.match(
+      updateParagraph,
+      locale === 'zh' ? /macOS 與 Windows 支援 App 內更新。/ : /In-app updates work on macOS and Windows\./,
+      `${file} must identify macOS and Windows as the platforms with in-app updates`,
+    );
+    assert.doesNotMatch(updateParagraph, /AppImage/i, `${file} must not list AppImage among in-app update platforms`);
+    assert.match(
+      articleText,
+      locale === 'zh'
+        ? /停止發行 AppImage。原本使用 AppImage.*取得新版 \.deb，再透過系統套件管理員安裝/
+        : /AppImage was discontinued.*older AppImage.*download the new \.deb.*install it through your system package manager/,
+      `${file} must direct existing AppImage users to install the .deb through their package manager`,
+    );
   }
 
   // Download page must describe Team seats as named users, clarify Apache-2.0 CLI boundary with Python/JS/TS verification scope, and use rel="noopener noreferrer".

@@ -128,7 +128,7 @@ export const legal = {
             '若您主動啟用選配之 `--rank jev` 模組排序功能（預設關閉），CLI 僅會將模組路徑、檔案大小、進入點與 git 熱度等結構中繼資料（metadata，不含原始碼正文）傳送至由 TypeSafe AI, Inc. 營運之 Jev API 端點（預設為 `https://api.typesafe.ai`）。該傳輸與處理適用 TypeSafe AI, Inc. 之隱私權政策與條款（請見 `https://typesafe.ai` 網站法務頁）。若未主動指定該選項，工具不會連線至該端點。',
             '顯式執行 `mal-index update` 時，CLI 預設會連線下載公開 OSV 惡意套件資料壓縮檔（`osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip`）以更新本機索引，不上傳原始碼或私有專案資訊；若搭配 `--from-file` 指定本機檔案匯入，則可完全離線完成更新。',
             '顯式執行 `hunt`（供應鏈獵捕模式）時，CLI 會自本機連線至公開套件登錄處（`crates.io`、`registry.npmjs.org`、`pypi.org`、`proxy.golang.org`）與 OSV 漏洞資料庫（`api.osv.dev`）查詢並取得目標公開相依套件原始碼；進行深度審查時，亦會將該第三方套件之原始碼與上下文傳送至使用者選用之 AI 模型（與 `--online` 不同，`hunt` 不提供私有 scope 排除保證）。',
-            '桌面 App（Desktop 0.7.0）於支援內建更新的平台啟動時，會透過 HTTPS 自動連線至 GitHub Releases 釘選端點（`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json`）檢查更新資訊（使用期間亦可手動檢查），並於需要更新時自 `release-assets.githubusercontent.com` 下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本；此過程不傳送遙測或崩潰紀錄，安裝前一律徵求使用者確認，且現行 Desktop 0.7.0 版本尚未提供關閉自動更新檢查之設定開關。',
+            '桌面 App（Desktop 0.8.1）的自動更新檢查預設關閉。於支援內建更新的平台，只有在使用者明確啟用自動檢查或主動要求手動檢查時，App 才會透過 HTTPS 連線至 GitHub Releases 釘選端點（`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json`）檢查更新。離線／氣隙模式不會發出任何對外更新檢查請求。需要更新時，App 自 `release-assets.githubusercontent.com` 下載更新套件後，再以 Minisign 驗證該更新套件及其簽署版本。此過程不傳送遙測或崩潰紀錄，安裝前一律徵求使用者確認。',
           ],
         },
         {
@@ -253,9 +253,9 @@ export const legal = {
         {
           h: '安全更新怎麼送到',
           p: [
-            'App 會自動檢查並下載更新，更新包通過 Minisign 簽章驗證後，安裝前會先問你；選「稍後」可以延後安裝。macOS、Windows 與 Linux AppImage 都支援 App 內更新。',
-            'Debian／Ubuntu 的 .deb 版由系統套件管理，請從下載頁取得新版安裝。技術上可行時，安全更新會和功能更新分開發布。',
-            '目前沒有關閉自動檢查更新的設定。安裝一律要你確認，延後安裝期間已修補的漏洞仍會留在你的電腦上，請盡快安裝安全更新。',
+            'Desktop 0.8.1 的自動更新檢查預設關閉，只有在你明確啟用自動檢查或主動要求手動檢查時，App 才會檢查更新。離線／氣隙模式不會發出任何對外更新檢查請求。更新包通過 Minisign 簽章驗證後，安裝前會先問你。選「稍後」可以延後安裝。macOS 與 Windows 支援 App 內更新。',
+            'Desktop 0.8.1 起停止發行 AppImage。原本使用 AppImage 或 Debian／Ubuntu .deb 版的使用者，請從下載頁取得新版 .deb，再透過系統套件管理員安裝。技術上可行時，安全更新會和功能更新分開發布。',
+            '安裝一律要你確認，延後安裝期間已修補的漏洞仍會留在你的電腦上，請盡快安裝安全更新。',
           ],
         },
         {
@@ -390,7 +390,7 @@ export const legal = {
             "If you explicitly opt in to the optional `--rank jev` module-ranking feature (disabled by default), the CLI sends only structural metadata (such as module paths, file sizes, entry points and git activity, never source code contents) to the Jev API endpoint operated by TypeSafe AI, Inc. (default `https://api.typesafe.ai`). That processing is governed by TypeSafe AI, Inc.'s privacy policy and legal terms (available on `https://typesafe.ai`). No request is made to this endpoint unless you opt in.",
             'When you explicitly run `mal-index update`, the CLI downloads public OSV malicious-package archives (`osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip`) by default to refresh the local index without uploading source code or private project data; passing `--from-file` updates the index completely offline from a local file.',
             'When you explicitly run `hunt` (supply-chain hunting), the CLI connects to public package registries (`crates.io`, `registry.npmjs.org`, `pypi.org`, `proxy.golang.org`) and the OSV vulnerability database (`api.osv.dev`) to query and fetch public dependency source code; during deep review, it also sends that third-party package source code and context to the AI model you configure (unlike `--online`, `hunt` does not carry a private-scope exclusion guarantee).',
-            'On platforms supporting in-app updates, Desktop 0.7.0 automatically checks for updates over HTTPS on startup via the pinned GitHub Releases endpoint (`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json`) and also allows manual checks during use; after downloading an update package from `release-assets.githubusercontent.com`, Minisign verifies the downloaded update package and its signed version. This process sends no telemetry or automatic crash uploads and always asks before installation; Desktop 0.7.0 does not currently provide a setting to disable automatic update checks.',
+            'Automatic update checks are off by default in Desktop 0.8.1. On platforms supporting in-app updates, the app checks for updates over HTTPS via the pinned GitHub Releases endpoint (`https://github.com/zhixuli0406/vettalon-releases/releases/latest/download/latest.json`) only if you explicitly enable automatic checks or request a manual check. In offline or air-gapped mode, the app makes no outbound update checks. After downloading an update package from `release-assets.githubusercontent.com`, Minisign verifies the downloaded update package and its signed version. This process sends no telemetry or automatic crash uploads and always asks before installation.',
           ],
         },
         {
@@ -515,9 +515,9 @@ export const legal = {
         {
           h: 'How security updates reach you',
           p: [
-            'The app checks for and downloads updates automatically. Once an update passes its Minisign signature check, the app asks before installing it; choose Later to postpone. In-app updates work on macOS, Windows and the Linux AppImage.',
-            'The Debian/Ubuntu .deb package is managed by the system package manager; install new versions from the download page. Where technically feasible, security updates are released separately from feature updates.',
-            'There is currently no setting to turn off the automatic update check. Installation always waits for your confirmation; while you postpone it, the fixed vulnerability stays on your computer, so install security updates promptly.',
+            'Automatic update checks are off by default in Desktop 0.8.1. The app checks for updates only if you explicitly enable automatic checks or request a manual check. In offline or air-gapped mode, the app makes no outbound update checks. Once an update passes its Minisign signature check, the app asks before installing it. Choose Later to postpone. In-app updates work on macOS and Windows.',
+            'AppImage was discontinued in Desktop 0.8.1. If you use an older AppImage or a Debian/Ubuntu .deb package, download the new .deb from the download page and install it through your system package manager. Where technically feasible, security updates are released separately from feature updates.',
+            'Installation always waits for your confirmation. While you postpone it, the fixed vulnerability stays on your computer, so install security updates promptly.',
           ],
         },
         {
